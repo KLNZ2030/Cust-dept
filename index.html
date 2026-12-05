@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0B6BCB" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08111B" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI0YyRjVGOCIsImRlc2NyaXB0aW9uIjoi2YPYtNmBINmF2K/ZitmI2YbZitipINin2YTYudmF2YTYp9ihINmF2YjYsti52KfZiyDYudmE2Ykg2KfZhNmF2YbYp9i32YIg2YjYp9mE2YXZhtin2K/Zitio2Iwg2YXYuSDZgdi12YQg2KfZhNmF2LPYqtit2YIg2KjYudivINin2LPYqtio2LnYp9ivINmB2YjYp9iq2YrYsSDYotiu2LEgMyDYtNmH2YjYsS4iLCJkaXIiOiJydGwiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIyNTZ4MjU2Iiwic3JjIjoiaWNvbi53ZWJwIiwidHlwZSI6ImltYWdlL3dlYnAifV0sImxhbmciOiJhciIsIm5hbWUiOiLZg9i02YEg2YXYr9mK2YjZhtmK2Kkg2KfZhNi52YXZhNin2KEiLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0Iiwic2NvcGUiOiIuLi8iLCJzaG9ydF9uYW1lIjoi2YXYr9mK2YjZhtmK2Kkg2KfZhNi52YXZhNin2KEiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMEI2QkNCIn0=" />
+<link rel="icon" href="data:," />
+<title>كشف مديونية العملاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#F2F5F8; --surface:#FFFFFF; --surface2:#F8FAFC; --ink:#0D1B2A; --ink2:#43536A; --muted:#71809A;
+  --line:#DFE7EF; --line2:#CBD7E4;
+  --brand:#0B6BCB; --brand-soft:#E3F0FC; --brand-ink:#084E96;
+  --due:#C2410C; --due-soft:#FDF0E7;
+  --ok:#0E7A5F; --ok-soft:#E5F4EF;
+  --amber:#B45309; --amber-soft:#FBF3DF;
+  --danger:#C81E1E;
+  --shadow:0 1px 2px rgba(13,27,42,.05),0 4px 16px rgba(13,27,42,.05);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#08111B; --surface:#0E1B29; --surface2:#122334; --ink:#EAF1F8; --ink2:#A9BCD2; --muted:#7186A0;
+    --line:#1D324A; --line2:#2A4562;
+    --brand:#4DA3E8; --brand-soft:#12293F; --brand-ink:#9CCBF5;
+    --due:#F08A4B; --due-soft:#33200F;
+    --ok:#3ECF9F; --ok-soft:#0E2C22;
+    --amber:#E8B34B; --amber-soft:#2E250E;
+    --danger:#F26D6D;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.55}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 56px}
+
+/* ===== Header ===== */
+.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.title-block h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}
+.title-block p{margin:4px 0 0;color:var(--ink2);font-size:13.5px}
+.title-block .asof{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--brand);color:var(--brand-ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-ink);color:#fff}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ===== Upload panel ===== */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.upload-panel{padding:16px;margin-bottom:16px}
+.upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1020px){.upload-grid{grid-template-columns:1fr}}
+.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:14px 16px;background:var(--surface2);cursor:pointer;display:block}
+.drop:hover,.drop.drag{border-color:var(--brand);background:var(--brand-soft)}
+.drop .drop-title{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.drop .drop-title svg{width:18px;height:18px;color:var(--brand)}
+.drop .drop-step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;flex:none}
+.drop .drop-mech{display:block;margin-top:7px;font-size:12px;color:var(--muted);line-height:1.75}
+.drop .drop-file{display:block;margin-top:7px;font-size:12.5px;color:var(--ink2);word-break:break-all;border-top:1px dashed var(--line);padding-top:7px}
+.drop .drop-file b{color:var(--ok)}
+.drop input{display:none}
+.upload-note{margin:10px 2px 0;font-size:12.5px;color:var(--muted)}
+
+/* ===== Controls ===== */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;padding:7px 16px;border-radius:8px;cursor:pointer;min-height:38px}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(13,27,42,.14);border:1px solid var(--line)}
+.seg button.active.due-on{color:var(--due)}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctl label{font-size:11.5px;color:var(--muted);font-weight:600}
+.ctl select,.ctl input[type="date"],.ctl input[type="search"]{font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-height:38px}
+.ctl input[type="search"]{min-width:190px}
+.checkline{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2);cursor:pointer;padding:8px 4px;min-height:38px}
+.checkline input{width:18px;height:18px;accent-color:var(--brand)}
+
+/* ===== KPI cards ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.kpi .k-label{font-size:12.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:7px}
+.kpi .k-label .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.kpi .k-label .ic svg{width:15px;height:15px}
+.kpi .k-value{font-size:27px;font-weight:700;margin-top:8px;line-height:1.15}
+.kpi .k-value small{font-size:13px;color:var(--muted);font-weight:500}
+.kpi .k-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.kpi.hero{border-color:var(--due);background:linear-gradient(180deg,var(--due-soft),var(--surface) 70%)}
+.kpi .bar{height:7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--due);border-radius:99px}
+.ic.blue{background:var(--brand-soft);color:var(--brand-ink)} .ic.red{background:var(--due-soft);color:var(--due)}
+.ic.green{background:var(--ok-soft);color:var(--ok)} .ic.amber{background:var(--amber-soft);color:var(--amber)}
+
+/* ===== Charts row ===== */
+.charts{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:980px){.charts{grid-template-columns:1fr}}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.chart-card h3{margin:0 0 4px;font-size:14.5px;font-weight:700}
+.chart-card .c-sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.barrow{display:grid;grid-template-columns:118px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.barrow .b-name{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .b-track{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.barrow .b-track i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.barrow .b-track i.duebar{background:var(--due)}
+.barrow .b-val{font-weight:600}
+.aging-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.aging-row .a-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.aging-row .a-name{width:110px;color:var(--ink2);font-weight:600;flex:none}
+.aging-row .a-val{margin-inline-start:auto;font-weight:600}
+.aging-row .a-pct{color:var(--muted);font-size:12px;width:44px;text-align:end}
+.legend-note{font-size:12px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+
+/* ===== Statement table ===== */
+.stmt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.stmt-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.stmt-head h2{margin:0;font-size:16px;font-weight:700}
+.stmt-head .s-sub{font-size:12.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{background:var(--surface2);color:var(--ink2);font-size:12px;font-weight:700;text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.region-row td{background:var(--brand-soft);font-weight:700;border-bottom:1px solid var(--line2)}
+tr.region-row .r-share{font-weight:500;color:var(--ink2);font-size:12px}
+tr.cust-row{cursor:pointer}
+tr.cust-row:hover td{background:var(--surface2)}
+td.amt,th.amt{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt-due{color:var(--due);font-weight:700}
+.amt-zero{color:var(--muted)}
+.chev{display:inline-block;transition:transform .15s;color:var(--muted);font-size:11px}
+tr.open .chev{transform:rotate(90deg)}
+.cust-name{font-weight:600}
+.cust-code{color:var(--muted);font-size:11.5px;font-family:"IBM Plex Mono",monospace}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.due{background:var(--due-soft);color:var(--due)}
+.chip.recent{background:var(--ok-soft);color:var(--ok)}
+.chip.part{background:var(--amber-soft);color:var(--amber)}
+.chip.draft{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+tr.detail-row td{background:var(--surface2);padding:0}
+.inv-wrap{padding:10px 14px 14px}
+.inv-table{font-size:12.5px}
+.inv-table th{background:transparent;border-bottom:1px solid var(--line2);padding:6px 8px}
+.inv-table td{border-bottom:1px dashed var(--line);padding:6px 8px}
+.inv-table tr:last-child td{border-bottom:0}
+tr.total-row td{font-weight:700;background:var(--surface2);border-top:2px solid var(--line2);font-size:14px}
+.empty{padding:44px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink2);font-size:15px;margin-bottom:4px}
+
+/* ===== Reconciliation ===== */
+.rec-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.rec-card h3{margin:0 0 4px;font-size:14.5px}
+.rec-card .c-sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.diff-pos{color:var(--due);font-weight:700}.diff-neg{color:var(--ok);font-weight:700}
+details.rec-details summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--brand-ink);padding:6px 0;min-height:36px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.9}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+[dir="rtl"] .toast{transform:translateX(-50%) translateY(20px)}
+[dir="rtl"] .toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:720px){
+  .hide-sm{display:none}
+  .title-block h1{font-size:21px}
+  .kpi .k-value{font-size:21px}
+  thead th,tbody td{padding:8px}
+  .barrow{grid-template-columns:64px 1fr auto}
+  .wrap{padding:18px 10px 48px}
+  /* statement table fits phone width: smaller type, code under the name, names wrap */
+  #stmtTable{font-size:12.5px}
+  #stmtTable thead th,#stmtTable tbody td{padding:7px 6px}
+  #stmtTable .cust-code{display:block;margin-top:1px}
+  #stmtTable .cust-name{overflow-wrap:anywhere}
+  /* stackable tables reflow into labelled rows — no sideways scroll on phones */
+  table.stackable thead{display:none}
+  table.stackable,table.stackable tbody,table.stackable tr,table.stackable td{display:block;width:100%}
+  table.stackable tr{padding:6px 2px;border-bottom:1px solid var(--line)}
+  table.stackable td{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:0;padding:4px 8px;text-align:end}
+  table.stackable td::before{content:attr(data-label);color:var(--muted);font-weight:600;font-size:12px;text-align:start;flex:none}
+  table.stackable td:first-child{font-weight:700;justify-content:flex-start}
+  table.stackable td:first-child::before{content:""}
+}
+
+/* ===== Controls: stacked rows, view buttons on their own row ===== */
+.controls{flex-direction:column;align-items:stretch}
+.ctl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ctl-row .ctl{flex:1 1 140px}
+.ctl-row .seg{display:flex;flex:1 1 100%}
+.ctl-row .seg button{flex:1}
+
+/* ===== Customer list (cards, clear separators) ===== */
+.rgroup-h{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;background:var(--brand-soft);font-weight:700;font-size:13.5px;padding:9px 16px;border-bottom:1px solid var(--line2)}
+.due-t{color:var(--due)}
+.cust-card{display:block;width:100%;background:var(--surface);border:0;border-bottom:2px solid var(--line2);padding:13px 16px;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.cust-card:hover{background:var(--surface2)}
+.cust-card:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.cust-top{display:flex;align-items:center;gap:8px}
+.cust-top .cust-name{font-size:15.5px}
+.cust-top .chev{margin-inline-start:auto}
+.cust-amts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.cust-amts .a{flex:1 1 100px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.cust-amts .a small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.cust-amts .a b{font-size:15px}
+.cust-meta{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+.grand{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;font-weight:700;background:var(--surface2);padding:12px 16px;font-size:14px}
+
+/* ===== Modals (customer invoices + export options) ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,17,27,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal-overlay[hidden]{display:none}
+.modal{background:var(--surface);color:var(--ink);width:100%;max-width:760px;max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px;box-shadow:var(--shadow)}
+.modal.sm{max-width:440px}
+@media(min-width:720px){.modal-overlay{align-items:center;padding:20px}.modal{border-radius:16px}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.modal-head h3{margin:0;font-size:17px;font-weight:700}
+.modal-close{border:1px solid var(--line2);background:var(--surface2);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:15px;cursor:pointer;flex:none}
+.modal-sub{color:var(--muted);font-size:12.5px;margin:5px 0 12px;line-height:1.8}
+.modal .ctl{margin-bottom:14px}
+.modal .ctl select{width:100%}
+.modal-actions{display:flex;flex-direction:column;gap:8px}
+.modal-actions .btn{justify-content:center}
+
+/* ===== Login screen & session ===== */
+.login-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.login-screen[hidden]{display:none}
+.login-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:400px;padding:28px 24px}
+.login-card h2{margin:0 0 4px;font-size:21px;font-weight:700}
+.login-card p{margin:0 0 18px;color:var(--ink2);font-size:13.5px;line-height:1.8}
+.login-card .ctl{margin-bottom:12px}
+.login-card .ctl input{width:100%}
+.login-err{display:none;background:var(--due-soft);color:var(--due);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.7}
+.login-err.show{display:block}
+.login-card .btn{width:100%;justify-content:center;margin-top:4px}
+.login-card .btn[disabled]{opacity:.6;cursor:wait}
+.login-demo{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.login-demo p{margin-bottom:10px;font-size:12.5px;color:var(--muted)}
+.user-chip{display:none;align-items:center;gap:7px;background:var(--brand-soft);color:var(--brand-ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;min-height:40px}
+.user-chip.show{display:inline-flex}
+.demo-badge{display:none;align-items:center;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;min-height:40px}
+.demo-badge.show{display:inline-flex}
+.toast{z-index:120}
+
+@media print{
+  body{background:#fff}
+  .actions,.upload-panel,.controls,.toast,.login-screen{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .panel,.kpi,.chart-card,.stmt,.rec-card{box-shadow:none}
+  tr.cust-row{cursor:default}
+}
+</style>
+</head>
+<body>
+<div class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h2>تسجيل الدخول</h2>
+    <p>كشف مديونية العملاء — سجّل دخولك باسم المستخدم والرقم السري (PIN)، وستظهر لك فقط المناطق المسموحة لحسابك. تُدار الحسابات والمناطق من شيت «المستخدمون».</p>
+    <div class="login-err" id="loginErr" role="alert"></div>
+    <div class="ctl"><label for="loginUser">اسم المستخدم</label><input type="text" id="loginUser" autocomplete="username" /></div>
+    <div class="ctl"><label for="loginPin">الرقم السري (PIN)</label><input type="password" id="loginPin" inputmode="numeric" autocomplete="current-password" /></div>
+    <button class="btn primary" type="submit" id="btnLogin">دخول</button>
+    <div class="login-demo" id="demoBox" hidden>
+      <p>وضع التجربة: لم يُضبط رابط مصدر البيانات الحي (APPS_SCRIPT_URL) بعد، ويمكنك استعراض النظام بالبيانات المضمّنة داخله.</p>
+      <button class="btn" type="button" id="btnDemo">دخول تجريبي بالبيانات المضمّنة</button>
+    </div>
+  </form>
+</div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="title-block">
+
+      <span class="asof"><span class="dot"></span><span id="asofText">بيانات محمّلة داخل النظام</span></span>
+    </div>
+    <div class="actions">
+      <span class="user-chip" id="userChip"></span>
+      <span class="demo-badge" id="demoBadge">وضع تجريبي — بيانات مضمّنة</span>
+      <button class="btn" id="btnRefresh" type="button" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg>تحديث البيانات</button>
+      <button class="btn" id="btnCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>تصدير Excel (CSV)</button>
+      <button class="btn primary" id="btnHtml" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>تصدير تقرير HTML</button>
+      <button class="btn" id="btnLogout" type="button" style="display:none">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <section class="panel upload-panel" aria-label="رفع الملفات">
+    <div class="upload-grid">
+      <label class="drop" id="dropInvoices">
+        <span class="drop-title"><span class="drop-step">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>ملف الفواتير التفصيلية</span>
+        <span class="drop-mech">آلية الرفع: صدّره من قيود (تقارير الفواتير) بصيغة CSV أو Excel وارفعه هنا. يقرأ أعمدة: الجهة، الحالة، <b>تاريخ الإصدار</b>، <b>الاجمالي</b>، المبلغ المدفوع، المبلغ المستحق — ويُستبدل كشف الفواتير الحالي ويُعاد حساب المديونية والمستحق فوراً. الفواتير المسودة تُستبعد من الحساب تلقائياً.</span>
+        <span class="drop-file" id="invFileInfo">محمّل حالياً داخل النظام: <b>Invoices.csv</b> — 657 فاتورة تفصيلية حتى 2026-12-05.</span>
+        <input type="file" id="fileInvoices" accept=".xlsx,.xls,.csv" />
+      </label>
+      <label class="drop" id="dropRegions">
+        <span class="drop-title"><span class="drop-step">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>ملف العملاء والمناطق</span>
+        <span class="drop-mech">آلية الرفع: ملف Excel أو CSV بعمودين فقط — اسم العميل ثم المنطقة / المندوب. يُستخدم لتوزيع مديونيات الفواتير على المناطق والمناديب ومطابقة العملاء بالاسم، ولا يغيّر أي أرقام في الكشف.</span>
+        <span class="drop-file" id="regionsFileInfo">محفوظ داخل النظام: <b>clientdata.xlsx</b> — 142 عميل موزعين على المناديب والمناطق. ارفع نسخة جديدة لتحديثه.</span>
+        <input type="file" id="fileRegions" accept=".xlsx,.xls,.csv" />
+      </label>
+      <label class="drop" id="dropAR">
+        <span class="drop-title"><span class="drop-step">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M18 15l2 2 4-4"/></svg>ملف ملخص الأرصدة AR by Customer</span>
+        <span class="drop-mech">آلية الرفع: كشف «ملخص مستحقات العملاء» الرسمي من قيود (الاسم + صافي المبلغ المستحق). يُستخدم للمطابقة فقط: يقارن رصيد كل عميل من الفواتير التفصيلية مع رصيده الرسمي ويُظهر الفروقات — ولا يستبدل كشف الفواتير أبداً.</span>
+        <span class="drop-file" id="arFileInfo">محفوظ داخل النظام: <b>AR_By_Customer_-_2026-12-05.xlsx</b> — 205 عميل للمطابقة.</span>
+        <input type="file" id="fileAR" accept=".xlsx,.xls,.csv" />
+      </label>
+    </div>
+    <p class="upload-note">كل ملف يُرفع في خانته الخاصة أعلاه ويُعالج بآليته المستقلة، والمعالجة تتم بالكامل داخل متصفحك — لا تُرسل أي بيانات لأي خادم. الملفات الثلاثة محفوظة داخل النظام وتُستخدم تلقائياً في كل تشغيل، ورفع نسخة جديدة من أي ملف يحدّث الجزء الخاص به فقط فوراً.</p>
+  </section>
+
+  <section class="controls" aria-label="أدوات التحكم">
+    <div class="ctl-row">
+      <div class="seg" role="tablist" aria-label="طريقة العرض">
+        <button type="button" id="segAll" class="active">كل المديونية</button>
+        <button type="button" id="segDue">المستحق فقط</button>
+      </div>
+    </div>
+    <div class="ctl-row">
+      <div class="ctl">
+        <label for="selRegion">المنطقة / المندوب</label>
+        <select id="selRegion"><option value="all">كل المناطق</option></select>
+      </div>
+      <div class="ctl">
+        <label for="inpSearch">بحث عن عميل</label>
+        <input type="search" id="inpSearch" placeholder="اسم العميل أو الكود…" />
+      </div>
+    </div>
+    <div class="ctl-row">
+      <div class="ctl">
+        <label for="selMonths">استبعاد فواتير آخر</label>
+        <select id="selMonths">
+          <option value="1">شهر واحد</option>
+          <option value="2">شهرين</option>
+          <option value="3" selected>3 شهور</option>
+          <option value="4">4 شهور</option>
+          <option value="6">6 شهور</option>
+        </select>
+      </div>
+      <label class="checkline"><input type="checkbox" id="chkDrafts" /> تضمين المسودات (مستبعدة افتراضياً)</label>
+    </div>
+  </section>
+
+  <section class="stmt" aria-label="كشف المديونية التفصيلي">
+    <div class="stmt-head">
+      <div class="s-sub">اضغط على اسم أي عميل لعرض فواتيره مرتبة بتاريخ الإصدار في نافذة منبثقة.</div>
+      <div class="s-sub num" id="stmtCount"></div>
+    </div>
+    <div id="stmtList"></div>
+    <div class="empty" id="emptyState" style="display:none"><b>لا توجد نتائج مطابقة</b>جرّب تغيير المنطقة أو كلمة البحث أو طريقة العرض.</div>
+  </section>
+
+  <section class="rec-card" id="recCard">
+    <h3>مطابقة مع كشف «AR by Customer» الرسمي</h3>
+    <div class="c-sub" id="recSub">مقارنة رصيد كل عميل من الفواتير التفصيلية مع رصيده في كشف المستحقات الرسمي المرفق (AR_By_Customer_-_2026-12-05.xlsx).</div>
+    <div id="recSummary"></div>
+    <details class="rec-details">
+      <summary>عرض جدول المطابقة كاملاً</summary>
+      <div>
+      <table class="stackable">
+        <thead><tr><th>العميل</th><th>المنطقة</th><th class="amt">من الفواتير</th><th class="amt">من كشف AR</th><th class="amt">الفرق</th></tr></thead>
+        <tbody id="recBody"></tbody>
+      </table>
+      </div>
+    </details>
+  </section>
+
+  <p class="foot" id="footNote"></p>
+</div>
+<div class="modal-overlay" id="custModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button type="button" class="modal-close" id="modalClose" aria-label="إغلاق">✕</button></div>
+    <div class="modal-sub num" id="modalSub"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="exportModal" hidden>
+  <div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <div class="modal-head"><h3 id="expTitle">خيارات التصدير</h3><button type="button" class="modal-close" id="expClose" aria-label="إغلاق">✕</button></div>
+    <div class="modal-sub">اختر المناطق المراد تصديرها — كل المناطق أو منطقة محددة — ثم اختر صيغة الملف.</div>
+    <div class="ctl"><label for="expRegion">المناطق</label><select id="expRegion"><option value="all">كل المناطق</option></select></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="expHtml" type="button">تصدير تقرير HTML</button>
+      <button class="btn" id="expCsv" type="button">تصدير Excel (CSV)</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const EMBED = {"regions":{"مختبرات ألفا الطبية":"زياد","مجمع الحبيب الطبي":"زياد","مجمع عيادات القمة الشاملة":"زياد","المختبر الاول":"زياد","مجمع سلامات الطبي العام":"زياد","مختبر ثقه التخصصي الطبي":"زياد","مؤسسة دار الفارابي للوازم الطبية":"زياد","شركة مختبر الفارابي الطبي":"زياد","شركة المختبر الذكي المحدودة":"زياد","مؤسسة عالمي السريع للتجارة":"زياد","شركة ميثاق الرعاية الطبية":"زياد","مجمع الرعاية الراقية":"زياد","شركة منبع الطب التجارية":"زياد","شركة سجايا للرعاية الطبية":"زياد","مختبرات الفارابي":"زياد","مركز بندرجين للتحاليل الطبية":"زياد","شركة اميون الطبية":"زياد","شركة الرعاية الراقية":"زياد","شركة الرعاية الراقية الطبي":"زياد","مستشفي رعاية سلامات":"زياد","Obeid Specialized Hospital":"زياد","مستشفي عبيد التخصصي فرع شركة المشاريع الطبية المتحده":"زياد","مدينة الملك عبدالعزيز الطبية":"زياد","King Faisal Specialist Hospital and Research Centre":"زياد","مختبرات المملكة":"زياد","شركة مجمع نقاء للخدمات الطبية":"زياد","مجمع نبراس الطبي":"زياد","شركة جواهر صحتك الطبي":"عماد","شركة جواهر صحتك الطبي ()":"عماد","شركة ساف الطبية":"عماد","مجمع أضواء إشبيلية":"عماد","مجمع أضواء إشبيلية الطبي":"عماد","شركة وريد الصحية":"عماد","شركة الخليج الطبي":"عماد","شركة مجمع البستان الطبي":"عماد","مستوصف الروضه الاهلي":"عماد","مجمع زهرة الامل الطبي":"عماد","مجمع الشرق الطبي":"عماد","شركة بيت الادوية الطبية":"عماد","مجمع ميراد الطبي":"عماد","مجمع الثميري الطبي":"عماد","شركة الفيروز الطبي":"عماد","مختبر التا الطبيه للتحاليل الطبيه":"عماد","مؤسسة الجزيره البلاتيني للتجارة":"عماد","مجمع الطب الحديث الاهلي الطبي":"عماد","مجمع عيادات طب الصفوة":"عماد","شركة هاو الحديث الطبي":"عماد","شركة قمة الطب الشفا الطبي":"عماد","مستشفي الجافل الدولي الطبي":"عماد","شركة مجموعة الوطن الطبيه":"زياد","شركة نون الطبية":"عماد","مركز دار الخيال الطبي":"عماد","مجمع عيادات سند الجزيرة الطبي":"عماد","شركة مجموعة الفيحاء للخدمات الطبية":"عماد","مركز الرواد التخصصي الطبي":"عماد","شركة سما الشرق الطبي":"عماد","شركة سما الشرق المتقدمة":"عماد","شركة التحاليل الشاملة للخدمات الطبية":"عماد","شركة عيادات عالم الطب الطبي":"عماد","مجمع عيادات الخزان الطبي":"عماد","مجمع عيادات الخزان الطبي الثاني":"عماد","مؤسسة ربيع العناية للتجارة":"عماد","شركة عناية العائلة":"عماد","شركة مجمع دكة الطبي":"عماد","شركة مجمع عيادات اليرموك الطبي":"عماد","شركة الدائرة العربية المحدودة":"عماد","مؤسسة منبع المستلزمات التجارية":"عماد","مؤسسة تسهيلات الرعاية التجارية":"عماد","شركة مجمع عيادات شركة مستوصف هاو":"عماد","شركة حركة العلاج التجارية":"عماد","شركة تمام العلاج الطبية":"عماد","شركة هانزو ميد للتجارة":"عماد","شركة العلم الطبي":"عماد","مجمع الطائف الطبي":"عماد","شركة المجهر المتكامل التجارية":"عماد","شركة مدي نوبا الطبي":"عماد","شركة أوبال الطبية":"عماد","مجمع عيادات اجيال الطبي":"عماد","مستوصف رهف الطبي":"عماد","مختبرات رويال التشخيصية الطبية":"عماد","مجمع عيادات مستوصف الحياه":"عماد","شركة مختبرات الجودة العالمية":"عماد","عميل كاش":"عماد","شركة الاصيل بلص الطبيه":"عماد","شركة عياداتكم الطبية":"عماد","شركة مستقبل العلوم والتكنولوجيا":"عماد","مجمع عيادات الموعد الطبية":"عماد","شركة صحة المئوية":"عماد","مجمع عيادات الممتاز الطبي":"عماد","مجمع الرحمة الطبي":"عماد","شركة السعودية للتشخيص المحدودة":"عماد","مجمع عيادات دار العلاج":"عماد","شركة مجمع حطين الطبي":"عماد","مؤسسة أسدام الخليج للتجارة":"عماد","مجمع عيادات عوافي الطبي":"عماد","مؤسسة ريادة الامداد للتجاره":"عماد","شركة مركز رها للخدمات الطبية":"عماد","شركة الخليجي الطبية":"عماد","مؤسسة سبيل التشخيص الطبية":"عماد","مجمع امالنا الطبي":"عماد","شركة اباس الطبية المحدودة":"عماد","مجمع الجمعية الخيرية الصحية لرعاية المرضي":"عماد","شركة العرب للمختبرات الطبيه":"عماد","شركة جزيل الطبية":"عماد","مجمع عيادات المحمدية الطبي":"عماد","شركة لنا الطبية":"عماد","شركة كيروفا الطبية":"عماد","شركة المستقبل العالمية":"عماد","شركة اضواء نمار الطبية":"نبيل","مجمع اسرة المجد الطبي":"نبيل","مؤسسة توأمة الطبية":"نبيل","مجمع د ساعد سعد الحارثي الطبي":"نبيل","شركة الخلية المتقدمة التشخيصية للخدمات الطبية":"نبيل","شركة اتحاد مفهوم الصحة الطبي":"نبيل","مجمع قمة الطب الطبية الاستشارية":"نبيل","مجمع قمة الطب النفل الطبية":"نبيل","شركة علي بن محمد بن محفر بن علي الطبي":"عمر الجنوب","شركة واسني الطبي":"عمر الجنوب","مجمع الدكتور محمد سعيد ثقفان الطبي":"عمر الجنوب","مجمع الراج الطبي":"عمر الجنوب","مجمع السلامة الطبي":"عمر الجنوب","شركة كنان الاولي الطبية":"عمر الجنوب","شركة مستشفي دار الشفاء":"عمر","شركة مجمع نخبة التداوي الطبي العام":"جده","مجمع بدر الدين الطبي العام":"جده","مجمع شركة الرواد الطبي العام":"جده","مستشفي الظافر الطبي":"جده","شركة عبد الرحمن معلا عليان السهلي الطبية":"جده","شركة الفا العناية الطبية":"جده","مجمع لانة الطبي":"جده","مجمع كفاءات الطبي العام":"جده","شركة عبد الرؤوف بترجي الوطنية المستشفى السعودي":"جده","شركة الظافر المعتمدة للرعاية الطبية":"جده","شركة مركز دليل الجمال الطبي":"عماد","شركة كير بوكس للمستلزمات الطبية":"عماد","مجموعة الوطني الطبي":"حاتم","شركة سلامات الاولي الطبية":"حاتم","شركة البواسل الحديثة الطبيه":"جده","شركة افق الرعاية للاجهزة الطبية":"جده","مؤسسة اتل للتجارة":"مشتريات","مؤسسة مرافق الصحة للتجارة":"مشتريات","مؤسسة صيدلية علاج الهدي الطبي":"عمر الجنوب"},"ar":{"مجمع عيادات المحمدية الطبي":0.0,"مجمع الفريد":0.0,"مجمع روزا الطبي":0.0,"مجمع السعودي الطبي":0.0,"شركة مجموعة الفيحاء للخدمات الطبية":30002.0,"مجمع نبض الحياه":0.0,"مجمع الوفاء الطبي":0.0,"مجمع الأطباء المتميزون":0.0,"مجمع جرير الطبي":0.0,"مجمع نبراس الطبي":0.0,"مجمع محاسن الطبي":0.0,"مجمع عيادات عوافي الطبي":0.0,"مختبرات ألفا الطبية":144100.0,"مجمع عيادات العليا الطبي":0.0,"حسين":0.0,"مجمع الحبيب الطبي":1850.0,"فاتورة مجمع خبراء العلاج":0.0,"فاتورة مجمع ركن التقويم":0.0,"شركة مجمع نقاء للخدمات الطبية":0.0,"مجمع الغد الطبي":0.0,"مجمع الاسره الخليجية الطبي":0.0,"مركز النخبة الطبي عرعر":0.0,"مجمع عيادات القمة الشاملة":38905.5,"شركة الرعاية الراقية الطبي":18000.0,"المختبر الاول":12000.0,"مجمع نور طريف الطبي":0.0,"مجمع دار القريات":0.0,"مجمع سلامات الطبي العام":74800.0,"مجمع ابا الخيل الطبي":0.0,"عميل كاش":0.0,"مجمع رواد التقدم":0.0,"المجمع الطبي":0.0,"الرعاية الراقية الطبي قديم":0.0,"مجمع شموع التداوي الطبي":0.0,"مختبرات الحكيم":0.0,"GLOBAL MEDTECH":0.0,"مؤسسة مها محمد محمد ابو هداش التجارية":0.0,"مختبر ثقه التخصصي الطبي":29875.0,"مجمع ميزو الطبي":0.0,"شركة عناية الاسرة الطبية":0.0,"عميل مباشر":0.0,"مختبرات المملكة":0.0,"Sciences and Supply Limited Co":0.0,"مدينة الملك عبدالعزيز الطبية":0.0,"مستوصف الزبيدي":0.0,"King Faisal Specialist Hospital and Research Centre":0.0,"مختبر التا الطبيه للتحاليل الطبيه":0.0,"شركة اضواء الفن التجارية":0.0,"مختبرات الفارابي":0.0,"شركة عطاء الدولية للتجارة":0.0,"شركة جلوب ميد التجارية":0.0,"شركة مستوصف إشبيليا الطبي الأهلي":0.0,"شركة سما ماسا التجارية":0.0,"مؤسسة دار الفارابي للوازم الطبية":1200.0,"مختبر اوميغا":0.0,"شركة الاصيل بلص الطبيه":0.0,"مجمع الطائف الطبي":0.0,"شركة ميثاق الرعاية الطبية":950.0,"شركة طيب العربية الطبية":0.0,"مجمع عيادات عناية الساهر الطبي":0.0,"مجمع عيادات وروف الطبي":0.0,"مؤسسة عبدالله الحربي":0.0,"INZEK international Trading":0.0,"شركة مختبر الفارابي الطبي":40404.0,"شركة اميون الطبية":0.0,"الشركة الوطنية للشراء الموحد ( نوبكو )":0.0,"مدينة الملك عبدالعزيز للشؤون الصحية بالحرس الوطني":0.0,"مركز بندرجين للتحاليل الطبية":0.0,"الجامعة السعودية الالكترونية":0.0,"شركة المختبر الذكي المحدودة":0.0,"شركة غدق الرعاية الطبي":0.0,"مجمع عيادات الممتاز الطبي":0.0,"شركة سجايا للرعاية الطبية":0.0,"مجمع بدر الدين الطبي العام":1200.0,"مجمع عيادات سند الجزيرة الطبي":0.0,"مركز دار الخيال الطبي":0.0,"شركة جواهر صحتك الطبي ()":0.0,"شركة عبد الرؤوف بترجي الوطنية المستشفى السعودي":0.0,"مجمع النخبة الطبي":0.0,"مؤسسة أنظمة النيزك الهندسية العالمية":0.0,"مؤسسة انوار الآفاق للتجاره":0.0,"مجمع شركة الرواد الطبي العام":11940.0,"مؤسسة عالمي السريع للتجارة":2720.0,"شركة البواسل الحديثة الطبيه":0.0,"شركة الظافر المعتمدة للرعاية الطبية":0.0,"مستشفي الظافر الطبي":4330.0,"مجموعة السلام البيطرية":0.0,"شركة منبع الطب التجارية":0.0,"مؤسسة ماتركس للاتصالات وتقنية المعلومات":0.0,"شركة عبد الرحمن معلا عليان السهلي الطبية":2262.0,"شركة بيت الادوية الطبية":43765.0,"مجمع كفاءات الطبي العام":0.0,"مجمع الثميري الطبي":3385.0,"شركة هاو الحديث الطبي":0.0,"شركة الفا العناية الطبية":11354.0,"شركة جواهر صحتك الطبي":7036.0,"مجمع ميراد الطبي":1407.0,"شركة جزى البشري":0.0,"مجمع أضواء إشبيلية الطبي":790.0,"مستوصف الروضه الاهلي":531.6,"شركة ساف الطبية":985.0,"شركة نون الطبية":0.0,"مجمع زين المطور الطبي المتخصص":0.0,"شركة الفيروز الطبي":0.0,"مؤسسة اراء العالم":0.0,"مجمع الطب الحديث الاهلي الطبي":0.0,"شركة مجموعة الوطن الطبيه":0.0,"شركة الخليج الطبي":140.0,"مستشفي الجافل الدولي الطبي":0.0,"مؤسسة الجزيره البلاتيني للتجارة":0.0,"شركة قمة الطب الشفا الطبي":535.0,"مجمع عيادات طب الصفوة":0.0,"شركة مختبر إلتا الطبيه":0.0,"شركة مجمع البستان الطبي":5547.0,"شركة وريد الصحية":34524.0,"شركة عناية العائلة":0.0,"مجمع الشرق الطبي":3954.0,"مجمع زهرة الامل الطبي":0.0,"مركز الرواد التخصصي الطبي":0.0,"شركة سما الشرق الطبي":0.0,"شركة مجمع نخبة التداوي الطبي العام":0.0,"شركة عيادات عالم الطب الطبي":0.0,"شركة التحاليل الشاملة للخدمات الطبية":0.0,"مجمع عيادات الخزان الطبي":0.0,"مجمع عيادات الخزان الطبي الثاني":0.0,"مجمع لانة الطبي":0.0,"مؤسسة ربيع العناية للتجارة":0.0,"مؤسسة اتل للتجارة":0.0,"شركة مجمع دكة الطبي":0.0,"شركة افق الرعاية للاجهزة الطبية":0.0,"Obeid Specialized Hospital":0.0,"شركة الدائرة العربية المحدودة":0.0,"شركة مجمع عيادات اليرموك الطبي":0.0,"شركة مجمع عيادات شركة مستوصف هاو":0.0,"مؤسسة منبع المستلزمات التجارية":0.0,"مجمع الرؤية الطبي":0.0,"مجمع القادسية الطبي":0.0,"مجمع امالنا الطبي":0.0,"شركة جزيل الطبية":0.0,"شركة اباس الطبية المحدودة":0.0,"مؤسسة تسهيلات الرعاية التجارية":0.0,"شركة العرب للمختبرات الطبيه":0.0,"مجمع الجمعية الخيرية الصحية لرعاية المرضي":0.0,"شركة حركة العلاج التجارية":0.0,"شركة تمام العلاج الطبية":0.0,"شركة العلم الطبي":0.0,"شركة هانزو ميد للتجارة":0.0,"شركة مدي نوبا الطبي":0.0,"شركة المجهر المتكامل التجارية":0.0,"عيادات بيور هيلث":0.0,"شركة أوبال الطبية":0.0,"مجمع عيادات اجيال الطبي":0.0,"SPAR NATIONAL COMPANY FOR EST":0.0,"شركة مختبرات الجودة العالمية":0.0,"مجمع عيادات مستوصف الحياه":0.0,"مستوصف رهف الطبي":0.0,"مختبرات رويال التشخيصية الطبية":0.0,"شركة سليمان بن خليفة بن حماد الشايع الطبية":0.0,"مؤسسة ريادة الامداد للتجاره":0.0,"مجموعة مستشفيات سليمان الحبيب الطبية":0.0,"شركة عياداتكم الطبية":0.0,"مجمع الرحمة الطبي":0.0,"شركة مستقبل العلوم والتكنولوجيا":0.0,"مجمع عيادات الموعد الطبية":0.0,"شركة سما الشرق المتقدمة":0.0,"مؤسسة مرافق الصحة للتجارة":0.0,"شركة صحة المئوية":0.0,"مؤسسة أسدام الخليج للتجارة":0.0,"شركة السعودية للتشخيص المحدودة":0.0,"شركة مجمع حطين الطبي":0.0,"مستشفي الملك فيصل التخصصي":0.0,"مستشفي رعاية سلامات":0.0,"مجمع عيادات دار العلاج":0.0,"شركة مركز رها للخدمات الطبية":0.0,"شركة الخليجي الطبية":0.0,"مؤسسة توأمة الطبية":0.0,"شركة اتحاد مفهوم الصحة الطبي":0.0,"شركة اضواء نمار الطبية":0.0,"شركة الخلية المتقدمة التشخيصية للخدمات الطبية":0.0,"مجمع د ساعد سعد الحارثي الطبي":0.0,"مؤسسة سبيل التشخيص الطبية":0.0,"شركة سيماي الطبي":0.0,"مجمع اسرة المجد الطبي":0.0,"شركة المستقبل العالمية":0.0,"شركة مستشفي دار الشفاء":0.0,"شركة كيروفا الطبية":0.0,"مجمع قمة الطب النفل الطبية":0.0,"مجمع قمة الطب الطبية الاستشارية":0.0,"شركة لنا الطبية":0.0,"شركة واسني الطبي":0.0,"شركة علي بن محمد بن محفر بن علي الطبي":0.0,"مستشفي عبيد التخصصي فرع شركة المشاريع الطبية المتحده":0.0,"شركة كنان الاولي الطبية":0.0,"مجمع السلامة الطبي":0.0,"مجمع الراج الطبي":0.0,"مجمع الدكتور محمد سعيد ثقفان الطبي":0.0,"مؤسسة صيدلية علاج الهدي الطبي":0.0,"شركة تيارا الطبية":0.0,"شركة كير بوكس للمستلزمات الطبية":0.0,"شركة سلامات الاولي الطبية":0.0,"مجموعة الوطني الطبي":0.0,"مجمع زمزم الطبي":0.0,"مختبر سجا الطبي":0.0,"شركة مركز دليل الجمال الطبي":0.0,"شركة مستشفي تخصصي نجران الطبي":0.0},"invoices":[["","CUS127","مجمع عيادات الخزان الطبي",0,"2026-12-03","2027-03-03",580.0,0.0,580.0,"Main Branch",""],["","CUS118","شركة وريد الصحية",0,"2026-12-02","2027-03-02",17280.0,0.0,17280.0,"Main Branch","فرع بريده"],["INV1868","CUS141","مجمع امالنا الطبي",1,"2026-12-03","2027-03-03",105.0,0.0,105.0,"Main Branch",""],["","CUS212","شركة مستشفي تخصصي نجران الطبي",0,"2026-12-02","2027-03-02",4200.0,0.0,4200.0,"Main Branch",""],["","CUS205","شركة كير بوكس للمستلزمات الطبية",0,"2026-12-01","2027-03-01",7500.0,0.0,7500.0,"Main Branch",""],["INV1867","CUS113","مؤسسة الجزيره البلاتيني للتجارة",1,"2026-12-01","2027-03-01",2706.0,0.0,2706.0,"Main Branch",""],["INV1866","CUS113","مؤسسة الجزيره البلاتيني للتجارة",1,"2026-12-01","2026-12-01",2784.0,0.0,2784.0,"Main Branch",""],["INV1864","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-30","2027-02-28",60.0,0.0,60.0,"Main Branch",""],["INV1865","CUS170","شركة سما الشرق المتقدمة",1,"2026-11-30","2027-02-28",275.0,0.0,275.0,"Main Branch",""],["","CUS207","مجموعة الوطني الطبي",0,"2026-11-29","2027-02-27",1145.0,0.0,1145.0,"منطقة حائل",""],["","CUS207","مجموعة الوطني الطبي",0,"2026-11-29","2027-02-27",700.0,0.0,700.0,"منطقة حائل",""],["","CUS207","مجموعة الوطني الطبي",0,"2026-11-29","2027-02-27",1878.75,0.0,1878.75,"منطقة حائل",""],["","CUS180","شركة الخليجي الطبية",0,"2026-11-28","2027-02-26",34.0,0.0,34.0,"Main Branch","فرع شبرا"],["","CUS122","مركز الرواد التخصصي الطبي",0,"2026-11-28","2027-02-26",330.0,0.0,330.0,"Main Branch",""],["INV1860","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",3190.0,0.0,3190.0,"Main Branch","فرع بريده"],["INV1863","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",5330.0,0.0,5330.0,"Main Branch","فرع جده"],["INV1854","CUS187","مؤسسة سبيل التشخيص الطبية",1,"2026-11-26","2027-02-24",1250.0,0.0,1250.0,"Main Branch",""],["INV1853","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-26","2027-02-24",810.0,0.0,810.0,"Main Branch",""],["INV1862","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",14355.0,0.0,14355.0,"Main Branch","فرع جيزان"],["INV1861","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",13895.0,0.0,13895.0,"Main Branch","فرع ابها"],["INV1859","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",6426.0,0.0,6426.0,"Main Branch","فرع الدمام"],["INV1850","CUS180","شركة الخليجي الطبية",1,"2026-11-25","2027-02-23",401.0,0.0,401.0,"Main Branch","فرع الشفاء"],["INV1851","CUS057","مجمع الطائف الطبي",1,"2026-11-25","2027-02-23",200.0,0.0,200.0,"Main Branch",""],["INV1852","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-25","2027-02-23",1025.0,0.0,1025.0,"Main Branch",""],["INV1849","CUS013","مختبرات ألفا الطبية",1,"2026-11-25","2027-02-23",12375.0,0.0,12375.0,"Main Branch",""],["INV1847","CUS170","شركة سما الشرق المتقدمة",1,"2026-11-24","2027-02-22",905.0,0.0,905.0,"Main Branch",""],["INV1846","CUS107","شركة الفيروز الطبي",1,"2026-11-24","2027-02-22",110.0,0.0,110.0,"Main Branch",""],["INV1845","CUS141","مجمع امالنا الطبي",1,"2026-11-24","2027-02-22",140.0,0.0,140.0,"Main Branch",""],["INV1848","CUS122","مركز الرواد التخصصي الطبي",1,"2026-11-24","2027-02-22",1194.0,0.0,1194.0,"Main Branch",""],["INV1844","CUS132","شركة مجمع دكة الطبي",1,"2026-11-23","2027-02-21",2500.0,0.0,2500.0,"Main Branch",""],["INV1843","CUS210","شركة مركز دليل الجمال الطبي",2,"2026-11-22","2027-02-20",140.0,140.0,0.0,"Main Branch",""],["INV1841","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-21","2027-02-19",145.0,0.0,145.0,"Main Branch",""],["INV1842","CUS107","شركة الفيروز الطبي",1,"2026-11-22","2027-02-20",620.0,0.0,620.0,"Main Branch",""],["INV1840","CUS205","شركة كير بوكس للمستلزمات الطبية",2,"2026-11-21","2027-02-19",20625.0,20625.0,0.0,"Main Branch",""],["INV1839","CUS127","مجمع عيادات الخزان الطبي",1,"2026-11-21","2027-02-19",510.0,0.0,510.0,"Main Branch",""],["INV1838","CUS057","مجمع الطائف الطبي",1,"2026-11-21","2027-02-19",1400.0,0.0,1400.0,"Main Branch",""],["INV1858","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",16515.0,0.0,16515.0,"Main Branch","فرع المدينة المنورة"],["INV1857","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",16765.0,0.0,16765.0,"Main Branch","فرع تبوك"],["INV1836","CUS180","شركة الخليجي الطبية",1,"2026-11-18","2027-02-16",1422.0,0.0,1422.0,"Main Branch","فرع الشفاء"],["INV1835","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-18","2027-02-16",180.0,0.0,180.0,"Main Branch",""],["INV1834","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-11-18","2027-02-16",600.0,0.0,600.0,"Main Branch",""],["INV1833","CUS141","مجمع امالنا الطبي",1,"2026-11-18","2027-02-16",425.0,0.0,425.0,"Main Branch",""],["INV1837","CUS170","شركة سما الشرق المتقدمة",1,"2026-11-19","2027-02-17",600.0,0.0,600.0,"Main Branch",""],["INV1832","CUS104","شركة ساف الطبية",1,"2026-11-17","2026-11-17",500.0,0.0,500.0,"Main Branch",""],["INV1856","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",16745.0,0.0,16745.0,"Main Branch","فرع الجوف"],["INV1855","CUS118","شركة وريد الصحية",1,"2026-11-28","2027-02-26",24827.0,0.0,24827.0,"Main Branch","فرع الرياض"],["INV1831","CUS122","مركز الرواد التخصصي الطبي",1,"2026-11-16","2027-02-14",700.0,0.0,700.0,"Main Branch",""],["INV1830","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-16","2027-02-14",945.0,0.0,945.0,"Main Branch",""],["INV1829","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-11-16","2027-02-14",1605.0,0.0,1605.0,"Main Branch",""],["INV1828","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-15","2027-02-13",200.0,0.0,200.0,"Main Branch",""],["","CUS207","مجموعة الوطني الطبي",0,"2026-11-15","2026-11-15",700.0,0.0,700.0,"منطقة حائل",""],["INV1826","CUS115","مجمع عيادات طب الصفوة",1,"2026-11-15","2027-02-13",255.0,0.0,255.0,"Main Branch",""],["INV1825","CUS141","مجمع امالنا الطبي",3,"2026-11-14","2027-02-12",2190.0,495.0,1695.0,"Main Branch",""],["","CUS207","مجموعة الوطني الطبي",0,"2026-11-12","2027-02-10",1878.75,0.0,1878.75,"منطقة حائل",""],["INV1823","CUS122","مركز الرواد التخصصي الطبي",1,"2026-11-11","2027-02-09",225.0,0.0,225.0,"Main Branch",""],["INV1822","CUS094","شركة بيت الادوية الطبية",1,"2026-11-11","2027-02-09",7200.0,0.0,7200.0,"Main Branch",""],["INV1827","CUS154","شركة أوبال الطبية",1,"2026-11-15","2027-02-13",300.0,0.0,300.0,"Main Branch",""],["INV1821","CUS141","مجمع امالنا الطبي",2,"2026-11-10","2027-02-08",660.0,660.0,0.0,"Main Branch",""],["INV1820","CUS141","مجمع امالنا الطبي",2,"2026-11-10","2027-02-08",770.0,770.0,0.0,"Main Branch",""],["INV1819","CUS166","شركة عياداتكم الطبية",1,"2026-11-10","2027-02-08",1200.0,0.0,1200.0,"Main Branch",""],["INV1818","CUS094","شركة بيت الادوية الطبية",1,"2026-11-09","2027-02-07",1008.0,0.0,1008.0,"Main Branch",""],["INV1817","CUS117","شركة مجمع البستان الطبي",1,"2026-11-09","2027-02-07",1520.0,0.0,1520.0,"Main Branch",""],["INV1816","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-11-09","2027-02-07",1350.0,0.0,1350.0,"Main Branch",""],["INV1815","CUS099","شركة جواهر صحتك الطبي",1,"2026-11-08","2027-02-06",970.0,0.0,970.0,"Main Branch",""],["INV1824","CUS170","شركة سما الشرق المتقدمة",1,"2026-11-11","2027-02-09",400.0,0.0,400.0,"Main Branch",""],["INV1814","CUS143","شركة اباس الطبية المحدودة",1,"2026-11-07","2027-02-05",200.0,0.0,200.0,"Main Branch",""],["INV1813","CUS141","مجمع امالنا الطبي",2,"2026-11-07","2027-02-05",1200.0,1200.0,0.0,"Main Branch",""],["INV1811","CUS113","مؤسسة الجزيره البلاتيني للتجارة",1,"2026-11-05","2027-02-03",504.0,0.0,504.0,"Main Branch",""],["INV1812","CUS057","مجمع الطائف الطبي",1,"2026-11-05","2027-02-03",955.0,0.0,955.0,"Main Branch",""],["INV1810","CUS013","مختبرات ألفا الطبية",1,"2026-11-05","2027-02-03",19500.0,0.0,19500.0,"Main Branch",""],["INV1809","CUS024","شركة الرعاية الراقية الطبي",1,"2026-11-03","2027-02-01",28000.0,0.0,28000.0,"Main Branch",""],["INV1808","CUS154","شركة أوبال الطبية",1,"2026-11-03","2027-02-01",840.0,0.0,840.0,"Main Branch",""],["INV1807","CUS104","شركة ساف الطبية",2,"2026-11-02","2027-01-31",425.0,425.0,0.0,"Main Branch",""],["INV1806","CUS180","شركة الخليجي الطبية",1,"2026-11-02","2027-01-31",783.0,0.0,783.0,"Main Branch","فرع الصناعية"],["INV1805","CUS180","شركة الخليجي الطبية",1,"2026-11-02","2027-01-31",835.0,0.0,835.0,"Main Branch","فرع شبرا"],["INV1804","CUS170","شركة سما الشرق المتقدمة",1,"2026-11-01","2027-01-30",330.0,0.0,330.0,"Main Branch",""],["INV1800","CUS122","مركز الرواد التخصصي الطبي",1,"2026-11-01","2027-01-30",300.0,0.0,300.0,"Main Branch",""],["INV1801","CUS113","مؤسسة الجزيره البلاتيني للتجارة",1,"2026-11-01","2027-01-30",2244.0,0.0,2244.0,"Main Branch",""],["INV1802","CUS166","شركة عياداتكم الطبية",1,"2026-11-01","2027-01-30",300.0,0.0,300.0,"Main Branch",""],["INV1803","CUS206","شركة سلامات الاولي الطبية",1,"2026-11-01","2027-01-30",14000.0,0.0,14000.0,"منطقة حائل",""],["INV1799","CUS013","مختبرات ألفا الطبية",1,"2026-11-01","2027-01-30",6750.0,0.0,6750.0,"Main Branch",""],["INV1796","CUS025","المختبر الاول",1,"2026-10-31","2027-01-29",7845.0,0.0,7845.0,"Main Branch",""],["INV1797","CUS166","شركة عياداتكم الطبية",1,"2026-10-31","2027-01-29",1300.0,0.0,1300.0,"Main Branch",""],["INV1793","CUS122","مركز الرواد التخصصي الطبي",1,"2026-10-29","2027-01-27",3665.0,0.0,3665.0,"Main Branch",""],["INV1792","CUS132","شركة مجمع دكة الطبي",1,"2026-10-29","2027-01-27",8250.0,0.0,8250.0,"Main Branch",""],["INV1798","CUS145","شركة العرب للمختبرات الطبيه",1,"2026-10-31","2027-01-29",1960.0,0.0,1960.0,"Main Branch",""],["INV1794","CUS057","مجمع الطائف الطبي",1,"2026-10-29","2026-10-29",620.0,0.0,620.0,"Main Branch",""],["INV1791","CUS166","شركة عياداتكم الطبية",1,"2026-10-29","2027-01-27",990.0,0.0,990.0,"Main Branch",""],["INV1787","CUS180","شركة الخليجي الطبية",1,"2026-10-29","2027-01-27",306.0,0.0,306.0,"Main Branch","الصناعية"],["INV1784","CUS117","شركة مجمع البستان الطبي",1,"2026-10-28","2027-01-26",1600.0,0.0,1600.0,"Main Branch",""],["INV1783","CUS094","شركة بيت الادوية الطبية",1,"2026-10-28","2027-01-26",3152.0,0.0,3152.0,"Main Branch",""],["INV1795","CUS025","المختبر الاول",1,"2026-10-31","2027-01-29",25200.0,0.0,25200.0,"Main Branch",""],["INV1790","CUS118","شركة وريد الصحية",1,"2026-10-29","2027-01-27",13870.0,0.0,13870.0,"Main Branch","فرع جده"],["INV1785","CUS205","شركة كير بوكس للمستلزمات الطبية",2,"2026-10-28","2027-01-26",2500.0,2500.0,0.0,"Main Branch",""],["INV1782","CUS145","شركة العرب للمختبرات الطبيه",1,"2026-10-25","2027-01-23",4900.0,0.0,4900.0,"Main Branch",""],["INV1781","CUS143","شركة اباس الطبية المحدودة",1,"2026-10-24","2027-01-22",675.0,0.0,675.0,"Main Branch",""],["INV1778","CUS178","مجمع عيادات دار العلاج",1,"2026-10-24","2026-12-23",381.0,0.0,381.0,"Main Branch",""],["INV1780","CUS122","مركز الرواد التخصصي الطبي",1,"2026-10-24","2027-01-22",3061.5,0.0,3061.5,"Main Branch",""],["INV1777","CUS154","شركة أوبال الطبية",1,"2026-10-21","2027-01-19",720.0,0.0,720.0,"Main Branch",""],["INV1776","CUS148","شركة تمام العلاج الطبية",1,"2026-10-20","2027-01-18",381.0,0.0,381.0,"Main Branch",""],["INV1775","CUS180","شركة الخليجي الطبية",1,"2026-10-20","2027-01-18",2134.0,0.0,2134.0,"Main Branch","فرع الشفا"],["INV1774","CUS013","مختبرات ألفا الطبية",1,"2026-10-19","2027-01-17",4500.0,0.0,4500.0,"Main Branch",""],["INV1773","CUS141","مجمع امالنا الطبي",2,"2026-10-18","2027-01-16",250.0,250.0,0.0,"Main Branch",""],["INV1772","CUS125","شركة عيادات عالم الطب الطبي",1,"2026-10-18","2027-01-16",250.0,0.0,250.0,"Main Branch","فرع التعاون"],["INV1771","CUS122","مركز الرواد التخصصي الطبي",1,"2026-10-17","2027-01-15",1600.0,0.0,1600.0,"Main Branch",""],["INV1770","CUS013","مختبرات ألفا الطبية",1,"2026-10-15","2027-01-13",2025.0,0.0,2025.0,"Main Branch",""],["INV1786","CUS170","شركة سما الشرق المتقدمة",1,"2026-10-28","2027-01-26",760.0,0.0,760.0,"Main Branch",""],["INV1769","CUS122","مركز الرواد التخصصي الطبي",1,"2026-10-15","2027-01-13",600.0,0.0,600.0,"Main Branch",""],["INV1768","CUS117","شركة مجمع البستان الطبي",1,"2026-10-15","2027-01-13",600.0,0.0,600.0,"Main Branch",""],["INV1767","CUS013","مختبرات ألفا الطبية",1,"2026-10-15","2027-01-13",6975.0,0.0,6975.0,"Main Branch",""],["INV1766","CUS013","مختبرات ألفا الطبية",1,"2026-10-14","2026-10-24",19500.0,0.0,19500.0,"Main Branch",""],["INV1789","CUS118","شركة وريد الصحية",1,"2026-10-29","2027-01-27",18290.0,0.0,18290.0,"Main Branch","فرع بريده"],["INV1765","CUS166","شركة عياداتكم الطبية",1,"2026-10-13","2027-01-11",825.0,0.0,825.0,"Main Branch",""],["INV1764","CUS025","المختبر الاول",1,"2026-10-13","2027-01-11",5760.0,0.0,5760.0,"Main Branch",""],["INV1763","CUS132","شركة مجمع دكة الطبي",1,"2026-10-12","2027-01-10",792.0,0.0,792.0,"Main Branch",""],["INV1761","CUS143","شركة اباس الطبية المحدودة",1,"2026-10-11","2027-01-09",920.0,0.0,920.0,"Main Branch",""],["INV1762","CUS110","شركة مجموعة الوطن الطبيه",1,"2026-10-11","2027-01-09",2600.0,0.0,2600.0,"Main Branch",""],["INV1760","CUS190","شركة المستقبل العالمية",2,"2026-10-10","2027-01-08",100.0,100.0,0.0,"Main Branch",""],["INV1788","CUS118","شركة وريد الصحية",1,"2026-10-29","2027-01-27",45752.5,0.0,45752.5,"Main Branch","فرع الرياض"],["INV1758","CUS132","شركة مجمع دكة الطبي",1,"2026-10-07","2027-01-05",4700.0,0.0,4700.0,"Main Branch",""],["INV1756","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-10-07","2027-01-05",600.0,0.0,600.0,"Main Branch",""],["INV1757","CUS117","شركة مجمع البستان الطبي",1,"2026-10-07","2027-01-05",600.0,0.0,600.0,"Main Branch",""],["INV1759","CUS203","مؤسسة صيدلية علاج الهدي الطبي",1,"2026-10-10","2026-12-09",210.0,0.0,210.0,"منطقة الجنوب",""],["INV1755","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-10-06","2027-01-04",720.0,0.0,720.0,"Main Branch",""],["INV1754","CUS170","شركة سما الشرق المتقدمة",1,"2026-10-05","2027-01-03",830.0,0.0,830.0,"Main Branch",""],["INV1753","CUS166","شركة عياداتكم الطبية",1,"2026-10-05","2027-01-03",1600.0,0.0,1600.0,"Main Branch",""],["INV1752","CUS122","مركز الرواد التخصصي الطبي",1,"2026-10-05","2027-01-03",280.0,0.0,280.0,"Main Branch",""],["INV1751","CUS099","شركة جواهر صحتك الطبي",1,"2026-10-05","2027-01-03",650.0,0.0,650.0,"Main Branch",""],["INV1749","CUS143","شركة اباس الطبية المحدودة",1,"2026-10-04","2027-01-02",930.0,0.0,930.0,"Main Branch",""],["INV1779","CUS107","شركة الفيروز الطبي",3,"2026-10-24","2027-01-22",560.0,557.0,3.0,"Main Branch",""],["INV1750","CUS013","مختبرات ألفا الطبية",1,"2026-10-05","2027-01-03",4500.0,0.0,4500.0,"Main Branch",""],["INV1745","CUS122","مركز الرواد التخصصي الطبي",1,"2026-10-03","2027-01-01",1600.0,0.0,1600.0,"Main Branch",""],["INV1748","CUS166","شركة عياداتكم الطبية",1,"2026-10-03","2027-01-01",1600.0,0.0,1600.0,"Main Branch",""],["INV1744","CUS154","شركة أوبال الطبية",1,"2026-09-30","2026-12-29",720.0,0.0,720.0,"Main Branch",""],["INV1743","CUS191","شركة مستشفي دار الشفاء",1,"2026-09-30","2026-12-29",3075.0,0.0,3075.0,"Main Branch",""],["INV1742","CUS196","شركة واسني الطبي",1,"2026-09-30","2026-12-29",408.0,0.0,408.0,"منطقة الجنوب","الفرع الثاني"],["INV1741","CUS166","شركة عياداتكم الطبية",1,"2026-09-30","2026-12-29",1600.0,0.0,1600.0,"Main Branch",""],["INV1739","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-09-30","2026-11-29",2500.0,0.0,2500.0,"Main Branch",""],["INV1737","CUS180","شركة الخليجي الطبية",1,"2026-09-29","2026-12-28",2678.0,0.0,2678.0,"Main Branch","فرع شبرا"],["INV1738","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-09-29","2026-11-28",520.0,0.0,520.0,"Main Branch",""],["INV1735","CUS057","مجمع الطائف الطبي",1,"2026-09-29","2026-12-28",1350.0,0.0,1350.0,"Main Branch",""],["INV1736","CUS122","مركز الرواد التخصصي الطبي",1,"2026-09-29","2026-12-28",970.0,0.0,970.0,"Main Branch",""],["INV1728","CUS057","مجمع الطائف الطبي",1,"2026-09-28","2026-12-27",955.0,0.0,955.0,"Main Branch",""],["INV1730","CUS143","شركة اباس الطبية المحدودة",1,"2026-09-28","2026-12-27",600.0,0.0,600.0,"Main Branch",""],["INV1729","CUS166","شركة عياداتكم الطبية",1,"2026-09-28","2026-12-27",1130.0,0.0,1130.0,"Main Branch",""],["INV1727","CUS013","مختبرات ألفا الطبية",1,"2026-09-27","2026-12-26",3375.0,0.0,3375.0,"Main Branch",""],["INV1726","CUS202","مجمع الدكتور محمد سعيد ثقفان الطبي",2,"2026-09-26","2026-10-04",543.0,543.0,0.0,"منطقة الجنوب",""],["INV1724","CUS013","مختبرات ألفا الطبية",1,"2026-09-24","2026-12-23",19500.0,0.0,19500.0,"Main Branch",""],["INV1740","CUS196","شركة واسني الطبي",1,"2026-09-30","2026-11-29",3000.0,0.0,3000.0,"منطقة الجنوب","مجمع وسني الفرع الثاني"],["INV1734","CUS201","مجمع الراج الطبي",1,"2026-09-29","2026-11-28",5104.0,0.0,5104.0,"منطقة الجنوب",""],["INV1723","CUS168","شركة مستقبل العلوم والتكنولوجيا",2,"2026-09-23","2026-10-03",1650.0,1650.0,0.0,"Main Branch",""],["INV1721","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-09-22","2026-12-21",960.0,0.0,960.0,"Main Branch",""],["INV1722","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-09-22","2026-12-21",450.0,0.0,450.0,"Main Branch",""],["INV1733","CUS196","شركة واسني الطبي",1,"2026-09-29","2026-11-28",1190.0,0.0,1190.0,"منطقة الجنوب","مجمع وسني الطبي الفرع الاول"],["INV1732","CUS200","مجمع السلامة الطبي",1,"2026-09-29","2026-11-28",1620.0,0.0,1620.0,"منطقة الجنوب",""],["INV1719","CUS183","شركة اضواء نمار الطبية",1,"2026-09-21","2026-10-01",1088.0,0.0,1088.0,"Main Branch",""],["INV1731","CUS199","شركة كنان الاولي الطبية",1,"2026-09-29","2026-11-28",1044.0,0.0,1044.0,"منطقة الجنوب",""],["INV1718","CUS025","المختبر الاول",1,"2026-09-20","2026-12-19",6750.0,0.0,6750.0,"Main Branch",""],["INV1717","CUS025","المختبر الاول",1,"2026-09-20","2026-12-19",25200.0,0.0,25200.0,"Main Branch",""],["INV1716","CUS024","شركة الرعاية الراقية الطبي",1,"2026-09-20","2026-12-19",14000.0,0.0,14000.0,"Main Branch",""],["INV1720","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-09-22","2026-12-21",1120.0,0.0,1120.0,"Main Branch",""],["INV1714","CUS110","شركة مجموعة الوطن الطبيه",2,"2026-09-20","2026-12-19",75000.0,75000.0,0.0,"Main Branch",""],["INV1713","CUS180","شركة الخليجي الطبية",1,"2026-09-19","2026-12-18",1320.0,0.0,1320.0,"Main Branch","فرع الشفاء"],["INV1712","CUS094","شركة بيت الادوية الطبية",1,"2026-09-19","2026-12-18",10500.0,0.0,10500.0,"Main Branch",""],["INV1725","CUS122","مركز الرواد التخصصي الطبي",1,"2026-09-26","2026-12-25",2333.0,0.0,2333.0,"Main Branch",""],["INV1711","CUS197","شركة علي بن محمد بن محفر بن علي الطبي",1,"2026-09-15","2026-12-14",7200.0,0.0,7200.0,"Main Branch",""],["INV1710","CUS013","مختبرات ألفا الطبية",1,"2026-09-13","2026-12-12",4050.0,0.0,4050.0,"Main Branch",""],["INV1707","CUS166","شركة عياداتكم الطبية",1,"2026-09-12","2026-12-11",1000.0,0.0,1000.0,"Main Branch",""],["INV1708","CUS118","شركة وريد الصحية",1,"2026-09-12","2026-12-11",14291.0,0.0,14291.0,"Main Branch","فرع بريده"],["INV1747","CUS118","شركة وريد الصحية",1,"2026-10-03","2027-01-01",3680.0,0.0,3680.0,"Main Branch","فرع جده"],["INV1706","CUS099","شركة جواهر صحتك الطبي",1,"2026-09-09","2026-12-08",1157.0,0.0,1157.0,"Main Branch",""],["INV1703","CUS122","مركز الرواد التخصصي الطبي",1,"2026-09-08","2026-12-07",800.0,0.0,800.0,"Main Branch",""],["INV1702","CUS013","مختبرات ألفا الطبية",1,"2026-09-08","2026-12-07",9375.0,0.0,9375.0,"Main Branch",""],["INV1705","CUS166","شركة عياداتكم الطبية",1,"2026-09-09","2026-11-08",435.0,0.0,435.0,"Main Branch",""],["INV1701","CUS185","شركة الخلية المتقدمة التشخيصية للخدمات الطبية",1,"2026-09-07","2026-12-06",1200.0,0.0,1200.0,"Main Branch",""],["INV1700","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-09-07","2026-12-06",1875.0,0.0,1875.0,"Main Branch",""],["INV1699","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-09-06","2026-12-05",1875.0,0.0,1875.0,"Main Branch",""],["INV1698","CUS117","شركة مجمع البستان الطبي",2,"2026-09-06","2026-12-05",1125.0,1125.0,0.0,"Main Branch",""],["INV1746","CUS118","شركة وريد الصحية",1,"2026-10-03","2027-01-01",41080.0,0.0,41080.0,"Main Branch","فرع الرياض"],["INV1697","CUS194","مجمع قمة الطب الطبية الاستشارية",1,"2026-09-03","2026-12-02",1577.0,0.0,1577.0,"Main Branch",""],["INV1704","CUS195","شركة لنا الطبية",1,"2026-09-09","2026-09-19",1380.0,0.0,1380.0,"Main Branch",""],["INV1696","CUS166","شركة عياداتكم الطبية",1,"2026-09-02","2026-12-01",664.0,0.0,664.0,"Main Branch",""],["INV1695","CUS013","مختبرات ألفا الطبية",1,"2026-09-02","2026-12-01",1305.0,0.0,1305.0,"Main Branch",""],["INV1694","CUS122","مركز الرواد التخصصي الطبي",1,"2026-09-01","2026-11-30",690.0,0.0,690.0,"Main Branch",""],["INV1693","CUS136","شركة مجمع عيادات اليرموك الطبي",1,"2026-09-01","2026-11-30",970.0,0.0,970.0,"Main Branch",""],["INV1689","CUS118","شركة وريد الصحية",1,"2026-08-31","2026-11-29",10000.0,0.0,10000.0,"Main Branch","فرع الدمام"],["INV1684","CUS166","شركة عياداتكم الطبية",1,"2026-08-31","2026-11-29",500.0,0.0,500.0,"Main Branch",""],["INV1683","CUS145","شركة العرب للمختبرات الطبيه",2,"2026-08-31","2026-09-10",35100.0,35100.0,0.0,"Main Branch",""],["INV1692","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-08-31","2026-11-29",75.0,0.0,75.0,"Main Branch",""],["INV1682","CUS013","مختبرات ألفا الطبية",1,"2026-08-31","2026-10-30",22750.0,0.0,22750.0,"Main Branch",""],["INV1681","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-08-30","2026-11-28",2350.0,0.0,2350.0,"Main Branch",""],["INV1709","CUS109","مجمع الطب الحديث الاهلي الطبي",1,"2026-09-12","2026-12-11",1060.0,0.0,1060.0,"Main Branch",""],["INV1680","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-08-30","2026-11-28",747.0,0.0,747.0,"Main Branch",""],["INV1678","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-08-29","2026-11-27",474.0,0.0,474.0,"Main Branch",""],["INV1677","CUS057","مجمع الطائف الطبي",1,"2026-08-27","2026-11-25",800.0,0.0,800.0,"Main Branch",""],["INV1675","CUS166","شركة عياداتكم الطبية",1,"2026-08-26","2026-11-24",800.0,0.0,800.0,"Main Branch",""],["INV1676","CUS104","شركة ساف الطبية",2,"2026-08-26","2026-11-24",60.0,60.0,0.0,"Main Branch",""],["INV1673","CUS166","شركة عياداتكم الطبية",1,"2026-08-26","2026-11-24",600.0,0.0,600.0,"Main Branch",""],["INV1674","CUS193","مجمع قمة الطب النفل الطبية",2,"2026-08-26","2026-11-24",2296.0,2296.0,0.0,"Main Branch",""],["INV1672","CUS013","مختبرات ألفا الطبية",1,"2026-08-26","2026-11-24",6750.0,0.0,6750.0,"Main Branch",""],["INV1679","CUS025","المختبر الاول",1,"2026-08-29","2026-11-27",29910.0,0.0,29910.0,"Main Branch",""],["INV1671","CUS180","شركة الخليجي الطبية",1,"2026-08-23","2026-11-21",1720.0,0.0,1720.0,"Main Branch","فرع الشفاء"],["INV1670","CUS183","شركة اضواء نمار الطبية",2,"2026-08-23","2026-11-21",3400.0,3400.0,0.0,"Main Branch",""],["INV1669","CUS013","مختبرات ألفا الطبية",1,"2026-08-22","2026-11-20",9450.0,0.0,9450.0,"Main Branch",""],["INV1668","CUS166","شركة عياداتكم الطبية",1,"2026-08-20","2026-11-18",430.0,0.0,430.0,"Main Branch",""],["INV1666","CUS117","شركة مجمع البستان الطبي",1,"2026-08-20","2026-11-18",1160.0,0.0,1160.0,"Main Branch",""],["INV1665","CUS013","مختبرات ألفا الطبية",2,"2026-08-19","2026-11-17",3340.0,3340.0,0.0,"Main Branch",""],["INV1662","CUS143","شركة اباس الطبية المحدودة",1,"2026-08-18","2026-11-16",540.0,0.0,540.0,"Main Branch",""],["INV1663","CUS141","مجمع امالنا الطبي",2,"2026-08-18","2026-11-16",815.0,815.0,0.0,"Main Branch",""],["INV1667","CUS192","شركة كيروفا الطبية",2,"2026-08-20","2026-11-18",5470.0,5470.0,0.0,"Main Branch",""],["INV1664","CUS100","مجمع ميراد الطبي",1,"2026-08-18","2026-11-16",660.0,0.0,660.0,"Main Branch",""],["INV1661","CUS122","مركز الرواد التخصصي الطبي",1,"2026-08-18","2026-11-16",2730.0,0.0,2730.0,"Main Branch",""],["INV1685","CUS118","شركة وريد الصحية",1,"2026-08-31","2026-11-29",8681.0,0.0,8681.0,"Main Branch","فرع بريدة"],["INV1659","CUS118","شركة وريد الصحية",3,"2026-08-17","2026-11-15",8231.0,4283.55,3947.45,"Main Branch","فرع بريدة"],["INV1658","CUS013","مختبرات ألفا الطبية",3,"2026-08-16","2026-11-14",43700.0,21600.0,22100.0,"Main Branch",""],["INV1656","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-08-15","2026-11-13",450.0,0.0,450.0,"Main Branch",""],["","CUS154","شركة أوبال الطبية",0,"2026-08-13","2026-11-11",1600.0,0.0,1600.0,"Main Branch",""],["INV1655","CUS141","مجمع امالنا الطبي",2,"2026-08-13","2026-08-13",700.0,700.0,0.0,"Main Branch",""],["INV1654","CUS183","شركة اضواء نمار الطبية",3,"2026-08-13","2026-11-11",5800.0,4960.0,840.0,"Main Branch",""],["INV1657","CUS166","شركة عياداتكم الطبية",1,"2026-08-15","2026-11-13",8559.0,0.0,8559.0,"Main Branch",""],["INV1653","CUS136","شركة مجمع عيادات اليرموك الطبي",1,"2026-08-12","2026-11-10",420.0,0.0,420.0,"Main Branch",""],["INV1652","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-08-11","2026-11-09",1400.0,0.0,1400.0,"Main Branch",""],["INV1650","CUS191","شركة مستشفي دار الشفاء",2,"2026-08-11","2026-11-09",1440.0,1440.0,0.0,"Main Branch",""],["INV1649","CUS122","مركز الرواد التخصصي الطبي",3,"2026-08-11","2026-11-09",3750.0,2431.0,1319.0,"Main Branch",""],["INV1648","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-08-10","2026-11-08",3750.0,0.0,3750.0,"Main Branch",""],["INV1647","CUS122","مركز الرواد التخصصي الطبي",2,"2026-08-09","2026-11-07",2000.0,2000.0,0.0,"Main Branch",""],["INV1646","CUS143","شركة اباس الطبية المحدودة",1,"2026-08-09","2026-11-07",540.0,0.0,540.0,"Main Branch",""],["INV1660","CUS118","شركة وريد الصحية",2,"2026-08-17","2026-11-15",9450.0,9450.0,0.0,"Main Branch","فرع جده"],["INV1644","CUS025","المختبر الاول",1,"2026-08-09","2026-11-07",12600.0,0.0,12600.0,"Main Branch",""],["INV1645","CUS190","شركة المستقبل العالمية",1,"2026-08-09","2026-11-07",140.0,0.0,140.0,"Main Branch",""],["INV1651","CUS109","مجمع الطب الحديث الاهلي الطبي",1,"2026-08-11","2026-11-09",1225.0,0.0,1225.0,"Main Branch",""],["INV1643","CUS122","مركز الرواد التخصصي الطبي",2,"2026-08-08","2026-11-06",3750.0,3750.0,0.0,"Main Branch",""],["INV1642","CUS013","مختبرات ألفا الطبية",1,"2026-08-08","2026-11-06",2812.5,0.0,2812.5,"Main Branch",""],["INV1638","CUS122","مركز الرواد التخصصي الطبي",2,"2026-08-06","2026-11-04",870.0,870.0,0.0,"Main Branch",""],["INV1688","CUS118","شركة وريد الصحية",2,"2026-08-31","2026-10-30",18333.0,18333.0,0.0,"Main Branch","فرع المدينة"],["INV1639","CUS170","شركة سما الشرق المتقدمة",1,"2026-08-06","2026-11-04",1285.0,0.0,1285.0,"Main Branch",""],["INV1640","CUS099","شركة جواهر صحتك الطبي",1,"2026-08-06","2026-11-04",885.0,0.0,885.0,"Main Branch",""],["INV1637","CUS100","مجمع ميراد الطبي",1,"2026-08-05","2026-11-03",180.0,0.0,180.0,"Main Branch",""],["INV1636","CUS189","مجمع اسرة المجد الطبي",1,"2026-08-05","2026-10-04",375.0,0.0,375.0,"Main Branch",""],["INV1635","CUS171","مؤسسة مرافق الصحة للتجارة",2,"2026-08-05","2026-11-03",3000.0,3000.0,0.0,"Main Branch",""],["INV1632","CUS122","مركز الرواد التخصصي الطبي",2,"2026-08-04","2026-11-02",1315.0,1315.0,0.0,"Main Branch",""],["INV1641","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-08-06","2026-08-16",140.0,140.0,0.0,"Main Branch",""],["INV1631","CUS115","مجمع عيادات طب الصفوة",1,"2026-08-03","2026-11-01",1060.0,0.0,1060.0,"Main Branch",""],["INV1629","CUS181","مؤسسة توأمة الطبية",1,"2026-08-03","2026-11-01",850.0,0.0,850.0,"Main Branch",""],["INV1633","CUS107","شركة الفيروز الطبي",2,"2026-08-04","2026-08-04",490.0,490.0,0.0,"Main Branch",""],["INV1626","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-08-03","2026-08-13",2300.0,0.0,2300.0,"Main Branch",""],["INV1630","CUS057","مجمع الطائف الطبي",1,"2026-08-03","2026-11-01",542.5,0.0,542.5,"Main Branch",""],["INV1625","CUS013","مختبرات ألفا الطبية",1,"2026-08-03","2026-11-01",32500.0,0.0,32500.0,"Main Branch",""],["INV1634","CUS024","شركة الرعاية الراقية الطبي",1,"2026-08-05","2026-11-03",14000.0,0.0,14000.0,"Main Branch",""],["INV1621","CUS168","شركة مستقبل العلوم والتكنولوجيا",3,"2026-08-02","2026-10-31",8590.0,770.0,7820.0,"Main Branch",""],["INV1627","CUS166","شركة عياداتكم الطبية",1,"2026-08-03","2026-11-01",500.0,0.0,500.0,"Main Branch",""],["INV1624","CUS122","مركز الرواد التخصصي الطبي",2,"2026-08-02","2026-10-31",6327.5,6327.5,0.0,"Main Branch",""],["INV1628","CUS180","شركة الخليجي الطبية",1,"2026-08-03","2026-11-01",420.0,0.0,420.0,"Main Branch","فرع الصناعيه"],["INV1622","CUS180","شركة الخليجي الطبية",1,"2026-08-02","2026-10-31",896.0,0.0,896.0,"Main Branch","فرع الشفا"],["INV1623","CUS180","شركة الخليجي الطبية",1,"2026-08-02","2026-10-31",694.0,0.0,694.0,"Main Branch","فرع شبرا"],["INV1618","CUS100","مجمع ميراد الطبي",1,"2026-07-30","2026-10-28",595.0,0.0,595.0,"Main Branch",""],["INV1619","CUS154","شركة أوبال الطبية",3,"2026-07-30","2026-10-28",2495.0,2195.0,300.0,"Main Branch",""],["INV1617","CUS150","شركة هانزو ميد للتجارة",1,"2026-07-29","2026-10-27",564.0,0.0,564.0,"Main Branch",""],["INV1616","CUS110","شركة مجموعة الوطن الطبيه",1,"2026-07-28","2026-10-26",37500.0,0.0,37500.0,"Main Branch",""],["INV1614","CUS187","مؤسسة سبيل التشخيص الطبية",2,"2026-07-27","2026-10-25",2200.0,2200.0,0.0,"Main Branch",""],["INV1687","CUS118","شركة وريد الصحية",2,"2026-08-31","2026-10-30",620.0,620.0,0.0,"Main Branch","فرع جده"],["INV1615","CUS122","مركز الرواد التخصصي الطبي",2,"2026-07-27","2026-10-25",3066.0,3066.0,0.0,"Main Branch",""],["INV1613","CUS180","شركة الخليجي الطبية",1,"2026-07-26","2026-10-24",350.0,0.0,350.0,"Main Branch","فرع الصناعية"],["INV1611","CUS057","مجمع الطائف الطبي",1,"2026-07-26","2026-10-24",547.5,0.0,547.5,"Main Branch",""],["","CUS178","مجمع عيادات دار العلاج",0,"2026-07-26","2026-10-24",231.0,0.0,231.0,"Main Branch",""],["INV1620","CUS166","شركة عياداتكم الطبية",1,"2026-07-30","2026-10-28",910.0,0.0,910.0,"Main Branch",""],["INV1609","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-07-25","2026-10-23",925.0,925.0,0.0,"Main Branch",""],["INV1612","CUS167","مجمع الرحمة الطبي",1,"2026-07-26","2026-10-24",435.0,0.0,435.0,"Main Branch",""],["INV1608","CUS181","مؤسسة توأمة الطبية",1,"2026-07-23","2026-10-21",820.0,0.0,820.0,"Main Branch",""],["INV1606","CUS100","مجمع ميراد الطبي",1,"2026-07-22","2026-10-20",965.0,0.0,965.0,"Main Branch",""],["INV1610","CUS025","المختبر الاول",1,"2026-07-26","2026-10-24",22248.0,0.0,22248.0,"Main Branch",""],["INV1603","CUS115","مجمع عيادات طب الصفوة",2,"2026-07-22","2026-10-20",170.0,170.0,0.0,"Main Branch",""],["INV1602","CUS181","مؤسسة توأمة الطبية",1,"2026-07-21","2026-10-19",2273.0,0.0,2273.0,"Main Branch",""],["INV1601","CUS166","شركة عياداتكم الطبية",1,"2026-07-21","2026-10-19",445.0,0.0,445.0,"Main Branch",""],["INV1600","CUS122","مركز الرواد التخصصي الطبي",2,"2026-07-20","2026-10-18",840.0,840.0,0.0,"Main Branch",""],["INV1605","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-07-22","2026-10-20",1150.0,0.0,1150.0,"Main Branch",""],["INV1599","CUS183","شركة اضواء نمار الطبية",2,"2026-07-20","2026-10-18",3760.0,3760.0,0.0,"Main Branch",""],["INV1607","CUS141","مجمع امالنا الطبي",2,"2026-07-23","2026-10-21",2140.0,2140.0,0.0,"Main Branch",""],["INV1598","CUS166","شركة عياداتكم الطبية",3,"2026-07-19","2026-10-17",11909.5,3543.0,8366.5,"Main Branch",""],["INV1596","CUS180","شركة الخليجي الطبية",1,"2026-07-18","2026-10-16",1500.0,0.0,1500.0,"Main Branch","فرع شبرا"],["INV1595","CUS180","شركة الخليجي الطبية",1,"2026-07-18","2026-10-16",140.0,0.0,140.0,"Main Branch","فرع شبرا"],["INV1594","CUS180","شركة الخليجي الطبية",1,"2026-07-18","2026-10-16",420.0,0.0,420.0,"Main Branch","فرع الشفا"],["INV1597","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-07-18","2026-10-16",360.0,0.0,360.0,"Main Branch",""],["INV1593","CUS186","مجمع د ساعد سعد الحارثي الطبي",1,"2026-07-18","2026-10-16",3300.0,0.0,3300.0,"Main Branch",""],["INV1591","CUS099","شركة جواهر صحتك الطبي",2,"2026-07-16","2026-10-14",410.0,410.0,0.0,"Main Branch",""],["INV1592","CUS185","شركة الخلية المتقدمة التشخيصية للخدمات الطبية",1,"2026-07-18","2026-10-16",3850.0,0.0,3850.0,"Main Branch",""],["INV1589","CUS100","مجمع ميراد الطبي",1,"2026-07-16","2026-10-14",525.0,0.0,525.0,"Main Branch",""],["INV1590","CUS094","شركة بيت الادوية الطبية",1,"2026-07-16","2026-10-14",2520.0,0.0,2520.0,"Main Branch",""],["INV1588","CUS179","شركة مركز رها للخدمات الطبية",2,"2026-07-15","2026-10-13",685.0,685.0,0.0,"Main Branch",""],["INV1587","CUS143","شركة اباس الطبية المحدودة",1,"2026-07-15","2026-10-13",270.0,0.0,270.0,"Main Branch",""],["INV1586","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-07-15","2026-10-13",1250.0,0.0,1250.0,"Main Branch",""],["INV1583","CUS185","شركة الخلية المتقدمة التشخيصية للخدمات الطبية",1,"2026-07-14","2026-10-12",4400.0,0.0,4400.0,"Main Branch",""],["INV1584","CUS179","شركة مركز رها للخدمات الطبية",2,"2026-07-14","2026-10-12",600.0,600.0,0.0,"Main Branch",""],["INV1585","CUS141","مجمع امالنا الطبي",2,"2026-07-14","2026-10-12",3114.0,3114.0,0.0,"Main Branch",""],["INV1581","CUS141","مجمع امالنا الطبي",2,"2026-07-12","2026-10-10",280.0,280.0,0.0,"Main Branch",""],["INV1579","CUS141","مجمع امالنا الطبي",2,"2026-07-12","2026-10-10",350.0,350.0,0.0,"Main Branch",""],["INV1580","CUS122","مركز الرواد التخصصي الطبي",2,"2026-07-12","2026-10-10",3750.0,3750.0,0.0,"Main Branch",""],["INV1582","CUS118","شركة وريد الصحية",2,"2026-07-13","2026-10-11",16803.75,16803.75,0.0,"Main Branch","فرع بريده"],["INV1575","CUS183","شركة اضواء نمار الطبية",2,"2026-07-08","2026-08-07",3490.0,3490.0,0.0,"Main Branch",""],["INV1576","CUS184","مجمع عيادات سند الجزيرة الطبي",1,"2026-07-11","2026-10-09",480.0,0.0,480.0,"Main Branch",""],["INV1574","CUS170","شركة سما الشرق المتقدمة",1,"2026-07-11","2026-10-09",273.0,0.0,273.0,"Main Branch",""],["INV1573","CUS122","مركز الرواد التخصصي الطبي",2,"2026-07-11","2026-10-09",300.0,300.0,0.0,"Main Branch",""],["INV1571","CUS122","مركز الرواد التخصصي الطبي",2,"2026-07-09","2026-10-07",3650.0,3650.0,0.0,"Main Branch",""],["INV1572","CUS117","شركة مجمع البستان الطبي",1,"2026-07-09","2026-10-07",720.0,0.0,720.0,"Main Branch",""],["INV1567","CUS128","مجمع عيادات الخزان الطبي الثاني",2,"2026-07-08","2026-10-06",625.0,625.0,0.0,"Main Branch",""],["INV1563","CUS064","شركة مختبر الفارابي الطبي",1,"2026-07-07","2026-10-05",1150.0,0.0,1150.0,"Main Branch","فرع المرسلات"],["INV1565","CUS132","شركة مجمع دكة الطبي",1,"2026-07-07","2026-07-14",1220.0,0.0,1220.0,"Main Branch",""],["INV1561","CUS141","مجمع امالنا الطبي",2,"2026-07-06","2026-10-04",972.0,972.0,0.0,"Main Branch",""],["INV1566","CUS109","مجمع الطب الحديث الاهلي الطبي",1,"2026-07-08","2026-10-06",1341.0,0.0,1341.0,"Main Branch",""],["INV1564","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-07-07","2026-10-05",240.0,0.0,240.0,"Main Branch",""],["INV1560","CUS142","شركة جزيل الطبية",2,"2026-07-06","2026-10-04",720.0,720.0,0.0,"Main Branch",""],["INV1562","CUS170","شركة سما الشرق المتقدمة",1,"2026-07-06","2026-10-04",570.0,0.0,570.0,"Main Branch",""],["INV1558","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-07-05","2026-10-03",1560.0,0.0,1560.0,"Main Branch",""],["INV1557","CUS180","شركة الخليجي الطبية",3,"2026-07-05","2026-10-03",470.0,364.0,106.0,"Main Branch","الصناعية"],["INV1556","CUS180","شركة الخليجي الطبية",2,"2026-07-05","2026-10-03",952.0,952.0,0.0,"Main Branch","فرع شبرا"],["INV1559","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-07-06","2026-10-04",900.0,0.0,900.0,"Main Branch",""],["INV1555","CUS110","شركة مجموعة الوطن الطبيه",1,"2026-07-04","2026-10-02",4200.0,0.0,4200.0,"Main Branch",""],["INV1554","CUS127","مجمع عيادات الخزان الطبي",1,"2026-07-04","2026-10-02",2367.5,0.0,2367.5,"Main Branch",""],["INV1552","CUS122","مركز الرواد التخصصي الطبي",2,"2026-07-02","2026-09-30",195.0,195.0,0.0,"Main Branch",""],["INV1690","CUS118","شركة وريد الصحية",2,"2026-08-31","2026-10-30",62945.0,62945.0,0.0,"Main Branch","فرع الرياض"],["INV1553","CUS107","شركة الفيروز الطبي",2,"2026-07-02","2026-09-30",646.0,646.0,0.0,"Main Branch",""],["INV1550","CUS143","شركة اباس الطبية المحدودة",1,"2026-07-02","2026-09-30",510.0,0.0,510.0,"Main Branch",""],["INV1549","CUS104","شركة ساف الطبية",1,"2026-07-01","2026-09-29",600.0,0.0,600.0,"Main Branch",""],["INV1551","CUS128","مجمع عيادات الخزان الطبي الثاني",2,"2026-07-02","2026-09-30",660.0,660.0,0.0,"Main Branch",""],["INV1548","CUS025","المختبر الاول",2,"2026-07-01","2026-09-29",12600.0,12600.0,0.0,"Main Branch",""],["INV1547","CUS150","شركة هانزو ميد للتجارة",1,"2026-07-01","2026-09-29",576.0,0.0,576.0,"Main Branch",""],["INV1545","CUS141","مجمع امالنا الطبي",2,"2026-06-30","2026-09-28",426.0,426.0,0.0,"Main Branch",""],["INV1546","CUS171","مؤسسة مرافق الصحة للتجارة",1,"2026-07-01","2026-09-29",600.0,0.0,600.0,"Main Branch",""],["INV1541","CUS154","شركة أوبال الطبية",2,"2026-06-29","2026-09-27",250.0,250.0,0.0,"Main Branch",""],["INV1542","CUS132","شركة مجمع دكة الطبي",1,"2026-06-29","2026-09-27",1650.0,0.0,1650.0,"Main Branch",""],["INV1540","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-06-28","2026-09-26",450.0,0.0,450.0,"Main Branch",""],["INV1538","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-28","2026-09-26",1414.0,1414.0,0.0,"Main Branch",""],["INV1537","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-28","2026-09-26",1114.0,1114.0,0.0,"Main Branch",""],["INV1539","CUS013","مختبرات ألفا الطبية",1,"2026-06-28","2026-09-26",1375.0,0.0,1375.0,"Main Branch",""],["INV1691","CUS118","شركة وريد الصحية",2,"2026-08-31","2026-10-30",25530.0,25530.0,0.0,"Main Branch","فرع ابها"],["INV1686","CUS118","شركة وريد الصحية",2,"2026-08-31","2026-10-30",25670.0,25670.0,0.0,"Main Branch","فرع جيزان"],["INV1569","CUS118","شركة وريد الصحية",2,"2026-07-09","2026-10-07",30322.5,30322.5,0.0,"Main Branch","فرع  جده"],["INV1570","CUS118","شركة وريد الصحية",2,"2026-07-09","2026-10-07",2700.0,2700.0,0.0,"Main Branch","فرع الدمام"],["INV1535","CUS177","مستشفي رعاية سلامات",2,"2026-06-28","2026-08-27",36000.0,36000.0,0.0,"Main Branch","PO:LAB2307"],["INV1534","CUS178","مجمع عيادات دار العلاج",1,"2026-06-25","2026-09-23",616.0,0.0,616.0,"Main Branch",""],["INV1533","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-25","2026-09-23",1200.0,1200.0,0.0,"Main Branch",""],["INV1532","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-06-25","2026-09-23",720.0,0.0,720.0,"Main Branch",""],["INV1531","CUS182","شركة اتحاد مفهوم الصحة الطبي",2,"2026-06-25","2026-06-25",85.0,85.0,0.0,"Main Branch",""],["INV1536","CUS177","مستشفي رعاية سلامات",2,"2026-06-28","2026-08-27",18000.0,18000.0,0.0,"Main Branch","PO:LAB2311"],["INV1528","CUS171","مؤسسة مرافق الصحة للتجارة",1,"2026-06-24","2026-09-22",6000.0,0.0,6000.0,"Main Branch",""],["INV1530","CUS117","شركة مجمع البستان الطبي",1,"2026-06-24","2026-09-22",300.0,0.0,300.0,"Main Branch",""],["INV1529","CUS099","شركة جواهر صحتك الطبي",1,"2026-06-24","2026-09-22",100.0,0.0,100.0,"Main Branch",""],["INV1526","CUS166","شركة عياداتكم الطبية",2,"2026-06-23","2026-09-21",3485.0,3485.0,0.0,"Main Branch",""],["INV1527","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-23","2026-09-21",1145.0,1145.0,0.0,"Main Branch",""],["","CUS111","شركة الخليج الطبي",0,"2026-06-22","2026-09-20",150.0,0.0,150.0,"Main Branch",""],["INV1524","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-06-23","2026-09-21",600.0,0.0,600.0,"Main Branch",""],["INV1523","CUS117","شركة مجمع البستان الطبي",1,"2026-06-21","2026-09-19",870.0,0.0,870.0,"Main Branch",""],["INV1521","CUS100","مجمع ميراد الطبي",1,"2026-06-20","2026-09-18",250.0,0.0,250.0,"Main Branch",""],["INV1522","CUS180","شركة الخليجي الطبية",2,"2026-06-20","2026-09-18",2588.0,2588.0,0.0,"Main Branch",""],["INV1520","CUS117","شركة مجمع البستان الطبي",1,"2026-06-18","2026-09-16",750.0,0.0,750.0,"Main Branch",""],["INV1519","CUS131","مؤسسة اتل للتجارة",1,"2026-06-18","2026-09-16",1344.0,0.0,1344.0,"Main Branch",""],["INV1518","CUS179","شركة مركز رها للخدمات الطبية",2,"2026-06-17","2026-09-15",215.0,215.0,0.0,"Main Branch",""],["INV1517","CUS179","شركة مركز رها للخدمات الطبية",3,"2026-06-17","2026-09-15",175.0,140.0,35.0,"Main Branch",""],["INV1516","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-06-17","2026-09-15",675.0,0.0,675.0,"Main Branch",""],["INV1544","CUS118","شركة وريد الصحية",2,"2026-06-29","2026-09-27",33372.5,33372.5,0.0,"Main Branch","الرياض"],["INV1515","CUS094","شركة بيت الادوية الطبية",1,"2026-06-15","2026-09-13",14000.0,0.0,14000.0,"Main Branch",""],["INV1514","CUS013","مختبرات ألفا الطبية",1,"2026-06-15","2026-06-15",5000.0,0.0,5000.0,"Main Branch",""],["","CUS111","شركة الخليج الطبي",0,"2026-06-15","2026-09-13",300.0,0.0,300.0,"Main Branch",""],["INV1512","CUS099","شركة جواهر صحتك الطبي",2,"2026-06-14","2026-09-12",680.0,680.0,0.0,"Main Branch",""],["INV1511","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-14","2026-09-12",240.0,240.0,0.0,"Main Branch",""],["INV1510","CUS117","شركة مجمع البستان الطبي",2,"2026-06-13","2026-09-11",900.0,900.0,0.0,"Main Branch",""],["INV1513","CUS170","شركة سما الشرق المتقدمة",3,"2026-06-14","2026-09-12",310.0,180.0,130.0,"Main Branch",""],["INV1509","CUS111","شركة الخليج الطبي",1,"2026-06-13","2026-09-11",2407.0,0.0,2407.0,"Main Branch",""],["INV1505","CUS057","مجمع الطائف الطبي",1,"2026-06-10","2026-09-08",1100.0,0.0,1100.0,"Main Branch",""],["INV1508","CUS025","المختبر الاول",1,"2026-06-11","2026-09-09",8484.0,0.0,8484.0,"Main Branch",""],["INV1507","CUS025","المختبر الاول",3,"2026-06-11","2026-09-09",12600.0,12306.0,294.0,"Main Branch",""],["INV1604","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-07-22","2026-10-20",855.0,0.0,855.0,"Main Branch",""],["INV1502","CUS117","شركة مجمع البستان الطبي",1,"2026-06-08","2026-09-06",535.0,0.0,535.0,"Main Branch",""],["INV1501","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-06-08","2026-09-06",300.0,0.0,300.0,"Main Branch",""],["INV1525","CUS024","شركة الرعاية الراقية الطبي",1,"2026-06-23","2026-09-21",14000.0,0.0,14000.0,"Main Branch",""],["INV1503","CUS178","مجمع عيادات دار العلاج",1,"2026-06-09","2026-09-07",510.0,0.0,510.0,"Main Branch",""],["INV1500","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-07","2026-09-05",3690.0,3690.0,0.0,"Main Branch",""],["INV1543","CUS138","مؤسسة منبع المستلزمات التجارية",2,"2026-06-29","2026-09-27",11800.0,11800.0,0.0,"Main Branch",""],["INV1497","CUS127","مجمع عيادات الخزان الطبي",3,"2026-06-07","2026-09-05",1010.0,962.0,48.0,"Main Branch",""],["INV1498","CUS109","مجمع الطب الحديث الاهلي الطبي",2,"2026-06-07","2026-09-05",560.0,560.0,0.0,"Main Branch",""],["INV1496","CUS178","مجمع عيادات دار العلاج",1,"2026-06-06","2026-09-04",240.0,0.0,240.0,"Main Branch",""],["INV1499","CUS150","شركة هانزو ميد للتجارة",2,"2026-06-07","2026-09-05",596.0,596.0,0.0,"Main Branch",""],["INV1495","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-06-06","2026-09-04",735.0,0.0,735.0,"Main Branch",""],["INV1494","CUS099","شركة جواهر صحتك الطبي",1,"2026-06-04","2026-09-02",250.0,0.0,250.0,"Main Branch",""],["INV1493","CUS100","مجمع ميراد الطبي",2,"2026-06-04","2026-09-02",365.0,365.0,0.0,"Main Branch",""],["INV1506","CUS118","شركة وريد الصحية",2,"2026-06-10","2026-09-08",19160.0,19160.0,0.0,"Main Branch","الرياض"],["INV1491","CUS142","شركة جزيل الطبية",2,"2026-06-03","2026-09-01",775.0,775.0,0.0,"Main Branch",""],["INV1492","CUS064","شركة مختبر الفارابي الطبي",1,"2026-06-03","2026-09-01",3335.0,0.0,3335.0,"Main Branch","فرع الدمام"],["INV1490","CUS154","شركة أوبال الطبية",2,"2026-06-02","2026-08-31",2440.0,2440.0,0.0,"Main Branch",""],["INV1489","CUS057","مجمع الطائف الطبي",1,"2026-06-03","2026-09-01",696.0,0.0,696.0,"Main Branch",""],["INV1488","CUS150","شركة هانزو ميد للتجارة",1,"2026-06-02","2026-08-31",576.0,0.0,576.0,"Main Branch",""],["INV1504","CUS118","شركة وريد الصحية",2,"2026-06-10","2026-06-10",18585.0,18585.0,0.0,"Main Branch","فرع بريده"],["INV1485","CUS122","مركز الرواد التخصصي الطبي",2,"2026-06-02","2026-08-31",1000.0,1000.0,0.0,"Main Branch",""],["INV1487","CUS150","شركة هانزو ميد للتجارة",1,"2026-06-02","2026-08-31",1176.0,0.0,1176.0,"Main Branch",""],["","CUS143","شركة اباس الطبية المحدودة",0,"2026-06-01","2026-08-30",50.0,0.0,50.0,"Main Branch",""],["INV1483","CUS107","شركة الفيروز الطبي",2,"2026-06-01","2026-08-30",590.0,590.0,0.0,"Main Branch",""],["INV1482","CUS094","شركة بيت الادوية الطبية",1,"2026-06-01","2026-08-30",4632.0,0.0,4632.0,"Main Branch",""],["INV1486","CUS136","شركة مجمع عيادات اليرموك الطبي",1,"2026-06-01","2026-08-30",340.0,0.0,340.0,"Main Branch",""],["INV1484","CUS117","شركة مجمع البستان الطبي",1,"2026-06-01","2026-08-30",1675.0,0.0,1675.0,"Main Branch",""],["INV1481","CUS118","شركة وريد الصحية",2,"2026-05-31","2026-08-29",935.0,935.0,0.0,"Main Branch",""],["INV1568","CUS118","شركة وريد الصحية",2,"2026-07-09","2026-10-07",13330.0,13330.0,0.0,"Main Branch","فرع جده"],["INV1479","CUS117","شركة مجمع البستان الطبي",1,"2026-05-25","2026-08-23",200.0,0.0,200.0,"Main Branch",""],["","CUS104","شركة ساف الطبية",0,"2026-05-24","2026-06-03",100.0,0.0,100.0,"Main Branch",""],["INV1476","CUS166","شركة عياداتكم الطبية",2,"2026-05-24","2026-08-22",800.0,800.0,0.0,"Main Branch",""],["","CUS177","مستشفي رعاية سلامات",0,"2026-05-24","2026-08-22",9500.0,0.0,9500.0,"Main Branch",""],["INV1475","CUS162","مختبرات رويال التشخيصية الطبية",1,"2026-05-24","2026-08-22",50.0,0.0,50.0,"Main Branch",""],["INV1477","CUS143","شركة اباس الطبية المحدودة",1,"2026-05-24","2026-08-22",740.0,0.0,740.0,"Main Branch",""],["INV1474","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-05-24","2026-08-22",300.0,0.0,300.0,"Main Branch",""],["INV1478","CUS099","شركة جواهر صحتك الطبي",1,"2026-05-24","2026-08-22",350.0,0.0,350.0,"Main Branch",""],["INV1473","CUS117","شركة مجمع البستان الطبي",2,"2026-05-23","2026-08-21",1500.0,1500.0,0.0,"Main Branch",""],["INV1472","CUS117","شركة مجمع البستان الطبي",1,"2026-05-23","2026-08-21",300.0,0.0,300.0,"Main Branch",""],["INV1469","CUS166","شركة عياداتكم الطبية",2,"2026-05-21","2026-08-19",830.0,830.0,0.0,"Main Branch",""],["INV1470","CUS104","شركة ساف الطبية",2,"2026-05-21","2026-08-19",220.0,220.0,0.0,"Main Branch",""],["INV1471","CUS025","المختبر الاول",2,"2026-05-23","2026-08-21",10584.0,10584.0,0.0,"Main Branch",""],["INV1468","CUS166","شركة عياداتكم الطبية",2,"2026-05-21","2026-05-31",1050.0,1050.0,0.0,"Main Branch",""],["INV1467","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-21","2026-08-19",300.0,300.0,0.0,"Main Branch",""],["INV1466","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-05-19","2026-08-17",1330.0,0.0,1330.0,"Main Branch",""],["INV1465","CUS100","مجمع ميراد الطبي",2,"2026-05-19","2026-08-17",220.0,220.0,0.0,"Main Branch",""],["INV1464","CUS162","مختبرات رويال التشخيصية الطبية",1,"2026-05-18","2026-08-16",617.5,0.0,617.5,"Main Branch",""],["INV1463","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-18","2026-08-16",475.0,475.0,0.0,"Main Branch",""],["INV1462","CUS141","مجمع امالنا الطبي",2,"2026-05-17","2026-08-15",1045.0,1045.0,0.0,"Main Branch",""],["INV1461","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-05-17","2026-08-15",360.0,0.0,360.0,"Main Branch",""],["INV1459","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-17","2026-08-15",3850.0,3850.0,0.0,"Main Branch",""],["INV1458","CUS143","شركة اباس الطبية المحدودة",1,"2026-05-17","2026-08-15",240.0,0.0,240.0,"Main Branch",""],["INV1457","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-16","2026-08-14",850.0,850.0,0.0,"Main Branch",""],["INV1455","CUS057","مجمع الطائف الطبي",1,"2026-05-16","2026-08-14",1995.0,0.0,1995.0,"Main Branch",""],["INV1454","CUS162","مختبرات رويال التشخيصية الطبية",3,"2026-05-14","2026-08-12",480.0,203.0,277.0,"Main Branch",""],["INV1452","CUS170","شركة سما الشرق المتقدمة",2,"2026-05-14","2026-08-12",410.0,410.0,0.0,"Main Branch",""],["INV1451","CUS115","مجمع عيادات طب الصفوة",3,"2026-05-14","2026-06-13",1500.0,210.0,1290.0,"Main Branch",""],["INV1453","CUS127","مجمع عيادات الخزان الطبي",2,"2026-05-14","2026-08-12",1455.0,1455.0,0.0,"Main Branch",""],["INV1460","CUS125","شركة عيادات عالم الطب الطبي",1,"2026-05-17","2026-08-15",1125.0,0.0,1125.0,"Main Branch",""],["INV1449","CUS057","مجمع الطائف الطبي",3,"2026-05-13","2026-08-11",1850.0,1793.0,57.0,"Main Branch",""],["INV1448","CUS166","شركة عياداتكم الطبية",2,"2026-05-13","2026-08-11",325.0,325.0,0.0,"Main Branch",""],["INV1447","CUS132","شركة مجمع دكة الطبي",3,"2026-05-13","2026-08-11",2418.0,1740.0,678.0,"Main Branch",""],["INV1446","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-05-13","2026-08-11",378.0,0.0,378.0,"Main Branch",""],["INV1456","CUS109","مجمع الطب الحديث الاهلي الطبي",2,"2026-05-16","2026-08-14",770.0,770.0,0.0,"Main Branch",""],["INV1444","CUS170","شركة سما الشرق المتقدمة",2,"2026-05-12","2026-08-10",225.0,225.0,0.0,"Main Branch",""],["INV1442","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-05-12","2026-08-10",450.0,0.0,450.0,"Main Branch",""],["INV1445","CUS111","شركة الخليج الطبي",1,"2026-05-12","2026-08-10",495.0,0.0,495.0,"Main Branch",""],["INV1450","CUS141","مجمع امالنا الطبي",2,"2026-05-14","2026-08-12",380.0,380.0,0.0,"Main Branch",""],["INV1441","CUS094","شركة بيت الادوية الطبية",1,"2026-05-11","2026-08-09",4632.0,0.0,4632.0,"Main Branch",""],["INV1440","CUS099","شركة جواهر صحتك الطبي",1,"2026-05-10","2026-08-08",1890.0,0.0,1890.0,"Main Branch",""],["INV1439","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-10","2026-08-08",800.0,800.0,0.0,"Main Branch",""],["INV1438","CUS128","مجمع عيادات الخزان الطبي الثاني",2,"2026-05-10","2026-08-08",1350.0,1350.0,0.0,"Main Branch",""],["INV1437","CUS100","مجمع ميراد الطبي",1,"2026-05-09","2026-08-07",500.0,0.0,500.0,"Main Branch",""],["INV1443","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-05-12","2026-08-10",357.5,357.5,0.0,"Main Branch",""],["INV1436","CUS115","مجمع عيادات طب الصفوة",2,"2026-05-09","2026-08-07",210.0,210.0,0.0,"Main Branch",""],["INV1435","CUS100","مجمع ميراد الطبي",1,"2026-05-09","2026-08-07",420.0,0.0,420.0,"Main Branch",""],["INV1434","CUS150","شركة هانزو ميد للتجارة",1,"2026-05-09","2026-08-07",1101.0,0.0,1101.0,"Main Branch",""],["INV1432","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-05-07","2026-08-05",600.0,600.0,0.0,"Main Branch",""],["INV1433","CUS096","مجمع الثميري الطبي",1,"2026-05-07","2026-08-05",265.0,0.0,265.0,"Main Branch",""],["INV1431","CUS057","مجمع الطائف الطبي",2,"2026-05-07","2026-08-05",200.0,200.0,0.0,"Main Branch",""],["INV1430","CUS057","مجمع الطائف الطبي",2,"2026-05-07","2026-08-05",3017.0,3017.0,0.0,"Main Branch",""],["INV1429","CUS064","شركة مختبر الفارابي الطبي",1,"2026-05-07","2026-08-05",240.0,0.0,240.0,"Main Branch",""],["INV1428","CUS096","مجمع الثميري الطبي",1,"2026-05-06","2026-08-04",1240.0,0.0,1240.0,"Main Branch",""],["INV1426","CUS117","شركة مجمع البستان الطبي",2,"2026-05-06","2026-08-04",750.0,750.0,0.0,"Main Branch",""],["INV1427","CUS096","مجمع الثميري الطبي",3,"2026-05-06","2026-08-04",1785.0,1505.0,280.0,"Main Branch",""],["INV1423","CUS150","شركة هانزو ميد للتجارة",3,"2026-05-05","2026-08-03",1298.0,664.0,634.0,"Main Branch",""],["INV1424","CUS170","شركة سما الشرق المتقدمة",2,"2026-05-05","2026-08-03",1560.0,1560.0,0.0,"Main Branch",""],["INV1425","CUS115","مجمع عيادات طب الصفوة",2,"2026-05-05","2026-08-03",735.0,735.0,0.0,"Main Branch",""],["INV1421","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-05","2026-05-15",625.0,625.0,0.0,"Main Branch",""],["INV1422","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-05-05","2026-08-03",420.0,0.0,420.0,"Main Branch",""],["INV1578","CUS118","شركة وريد الصحية",2,"2026-07-12","2026-10-10",16017.5,16017.5,0.0,"Main Branch","فرع ابها"],["INV1577","CUS118","شركة وريد الصحية",2,"2026-07-12","2026-10-10",16017.5,16017.5,0.0,"Main Branch","فرع جيزان"],["INV1420","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-05-04","2026-08-02",180.0,0.0,180.0,"Main Branch",""],["INV1418","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-05-04","2026-08-02",675.0,0.0,675.0,"Main Branch",""],["INV1419","CUS132","شركة مجمع دكة الطبي",2,"2026-05-04","2026-08-02",300.0,300.0,0.0,"Main Branch",""],["INV1416","CUS125","شركة عيادات عالم الطب الطبي",1,"2026-05-03","2026-08-01",1831.0,0.0,1831.0,"Main Branch",""],["INV1417","CUS107","شركة الفيروز الطبي",2,"2026-05-03","2026-08-01",605.0,605.0,0.0,"Main Branch",""],["INV1415","CUS122","مركز الرواد التخصصي الطبي",2,"2026-05-02","2026-07-31",1512.0,1512.0,0.0,"Main Branch",""],["INV1480","CUS118","شركة وريد الصحية",2,"2026-05-31","2026-08-29",39860.0,39860.0,0.0,"Main Branch",""],["INV1414","CUS154","شركة أوبال الطبية",2,"2026-05-02","2026-07-31",1282.0,1282.0,0.0,"Main Branch",""],["INV1412","CUS057","مجمع الطائف الطبي",2,"2026-04-30","2026-07-29",348.0,348.0,0.0,"Main Branch",""],["INV1411","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-04-30","2026-07-29",162.5,162.5,0.0,"Main Branch",""],["INV1410","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-04-28","2026-07-27",315.0,0.0,315.0,"Main Branch",""],["INV1409","CUS115","مجمع عيادات طب الصفوة",2,"2026-04-27","2026-07-26",540.0,540.0,0.0,"Main Branch",""],["INV1408","CUS122","مركز الرواد التخصصي الطبي",2,"2026-04-26","2026-07-25",2355.0,2355.0,0.0,"Main Branch",""],["INV1407","CUS170","شركة سما الشرق المتقدمة",2,"2026-04-26","2026-07-25",470.0,470.0,0.0,"Main Branch",""],["INV1406","CUS099","شركة جواهر صحتك الطبي",2,"2026-04-25","2026-07-24",340.0,340.0,0.0,"Main Branch",""],["INV1405","CUS109","مجمع الطب الحديث الاهلي الطبي",2,"2026-04-25","2026-07-24",525.0,525.0,0.0,"Main Branch",""],["INV1404","CUS117","شركة مجمع البستان الطبي",1,"2026-04-23","2026-07-22",1430.0,0.0,1430.0,"Main Branch",""],["INV1403","CUS117","شركة مجمع البستان الطبي",2,"2026-04-23","2026-07-22",750.0,750.0,0.0,"Main Branch",""],["INV1402","CUS109","مجمع الطب الحديث الاهلي الطبي",2,"2026-04-23","2026-07-22",450.0,450.0,0.0,"Main Branch",""],["INV1401","CUS174","شركة السعودية للتشخيص المحدودة",2,"2026-04-23","2026-07-22",1200.0,1200.0,0.0,"Main Branch",""],["INV1400","CUS122","مركز الرواد التخصصي الطبي",2,"2026-04-22","2026-07-21",850.0,850.0,0.0,"Main Branch",""],["INV1398","CUS100","مجمع ميراد الطبي",2,"2026-04-22","2026-07-21",480.0,480.0,0.0,"Main Branch",""],["INV1397","CUS174","شركة السعودية للتشخيص المحدودة",2,"2026-04-21","2026-07-20",3900.0,3900.0,0.0,"Main Branch",""],["INV1396","CUS166","شركة عياداتكم الطبية",2,"2026-04-20","2026-07-19",656.0,656.0,0.0,"Main Branch",""],["INV1394","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-04-19","2026-07-18",480.0,0.0,480.0,"Main Branch",""],["INV1395","CUS025","المختبر الاول",2,"2026-04-19","2026-07-18",8028.0,8028.0,0.0,"Main Branch",""],["INV1393","CUS175","شركة مجمع حطين الطبي",2,"2026-04-18","2026-07-17",228.0,228.0,0.0,"Main Branch",""],["INV1391","CUS166","شركة عياداتكم الطبية",2,"2026-04-16","2026-07-15",2220.0,2220.0,0.0,"Main Branch",""],["INV1413","CUS118","شركة وريد الصحية",2,"2026-04-30","2026-07-29",11240.0,11240.0,0.0,"Main Branch","فرع الرياض"],["INV1399","CUS104","شركة ساف الطبية",1,"2026-04-22","2026-07-21",360.0,0.0,360.0,"Main Branch",""],["INV1390","CUS174","شركة السعودية للتشخيص المحدودة",2,"2026-04-15","2026-07-14",1100.0,1100.0,0.0,"Main Branch",""],["INV1389","CUS170","شركة سما الشرق المتقدمة",2,"2026-04-14","2026-07-13",300.0,300.0,0.0,"Main Branch",""],["INV1388","CUS143","شركة اباس الطبية المحدودة",1,"2026-04-14","2026-07-13",730.0,0.0,730.0,"Main Branch",""],["INV1387","CUS099","شركة جواهر صحتك الطبي",1,"2026-04-13","2026-07-12",1200.0,0.0,1200.0,"Main Branch",""],["INV1386","CUS122","مركز الرواد التخصصي الطبي",2,"2026-04-11","2026-07-10",600.0,600.0,0.0,"Main Branch",""],["INV1385","CUS142","شركة جزيل الطبية",2,"2026-04-11","2026-07-10",1676.5,1676.5,0.0,"Main Branch",""],["INV1384","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-04-09","2026-07-08",730.0,730.0,0.0,"Main Branch",""],["INV1383","CUS166","شركة عياداتكم الطبية",2,"2026-04-08","2026-07-07",586.0,586.0,0.0,"Main Branch",""],["INV1382","CUS154","شركة أوبال الطبية",2,"2026-04-08","2026-07-07",125.0,125.0,0.0,"Main Branch",""],["INV1381","CUS150","شركة هانزو ميد للتجارة",2,"2026-04-07","2026-07-06",850.0,850.0,0.0,"Main Branch",""],["INV1379","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-04-07","2026-07-06",1370.0,0.0,1370.0,"Main Branch",""],["INV1380","CUS154","شركة أوبال الطبية",2,"2026-04-07","2026-07-06",912.0,912.0,0.0,"Main Branch",""],["INV1378","CUS107","شركة الفيروز الطبي",2,"2026-04-05","2026-07-04",640.0,640.0,0.0,"Main Branch",""],["INV1377","CUS117","شركة مجمع البستان الطبي",1,"2026-04-05","2026-07-04",1090.0,0.0,1090.0,"Main Branch",""],["INV1376","CUS122","مركز الرواد التخصصي الطبي",2,"2026-04-04","2026-07-03",595.0,595.0,0.0,"Main Branch",""],["INV1375","CUS102","مجمع أضواء إشبيلية الطبي",1,"2026-04-04","2026-07-03",250.0,0.0,250.0,"Main Branch",""],["INV1373","CUS122","مركز الرواد التخصصي الطبي",2,"2026-04-02","2026-07-01",2000.0,2000.0,0.0,"Main Branch",""],["INV1372","CUS075","مجمع عيادات الممتاز الطبي",1,"2026-04-02","2026-07-01",228.0,0.0,228.0,"Main Branch","مجمع حطين"],["INV1371","CUS154","شركة أوبال الطبية",2,"2026-04-02","2026-07-01",185.0,185.0,0.0,"Main Branch",""],["INV1374","CUS117","شركة مجمع البستان الطبي",1,"2026-04-02","2026-07-01",480.0,0.0,480.0,"Main Branch",""],["INV1392","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-04-18","2026-07-17",3378.0,0.0,3378.0,"Main Branch",""],["INV1370","CUS118","شركة وريد الصحية",2,"2026-03-31","2026-06-29",7740.0,7740.0,0.0,"Main Branch",""],["INV1369","CUS118","شركة وريد الصحية",2,"2026-03-31","2026-06-29",13013.6,13013.6,0.0,"Main Branch","فرع بريده"],["INV1365","CUS075","مجمع عيادات الممتاز الطبي",2,"2026-03-30","2026-06-28",460.0,460.0,0.0,"Main Branch","مجمع حطين"],["INV1364","CUS117","شركة مجمع البستان الطبي",2,"2026-03-30","2026-06-28",675.0,675.0,0.0,"Main Branch",""],["INV1363","CUS117","شركة مجمع البستان الطبي",1,"2026-03-30","2026-06-28",290.0,0.0,290.0,"Main Branch",""],["INV1362","CUS115","مجمع عيادات طب الصفوة",2,"2026-03-29","2026-06-27",480.0,480.0,0.0,"Main Branch",""],["INV1361","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-03-29","2026-06-27",975.0,0.0,975.0,"Main Branch",""],["INV1360","CUS122","مركز الرواد التخصصي الطبي",2,"2026-03-26","2026-04-02",400.0,400.0,0.0,"Main Branch",""],["INV1358","CUS166","شركة عياداتكم الطبية",2,"2026-03-26","2026-06-24",6715.0,6715.0,0.0,"Main Branch","مجمع النزهه"],["INV1359","CUS127","مجمع عيادات الخزان الطبي",2,"2026-03-26","2026-03-26",960.0,960.0,0.0,"Main Branch",""],["INV1356","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-03-25","2026-06-23",325.0,325.0,0.0,"Main Branch",""],["INV1355","CUS028","مجمع سلامات الطبي العام",1,"2026-03-25","2026-06-23",2875.0,0.0,2875.0,"Main Branch",""],["INV1354","CUS099","شركة جواهر صحتك الطبي",1,"2026-03-18","2026-06-16",300.0,0.0,300.0,"Main Branch",""],["INV1352","CUS122","مركز الرواد التخصصي الطبي",2,"2026-03-17","2026-06-15",400.0,400.0,0.0,"Main Branch",""],["INV1368","CUS118","شركة وريد الصحية",2,"2026-03-31","2026-06-29",13673.6,13673.6,0.0,"Main Branch","فرع جده"],["INV1349","CUS173","مؤسسة أسدام الخليج للتجارة",2,"2026-03-16","2026-06-14",6850.0,6850.0,0.0,"Main Branch",""],["INV1348","CUS154","شركة أوبال الطبية",2,"2026-03-15","2026-06-13",125.0,125.0,0.0,"Main Branch",""],["INV1351","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-03-16","2026-06-14",1800.0,0.0,1800.0,"Main Branch",""],["INV1347","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-03-12","2026-06-10",550.0,0.0,550.0,"Main Branch",""],["INV1346","CUS122","مركز الرواد التخصصي الطبي",2,"2026-03-12","2026-06-10",1710.0,1710.0,0.0,"Main Branch",""],["INV1345","CUS064","شركة مختبر الفارابي الطبي",1,"2026-03-11","2026-06-09",1240.0,0.0,1240.0,"Main Branch","فرع المدينة"],["INV1344","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-03-10","2026-03-17",382.5,382.5,0.0,"Main Branch",""],["INV1343","CUS117","شركة مجمع البستان الطبي",2,"2026-03-09","2026-06-07",750.0,750.0,0.0,"Main Branch",""],["INV1342","CUS143","شركة اباس الطبية المحدودة",1,"2026-03-09","2026-06-07",910.0,0.0,910.0,"Main Branch",""],["INV1340","CUS115","مجمع عيادات طب الصفوة",2,"2026-03-05","2026-06-03",200.0,200.0,0.0,"Main Branch",""],["INV1339","CUS094","شركة بيت الادوية الطبية",1,"2026-03-05","2026-06-03",2312.0,0.0,2312.0,"Main Branch",""],["INV1366","CUS167","مجمع الرحمة الطبي",1,"2026-03-30","2026-06-28",260.0,0.0,260.0,"Main Branch",""],["INV1341","CUS172","شركة صحة المئوية",2,"2026-03-06","2026-03-06",275.0,275.0,0.0,"Main Branch",""],["INV1353","CUS107","شركة الفيروز الطبي",2,"2026-03-17","2026-06-15",550.0,550.0,0.0,"Main Branch",""],["INV1337","CUS064","شركة مختبر الفارابي الطبي",1,"2026-03-04","2026-06-02",880.0,0.0,880.0,"Main Branch","فرع المرسلات"],["INV1357","CUS064","شركة مختبر الفارابي الطبي",1,"2026-03-25","2026-06-23",4800.0,0.0,4800.0,"Main Branch","فرع جده"],["INV1338","CUS171","مؤسسة مرافق الصحة للتجارة",1,"2026-03-04","2026-06-02",3224.0,0.0,3224.0,"Main Branch",""],["INV1335","CUS117","شركة مجمع البستان الطبي",2,"2026-03-02","2026-05-31",750.0,750.0,0.0,"Main Branch",""],["INV1336","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-03-03","2026-06-01",662.5,662.5,0.0,"Main Branch",""],["INV1333","CUS117","شركة مجمع البستان الطبي",1,"2026-02-28","2026-05-29",580.0,0.0,580.0,"Main Branch",""],["INV1334","CUS099","شركة جواهر صحتك الطبي",1,"2026-02-28","2026-05-29",145.0,0.0,145.0,"Main Branch",""],["INV1367","CUS118","شركة وريد الصحية",2,"2026-03-31","2026-06-29",28620.4,28620.4,0.0,"Main Branch",""],["INV1331","CUS143","شركة اباس الطبية المحدودة",1,"2026-02-26","2026-05-27",575.0,0.0,575.0,"Main Branch",""],["INV1330","CUS030","عميل كاش",1,"2026-02-26","2026-02-26",200.0,0.0,200.0,"Main Branch",""],["INV1329","CUS030","عميل كاش",1,"2026-02-26","2026-03-28",200.0,0.0,200.0,"Main Branch",""],["INV1328","CUS099","شركة جواهر صحتك الطبي",1,"2026-02-25","2026-05-26",240.0,0.0,240.0,"Main Branch",""],["INV1327","CUS154","شركة أوبال الطبية",2,"2026-02-25","2026-05-26",1145.0,1145.0,0.0,"Main Branch",""],["INV1325","CUS104","شركة ساف الطبية",1,"2026-02-25","2026-05-26",1065.0,0.0,1065.0,"Main Branch",""],["INV1326","CUS115","مجمع عيادات طب الصفوة",2,"2026-02-25","2026-05-26",635.0,635.0,0.0,"Main Branch",""],["INV1321","CUS064","شركة مختبر الفارابي الطبي",1,"2026-02-23","2026-05-24",1468.0,0.0,1468.0,"Main Branch","فرع العليا"],["INV1318","CUS117","شركة مجمع البستان الطبي",1,"2026-02-21","2026-05-22",750.0,0.0,750.0,"Main Branch",""],["INV1319","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-02-21","2026-05-22",350.0,0.0,350.0,"Main Branch",""],["INV1317","CUS122","مركز الرواد التخصصي الطبي",2,"2026-02-21","2026-05-22",680.0,680.0,0.0,"Main Branch",""],["INV1320","CUS170","شركة سما الشرق المتقدمة",2,"2026-02-21","2026-05-22",3855.0,3855.0,0.0,"Main Branch",""],["INV1316","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-02-21","2026-05-22",390.0,390.0,0.0,"Main Branch",""],["INV1315","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-02-18","2026-05-19",412.5,412.5,0.0,"Main Branch",""],["INV1313","CUS143","شركة اباس الطبية المحدودة",1,"2026-02-17","2026-05-18",500.0,0.0,500.0,"Main Branch",""],["INV1332","CUS118","شركة وريد الصحية",2,"2026-02-26","2026-05-27",4392.0,4392.0,0.0,"Main Branch","فرع جده"],["INV1324","CUS118","شركة وريد الصحية",2,"2026-02-23","2026-05-24",4692.0,4692.0,0.0,"Main Branch","فرع بريده"],["INV1311","CUS143","شركة اباس الطبية المحدودة",3,"2026-02-15","2026-02-25",2260.0,1500.0,760.0,"Main Branch",""],["INV1310","CUS117","شركة مجمع البستان الطبي",1,"2026-02-15","2026-05-16",175.0,0.0,175.0,"Main Branch",""],["INV1312","CUS064","شركة مختبر الفارابي الطبي",1,"2026-02-16","2026-02-16",1488.0,0.0,1488.0,"Main Branch","فرع بيشه"],["INV1323","CUS118","شركة وريد الصحية",2,"2026-02-23","2026-05-24",18727.0,18727.0,0.0,"Main Branch","فرع الرياض"],["INV1309","CUS111","شركة الخليج الطبي",3,"2026-02-14","2026-05-15",865.0,626.0,239.0,"Main Branch",""],["INV1322","CUS138","مؤسسة منبع المستلزمات التجارية",1,"2026-02-23","2026-05-24",900.0,0.0,900.0,"Main Branch",""],["INV1308","CUS013","مختبرات ألفا الطبية",1,"2026-02-14","2026-05-15",19500.0,0.0,19500.0,"Main Branch",""],["INV1350","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-02-16","2026-05-17",3599.0,0.0,3599.0,"Main Branch",""],["INV1307","CUS064","شركة مختبر الفارابي الطبي",1,"2026-02-12","2026-05-13",960.0,0.0,960.0,"Main Branch","فرع المرسلات"],["INV1314","CUS094","شركة بيت الادوية الطبية",1,"2026-02-18","2026-05-19",16245.0,0.0,16245.0,"Main Branch",""],["INV1305","CUS122","مركز الرواد التخصصي الطبي",2,"2026-02-11","2026-05-12",4063.0,4063.0,0.0,"Main Branch",""],["INV1306","CUS099","شركة جواهر صحتك الطبي",1,"2026-02-11","2026-05-12",1180.0,0.0,1180.0,"Main Branch",""],["INV1304","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-02-09","2026-02-19",890.0,0.0,890.0,"Main Branch",""],["INV1303","CUS150","شركة هانزو ميد للتجارة",2,"2026-02-09","2026-03-11",350.0,350.0,0.0,"Main Branch",""],["INV1302","CUS117","شركة مجمع البستان الطبي",2,"2026-02-09","2026-02-19",1125.0,1125.0,0.0,"Main Branch",""],["INV1301","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-02-09","2026-02-19",325.0,325.0,0.0,"Main Branch",""],["INV1300","CUS142","شركة جزيل الطبية",2,"2026-02-08","2026-05-09",610.0,610.0,0.0,"Main Branch",""],["INV1297","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-02-07","2026-05-08",675.0,0.0,675.0,"Main Branch",""],["INV1298","CUS099","شركة جواهر صحتك الطبي",1,"2026-02-07","2026-05-08",550.0,0.0,550.0,"Main Branch",""],["INV1299","CUS064","شركة مختبر الفارابي الطبي",1,"2026-02-08","2026-05-09",3330.0,0.0,3330.0,"Main Branch","فرع جده"],["INV1296","CUS131","مؤسسة اتل للتجارة",1,"2026-02-05","2026-05-06",1620.0,0.0,1620.0,"Main Branch",""],["INV1295","CUS169","مجمع عيادات الموعد الطبية",2,"2026-02-05","2026-05-06",490.0,490.0,0.0,"Main Branch",""],["INV1294","CUS064","شركة مختبر الفارابي الطبي",1,"2026-02-05","2026-05-06",1440.0,0.0,1440.0,"Main Branch","فرع المرسلات"],["INV1293","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-02-04","2026-05-05",600.0,600.0,0.0,"Main Branch",""],["INV1292","CUS056","شركة الاصيل بلص الطبيه",1,"2026-02-04","2026-05-05",150.0,0.0,150.0,"Main Branch",""],["INV1291","CUS100","مجمع ميراد الطبي",2,"2026-02-04","2026-05-05",350.0,350.0,0.0,"Main Branch",""],["INV1290","CUS117","شركة مجمع البستان الطبي",1,"2026-02-03","2026-05-04",1282.0,0.0,1282.0,"Main Branch",""],["INV1289","CUS064","شركة مختبر الفارابي الطبي",1,"2026-02-03","2026-05-04",2280.0,0.0,2280.0,"Main Branch","فرع المرسلات"],["INV1288","CUS096","مجمع الثميري الطبي",2,"2026-02-02","2026-05-03",950.0,950.0,0.0,"Main Branch",""],["INV1286","CUS024","شركة الرعاية الراقية الطبي",1,"2026-02-02","2026-02-02",16000.0,0.0,16000.0,"Main Branch",""],["INV1285","CUS107","شركة الفيروز الطبي",2,"2026-02-01","2026-05-02",500.0,500.0,0.0,"Main Branch",""],["INV1284","CUS132","شركة مجمع دكة الطبي",2,"2026-02-01","2026-05-02",400.0,400.0,0.0,"Main Branch",""],["INV1287","CUS109","مجمع الطب الحديث الاهلي الطبي",2,"2026-01-28","2026-04-28",660.0,660.0,0.0,"Main Branch",""],["INV1283","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-02-01","2026-05-02",455.0,455.0,0.0,"Main Branch",""],["INV1277","CUS117","شركة مجمع البستان الطبي",2,"2026-01-28","2026-04-28",750.0,750.0,0.0,"Main Branch",""],["INV1278","CUS064","شركة مختبر الفارابي الطبي",1,"2026-01-29","2026-04-29",3335.0,0.0,3335.0,"Main Branch","فرع المرسلات"],["INV1276","CUS013","مختبرات ألفا الطبية",1,"2026-01-27","2026-04-27",17890.0,0.0,17890.0,"Main Branch",""],["INV1273","CUS155","مجمع عيادات المحمدية الطبي",1,"2026-01-26","2026-04-26",1125.0,0.0,1125.0,"Main Branch",""],["INV1275","CUS115","مجمع عيادات طب الصفوة",2,"2026-01-26","2026-04-26",650.0,650.0,0.0,"Main Branch",""],["INV1274","CUS138","مؤسسة منبع المستلزمات التجارية",2,"2026-01-26","2026-03-27",8280.0,8280.0,0.0,"Main Branch",""],["INV1279","CUS099","شركة جواهر صحتك الطبي",1,"2026-01-28","2026-04-28",2810.0,0.0,2810.0,"Main Branch",""],["INV1269","CUS155","مجمع عيادات المحمدية الطبي",3,"2026-01-21","2026-04-21",1285.0,1165.0,120.0,"Main Branch",""],["INV1267","CUS143","شركة اباس الطبية المحدودة",2,"2026-01-20","2026-04-20",1120.0,1120.0,0.0,"Main Branch",""],["INV1266","CUS123","شركة سما الشرق الطبي",1,"2026-01-19","2026-04-19",320.0,0.0,320.0,"Main Branch",""],["INV1264","CUS131","مؤسسة اتل للتجارة",1,"2026-01-19","2026-02-18",1296.0,0.0,1296.0,"Main Branch",""],["INV1268","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-01-21","2026-04-21",432.5,432.5,0.0,"Main Branch",""],["INV1265","CUS143","شركة اباس الطبية المحدودة",2,"2026-01-19","2026-04-19",200.0,200.0,0.0,"Main Branch",""],["INV1263","CUS117","شركة مجمع البستان الطبي",2,"2026-01-18","2026-04-18",750.0,750.0,0.0,"Main Branch",""],["INV1282","CUS118","شركة وريد الصحية",2,"2026-01-31","2026-05-01",7391.5,7391.5,0.0,"Main Branch","فرع بريده"],["INV1281","CUS118","شركة وريد الصحية",2,"2026-01-31","2026-05-01",12938.5,12938.5,0.0,"Main Branch","فرع جده"],["INV1261","CUS150","شركة هانزو ميد للتجارة",2,"2026-01-17","2026-04-17",348.0,348.0,0.0,"Main Branch",""],["INV1262","CUS104","شركة ساف الطبية",1,"2026-01-17","2026-04-17",728.75,0.0,728.75,"Main Branch",""],["INV1272","CUS138","مؤسسة منبع المستلزمات التجارية",1,"2026-01-25","2026-04-25",1620.0,0.0,1620.0,"Main Branch",""],["INV1260","CUS132","شركة مجمع دكة الطبي",2,"2026-01-14","2026-04-14",7560.0,7560.0,0.0,"Main Branch",""],["INV1271","CUS168","شركة مستقبل العلوم والتكنولوجيا",1,"2026-01-25","2026-04-25",5400.0,0.0,5400.0,"Main Branch",""],["INV1259","CUS005","شركة مجموعة الفيحاء للخدمات الطبية",1,"2026-01-14","2026-04-14",900.0,0.0,900.0,"Main Branch",""],["INV1258","CUS028","مجمع سلامات الطبي العام",1,"2026-01-14","2026-04-14",12000.0,0.0,12000.0,"Main Branch",""],["INV1257","CUS028","مجمع سلامات الطبي العام",1,"2026-01-14","2026-04-14",54000.0,0.0,54000.0,"Main Branch",""],["INV1253","CUS109","مجمع الطب الحديث الاهلي الطبي",2,"2026-01-12","2026-04-12",730.0,730.0,0.0,"Main Branch",""],["INV1252","CUS154","شركة أوبال الطبية",2,"2026-01-12","2026-04-12",420.0,420.0,0.0,"Main Branch",""],["INV1256","CUS094","شركة بيت الادوية الطبية",1,"2026-01-13","2026-04-12",2112.0,0.0,2112.0,"Main Branch",""],["INV1251","CUS099","شركة جواهر صحتك الطبي",1,"2026-01-12","2026-04-12",465.0,0.0,465.0,"Main Branch",""],["INV1250","CUS057","مجمع الطائف الطبي",2,"2026-01-12","2026-04-12",1100.0,1100.0,0.0,"Main Branch",""],["INV1255","CUS025","المختبر الاول",2,"2026-01-13","2026-04-13",5040.0,5040.0,0.0,"Main Branch",""],["INV1248","CUS117","شركة مجمع البستان الطبي",1,"2026-01-11","2026-04-11",130.0,0.0,130.0,"Main Branch",""],["INV1247","CUS117","شركة مجمع البستان الطبي",2,"2026-01-11","2026-04-11",750.0,750.0,0.0,"Main Branch",""],["INV1270","CUS056","شركة الاصيل بلص الطبيه",1,"2026-01-25","2026-04-25",887.5,0.0,887.5,"Main Branch",""],["INV1254","CUS064","شركة مختبر الفارابي الطبي",1,"2026-01-12","2026-04-12",735.0,0.0,735.0,"Main Branch","فرع جده"],["INV1246","CUS143","شركة اباس الطبية المحدودة",2,"2026-01-07","2026-04-07",650.0,650.0,0.0,"Main Branch",""],["INV1245","CUS107","شركة الفيروز الطبي",2,"2026-01-07","2026-04-07",50.0,50.0,0.0,"Main Branch",""],["INV1244","CUS155","مجمع عيادات المحمدية الطبي",2,"2026-01-06","2026-02-05",150.0,150.0,0.0,"Main Branch",""],["INV1249","CUS162","مختبرات رويال التشخيصية الطبية",2,"2026-01-12","2026-04-12",637.5,637.5,0.0,"Main Branch",""],["INV1242","CUS064","شركة مختبر الفارابي الطبي",1,"2026-01-06","2026-04-06",1770.0,0.0,1770.0,"Main Branch","فرع المرسلات"],["INV1243","CUS160","مجمع عيادات مستوصف الحياه",1,"2026-01-06","2026-04-06",210.0,0.0,210.0,"Main Branch",""],["INV1238","CUS056","شركة الاصيل بلص الطبيه",1,"2026-01-05","2026-04-05",260.0,0.0,260.0,"Main Branch",""],["INV1240","CUS064","شركة مختبر الفارابي الطبي",1,"2026-01-06","2026-04-06",2400.0,0.0,2400.0,"Main Branch","فرع الدمام"],["INV1236","CUS122","مركز الرواد التخصصي الطبي",2,"2026-01-03","2026-02-02",1200.0,1200.0,0.0,"Main Branch",""],["INV1235","CUS154","شركة أوبال الطبية",2,"2026-01-03","2026-04-03",600.0,600.0,0.0,"Main Branch",""],["INV1237","CUS155","مجمع عيادات المحمدية الطبي",2,"2026-01-03","2026-04-03",1185.0,1185.0,0.0,"Main Branch",""],["INV1280","CUS118","شركة وريد الصحية",2,"2026-01-31","2026-05-01",22417.5,22417.5,0.0,"Main Branch",""],["INV1241","CUS064","شركة مختبر الفارابي الطبي",1,"2026-01-06","2026-04-06",960.0,0.0,960.0,"Main Branch","فرع تبوك"],["INV1239","CUS064","شركة مختبر الفارابي الطبي",1,"2026-01-06","2026-04-06",6240.0,0.0,6240.0,"Main Branch","فرع جده"],["INV1231","CUS107","شركة الفيروز الطبي",2,"2026-01-01","2026-04-01",390.0,390.0,0.0,"Main Branch",""],["INV1230","CUS122","مركز الرواد التخصصي الطبي",2,"2026-01-01","2026-04-01",1200.0,1200.0,0.0,"Main Branch",""],["INV1233","CUS099","شركة جواهر صحتك الطبي",1,"2026-01-01","2026-04-01",120.0,0.0,120.0,"Main Branch",""],["INV1232","CUS099","شركة جواهر صحتك الطبي",1,"2026-01-01","2026-04-01",1018.0,0.0,1018.0,"Main Branch",""],["INV1234","CUS138","مؤسسة منبع المستلزمات التجارية",1,"2026-01-01","2026-03-02",900.0,0.0,900.0,"Main Branch","توريد شهر 11-2025"],["INV1715","CUS198","مستشفي عبيد التخصصي فرع شركة المشاريع الطبية المتحده",1,"2026-09-20","2026-09-30",19653.5,0.0,19653.5,"Main Branch",""]],"meta":{"refDate":"2026-12-05","invoicesFile":"Invoices.csv — 657 فاتورة","regionsFile":"clientdata.xlsx — 142 عميل","arFile":"AR_By_Customer_-_2026-12-05.xlsx"}};
+
+/* ===== مصدر البيانات الحي (Google Sheets عبر Apps Script) =====
+   ضع هنا رابط /exec الخاص بسكريبت Google Apps Script (من ملف Code.gs) لتفعيل الجلب الحي.
+   اتركه فارغاً ليعمل النظام بالبيانات المضمّنة داخل الصفحة. */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxop4bb1ubtyOE6UdqkGOntKN8_7oZCQAJzqKsGlhhDkGEiiEXj2WfsZQCulkVOz52R/exec';
+
+/* ================= Utilities ================= */
+const $ = s => document.querySelector(s);
+const STATUS_TXT = ['مسودة','موافق عليه','دفعت','دفعت جزئياً'];
+function normName(s){
+  return String(s||'').trim().replace(/\s+/g,' ')
+    .replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/\(\)/g,'').trim().toLowerCase();
+}
+function fmt(n){
+  const v = Math.round((+n||0)*100)/100;
+  return v.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmt0(n){ return Math.round(+n||0).toLocaleString('en-US'); }
+function parseDate(s){
+  if(!s) return null;
+  if(s instanceof Date) return isNaN(s) ? null : s;
+  if(typeof s === 'number'){ // Excel serial
+    const d = new Date(Math.round((s - 25569) * 86400 * 1000));
+    return isNaN(d) ? null : d;
+  }
+  const m = String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+function iso(d){ if(!d) return '—'; const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function minusMonths(d, m){ const x = new Date(d.getFullYear(), d.getMonth()-m, d.getDate()); return x; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+function download(name, content, type){
+  const blob = new Blob([content], {type: type||'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+/* ================= State ================= */
+const state = {
+  regions: {},          // name -> region (as uploaded)
+  regionByNorm: {},     // normName -> region
+  invoices: [],         // [ref, code, name, status, issue, due, total, paid, outstanding, loc, desc]
+  ar: {},               // name -> balance
+  arByNorm: {},
+  mode: 'invoices',     // 'invoices' | 'summary'
+  summaryRows: [],      // [{name, balance}] when mode==='summary'
+  view: 'all',          // 'all' | 'due'
+  region: 'all',
+  months: 3,
+  refDate: parseDate('2026-12-05'),
+  query: '',
+  sort: 'total',
+  includeDrafts: false,
+  openCust: null,
+  stmtFileName: 'Invoices.csv',
+  regionsFileName: 'clientdata.xlsx',
+  arFileName: 'AR_By_Customer_-_2026-12-05.xlsx'
+};
+
+function loadEmbed(){
+  state.regions = EMBED.regions || {};
+  state.ar = EMBED.ar || {};
+  state.invoices = (EMBED.invoices || []).map(r => r.slice());
+  buildRegionIndex();
+  buildArIndex();
+}
+function buildRegionIndex(){
+  state.regionByNorm = {};
+  Object.keys(state.regions).forEach(k => { state.regionByNorm[normName(k)] = state.regions[k]; });
+}
+function buildArIndex(){
+  state.arByNorm = {};
+  Object.keys(state.ar).forEach(k => { state.arByNorm[normName(k)] = state.ar[k]; });
+}
+function regionOf(name){
+  return state.regionByNorm[normName(name)] || 'غير مصنّف';
+}
+
+/* ================= Compute ================= */
+function computeCustomers(){
+  const ref = state.refDate || new Date();
+  const cutoff = minusMonths(ref, state.months);
+  const map = new Map();
+  const get = (name, code) => {
+    const key = normName(name);
+    if(!map.has(key)) map.set(key, {name, code: code||'', region: regionOf(name), total:0, recent:0, due:0, count:0, dueCount:0, oldestDue:null, invoices:[]});
+    return map.get(key);
+  };
+  if(state.mode === 'invoices'){
+    state.invoices.forEach(inv => {
+      const out = +inv[8] || 0;
+      if(out === 0) return;                       // settled invoices carry no balance
+      const st = inv[3];
+      if(st === 2) return;                          // paid
+      if(st === 0 && !state.includeDrafts) return; // drafts excluded unless asked
+      const c = get(inv[2], inv[1]);
+      const issue = parseDate(inv[4]);
+      const isRecent = issue ? issue > cutoff : false;
+      c.total += out;
+      c.count += 1;
+      c.invoices.push(inv);
+      if(isRecent){ c.recent += out; }
+      else { c.dueCount += 1; if(issue && (!c.oldestDue || issue < c.oldestDue)) c.oldestDue = issue; }
+    });
+    map.forEach(c => { c.due = Math.max(0, c.total - c.recent); }); // negative balances floored to zero
+  } else {
+    state.summaryRows.forEach(r => {
+      if(!r.balance) return;
+      const c = get(r.name, '');
+      c.total += r.balance; c.count += 1;
+      c.due = Math.max(0, c.total);
+    });
+  }
+  let list = Array.from(map.values()).filter(c => c.total !== 0);
+  // filters
+  if(state.region !== 'all') list = list.filter(c => c.region === state.region);
+  // user scope: a signed-in user only ever sees their assigned region(s) —
+  // enforced here so list, totals, export and AR matching all inherit it.
+  const allow = (typeof allowedRegions === 'function') ? allowedRegions() : null;
+  if(allow) list = list.filter(c => allow.has(c.region));
+  if(state.query){
+    const q = normName(state.query);
+    list = list.filter(c => normName(c.name).includes(q) || (c.code||'').toLowerCase().includes(state.query.toLowerCase()));
+  }
+  if(state.view === 'due') list = list.filter(c => c.due > 0);
+  const sorters = {
+    total: (a,b)=> b.total - a.total,
+    due: (a,b)=> b.due - a.due,
+    name: (a,b)=> a.name.localeCompare(b.name,'ar'),
+    oldest: (a,b)=> (a.oldestDue? a.oldestDue.getTime(): Infinity) - (b.oldestDue? b.oldestDue.getTime(): Infinity)
+  };
+  list.sort(sorters[state.sort] || sorters.total);
+  return {list, cutoff};
+}
+
+function agingBuckets(){
+  const ref = state.refDate || new Date();
+  const buckets = [
+    {name:'حتى 3 شهور', color:'var(--ok)', min:0, max:3, val:0},
+    {name:'3 – 6 شهور', color:'var(--brand)', min:3, max:6, val:0},
+    {name:'6 – 9 شهور', color:'var(--amber)', min:6, max:9, val:0},
+    {name:'9 – 12 شهراً', color:'var(--due)', min:9, max:12, val:0},
+    {name:'أكثر من سنة', color:'var(--danger)', min:12, max:9999, val:0}
+  ];
+  if(state.mode !== 'invoices') return buckets;
+  state.invoices.forEach(inv => {
+    const out = +inv[8] || 0;
+    if(out === 0 || inv[3] === 2 || (inv[3] === 0 && !state.includeDrafts)) return;
+    const issue = parseDate(inv[4]); if(!issue) return;
+    const ageM = (ref - issue) / (1000*60*60*24*30.4375);
+    const b = buckets.find(b => ageM > b.min && ageM <= b.max) || (ageM <= 0 ? buckets[0] : buckets[buckets.length-1]);
+    b.val += out;
+  });
+  return buckets;
+}
+
+/* ================= Render ================= */
+function render(){
+  const {list} = computeCustomers();
+  const all = computeAllTotals();
+  let dT = 0, dD = 0;
+  list.forEach(c => { dT += c.total; dD += c.due; });
+  $('#stmtCount').textContent = 'المعروض: ' + list.length + ' عميل · الإجمالي ' + fmt(dT) + ' ر.س · المستحق ' + fmt(dD) + ' ر.س';
+  renderList(list);
+  renderRegionOptions(all);
+  renderRec();
+  $('#footNote').innerHTML =
+    'مصدر البيان: ' + esc(state.stmtFileName) + ' · ملف المناطق: ' + esc(state.regionsFileName) +
+    ' · ملف المطابقة AR: ' + esc(state.arFileName) +
+    ' · تاريخ التقرير: ' + iso(state.refDate) + '<br>' +
+    'قاعدة الاحتساب: المستحق = إجمالي رصيد العميل بعد استبعاد فواتير آخر ' + state.months + (state.months===1?' شهر':' شهور') +
+    ' من تاريخ التقرير، وأي رصيد سالب يُصفَّر في حساب المستحق. المسودات ' + (state.includeDrafts ? 'مضمّنة' : 'مستبعدة') + ' من الحساب.';
+}
+
+function computeAllTotals(){
+  // totals ignore region/search filters (full portfolio), respect drafts toggle + view-independent
+  const savedRegion = state.region, savedQuery = state.query, savedView = state.view;
+  state.region = 'all'; state.query = ''; state.view = 'all';
+  const {list} = computeCustomers();
+  state.region = savedRegion; state.query = savedQuery; state.view = savedView;
+  const t = {total:0, due:0, recent:0, custCount:list.length, dueCustCount:0, invCount:0, regionCount:0, byRegion:new Map()};
+  list.forEach(c => {
+    t.total += c.total; t.due += c.due; t.recent += c.recent; t.invCount += c.count;
+    if(c.due > 0) t.dueCustCount++;
+    if(!t.byRegion.has(c.region)) t.byRegion.set(c.region, {total:0, due:0, cust:0});
+    const r = t.byRegion.get(c.region); r.total += c.total; r.due += c.due; r.cust++;
+  });
+  t.regionCount = t.byRegion.size;
+  return t;
+}
+
+function renderRegionOptions(all){
+  const sel = $('#selRegion');
+  const cur = state.region;
+  const names = Array.from(all.byRegion.keys()).sort((a,b)=> all.byRegion.get(b).total - all.byRegion.get(a).total);
+  sel.innerHTML = '<option value="all">كل المناطق</option>' + names.map(n =>
+    '<option value="' + esc(n) + '"' + (n===cur?' selected':'') + '>' + esc(n) + ' (' + fmt0(all.byRegion.get(n).total) + ' ر.س)</option>').join('');
+  if(cur !== 'all' && !names.includes(cur)){ state.region = 'all'; sel.value = 'all'; }
+}
+
+function monthsLblMain(){ return state.months + (state.months===1?' شهر':state.months===2?' شهرين':' شهور'); }
+
+function renderList(list){
+  const wrap = $('#stmtList');
+  $('#emptyState').style.display = list.length ? 'none' : 'block';
+  // group by region preserving order of first appearance (list already sorted: highest debt first)
+  const groups = new Map();
+  list.forEach(c => { if(!groups.has(c.region)) groups.set(c.region, []); groups.get(c.region).push(c); });
+  let html = '';
+  let gT = 0, gR = 0, gD = 0;
+  groups.forEach((custs, region) => {
+    const rt = custs.reduce((x,c)=> x+c.total,0), rr = custs.reduce((x,c)=> x+c.recent,0), rd = custs.reduce((x,c)=> x+c.due,0);
+    gT += rt; gR += rr; gD += rd;
+    html += '<div class="rgroup-h"><span>' + esc(region) + ' · ' + custs.length + ' عميل</span>' +
+      '<span class="num">الإجمالي ' + fmt(rt) + ' · <span class="due-t">المستحق ' + fmt(rd) + '</span></span></div>';
+    custs.forEach(c => {
+      const key = normName(c.name);
+      html += '<button type="button" class="cust-card" data-cust="' + esc(key) + '">' +
+        '<span class="cust-top"><span class="cust-name">' + esc(c.name) + '</span>' +
+        (c.code ? '<span class="cust-code">' + esc(c.code) + '</span>' : '') +
+        '<span class="chev">◀</span></span>' +
+        '<span class="cust-amts">' +
+        '<span class="a"><small>إجمالي المديونية</small><b class="num">' + fmt(c.total) + '</b></span>' +
+        '<span class="a"><small>فواتير آخر ' + monthsLblMain() + '</small><b class="num">' + fmt(c.recent) + '</b></span>' +
+        '<span class="a"><small>المستحق</small><b class="num ' + (c.due>0?'amt-due':'amt-zero') + '">' + fmt(c.due) + '</b></span>' +
+        '</span>' +
+        '<span class="cust-meta">' + c.count + ' فاتورة مفتوحة' + (c.oldestDue ? ' · أقدم فاتورة مستحقة ' + iso(c.oldestDue) : '') + ' · اضغط لعرض الفواتير</span>' +
+        '</button>';
+    });
+  });
+  if(list.length){
+    html += '<div class="grand"><span>الإجمالي العام (المعروض)</span>' +
+      '<span class="num">الإجمالي ' + fmt(gT) + ' · آخر ' + monthsLblMain() + ' ' + fmt(gR) + ' · <span class="due-t">المستحق ' + fmt(gD) + '</span></span></div>';
+  }
+  wrap.innerHTML = html;
+  wrap.querySelectorAll('.cust-card').forEach(b =>
+    b.addEventListener('click', () => openCustModal(b.getAttribute('data-cust'))));
+}
+
+function openCustModal(key){
+  const {list} = computeCustomers();
+  const c = list.find(x => normName(x.name) === key);
+  if(!c) return;
+  $('#modalTitle').textContent = c.name;
+  $('#modalSub').textContent = (c.code ? c.code + ' · ' : '') + c.region +
+    ' · الإجمالي ' + fmt(c.total) + ' ر.س · فواتير آخر ' + monthsLblMain() + ' ' + fmt(c.recent) + ' ر.س · المستحق ' + fmt(c.due) + ' ر.س';
+  $('#modalBody').innerHTML = invoiceTable(c);
+  $('#custModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#modalClose').focus();
+}
+function closeCustModal(){
+  $('#custModal').hidden = true;
+  document.body.style.overflow = '';
+}
+
+function invoiceTable(c){
+  if(state.mode !== 'invoices' || !c.invoices.length)
+    return '<p class="c-sub" style="margin:4px 0">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
+  const ref = state.refDate, cutoff = minusMonths(ref, state.months);
+  const rows = c.invoices.slice().sort((a,b)=> String(a[4]).localeCompare(String(b[4]))).map(inv => {
+    const issue = parseDate(inv[4]);
+    const isDue = issue ? issue <= cutoff : false;
+    return '<tr><td class="num" data-label="رقم الفاتورة">' + esc(inv[0] || '—') + '</td><td data-label="الوصف">' + esc(inv[10] || '') + '</td>' +
+      '<td class="num" data-label="تاريخ الإصدار">' + iso(issue) + '</td><td class="num" data-label="تاريخ الاستحقاق">' + iso(parseDate(inv[5])) + '</td>' +
+      '<td data-label="الحالة"><span class="chip ' + (inv[3]===0?'draft':inv[3]===3?'part':'recent') + '">' + STATUS_TXT[inv[3]] + '</span></td>' +
+      '<td class="amt num" data-label="الإجمالي">' + fmt(inv[6]) + '</td><td class="amt num" data-label="المدفوع">' + fmt(inv[7]) + '</td>' +
+      '<td class="amt num" data-label="المتبقي"><b>' + fmt(inv[8]) + '</b></td>' +
+      '<td data-label="الاستحقاق"><span class="chip ' + (isDue?'due':'recent') + '">' + (isDue?'مستحقة':'ضمن المهلة') + '</span></td></tr>';
+  }).join('');
+  return '<table class="inv-table stackable"><thead><tr><th>رقم الفاتورة</th><th>الوصف</th><th>تاريخ الإصدار</th><th>تاريخ الاستحقاق</th><th>الحالة</th><th class="amt">الإجمالي</th><th class="amt">المدفوع</th><th class="amt">المتبقي</th><th>الاستحقاق</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function renderRec(){
+  const card = $('#recCard');
+  if(state.mode !== 'invoices' || !Object.keys(state.ar).length){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  $('#recSub').textContent = 'مقارنة رصيد كل عميل من الفواتير التفصيلية مع رصيده في كشف المستحقات الرسمي المرفق (' + state.arFileName + ').';
+  const savedRegion = state.region, savedQuery = state.query, savedView = state.view;
+  state.region = 'all'; state.query = ''; state.view = 'all';
+  const {list} = computeCustomers();
+  state.region = savedRegion; state.query = savedQuery; state.view = savedView;
+  const invByNorm = new Map(list.map(c => [normName(c.name), c]));
+  const names = new Set([...Object.keys(state.arByNorm), ...invByNorm.keys()]);
+  let rows = [], sumInv = 0, sumAr = 0, matched = 0;
+  names.forEach(k => {
+    const inv = invByNorm.has(k) ? invByNorm.get(k).total : 0;
+    const arv = state.arByNorm[k] || 0;
+    if(inv === 0 && arv === 0) return;
+    const nm = invByNorm.has(k) ? invByNorm.get(k).name : (Object.keys(state.ar).find(n => normName(n)===k) || k);
+    rows.push({name: nm, region: regionOf(nm), inv, ar: arv, diff: inv - arv});
+    sumInv += inv; sumAr += arv; if(Math.abs(inv - arv) < 0.01) matched++;
+  });
+  rows.sort((a,b)=> Math.abs(b.diff) - Math.abs(a.diff));
+  $('#recSummary').innerHTML = '<div class="aging-row"><span class="a-name" style="width:auto">إجمالي الفواتير التفصيلية</span><span class="a-val num">' + fmt(sumInv) + ' ر.س</span></div>' +
+    '<div class="aging-row"><span class="a-name" style="width:auto">إجمالي كشف AR الرسمي</span><span class="a-val num">' + fmt(sumAr) + ' ر.س</span></div>' +
+    '<div class="aging-row"><span class="a-name" style="width:auto">الفرق الإجمالي</span><span class="a-val num ' + (Math.abs(sumInv-sumAr)<0.01?'':'diff-pos') + '">' + fmt(sumInv - sumAr) + ' ر.س</span></div>' +
+    '<p class="c-sub" style="margin-top:6px">عملاء متطابقون تماماً بين الكشفين: ' + matched + ' من ' + rows.length + ' عميل لديه رصيد في أيٍّ من الكشفين. الفروقات قد تعود لاختلاف تاريخ الكشفين أو لفواتير لم تُرحَّل بعد في كشف AR.</p>';
+  $('#recBody').innerHTML = rows.map(r =>
+    '<tr><td data-label="العميل">' + esc(r.name) + '</td><td data-label="المنطقة">' + esc(r.region) + '</td><td class="amt num" data-label="من الفواتير">' + fmt(r.inv) + '</td><td class="amt num" data-label="من كشف AR">' + fmt(r.ar) + '</td>' +
+    '<td class="amt num ' + (Math.abs(r.diff)<0.01?'amt-zero':(r.diff>0?'diff-pos':'diff-neg')) + '" data-label="الفرق">' + fmt(r.diff) + '</td></tr>').join('');
+}
+</script>
+<script>
+/* ================= File parsing ================= */
+function parseCSV(text){
+  const rows = []; let row = [], cur = '', inQ = false;
+  text = text.replace(/^\uFEFF/, '');
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(inQ){
+      if(ch === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if(ch === '"'){ inQ = true; }
+    else if(ch === ','){ row.push(cur); cur = ''; }
+    else if(ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if(ch === '\r'){ /* skip */ }
+    else cur += ch;
+  }
+  if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+async function readFileRows(file){
+  const name = file.name.toLowerCase();
+  if(name.endsWith('.csv')){
+    const text = await file.text();
+    return parseCSV(text);
+  }
+  if(typeof XLSX === 'undefined') throw new Error('مكتبة قراءة Excel غير متاحة — تحقق من الاتصال بالإنترنت أو ارفع الملف بصيغة CSV');
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, {type:'array', cellDates:true});
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+}
+
+function findCol(headers, keys){
+  // exact header match first — so «الاجمالي» wins over «الاجمالي قبل الضريبة»
+  const hs = headers.map(h => normName(h));
+  for(const k of keys){
+    const nk = normName(k);
+    const i = hs.findIndex(h => h === nk);
+    if(i >= 0) return i;
+  }
+  for(const k of keys){
+    const nk = normName(k);
+    const i = hs.findIndex(h => h.includes(nk));
+    if(i >= 0) return i;
+  }
+  return -1;
+}
+
+function handleRegionsFile(rows, fileName){
+  if(rows.length < 2) throw new Error('ملف المناطق فارغ');
+  let start = 0;
+  const h0 = normName(rows[0][0]||''), h1 = normName(rows[0][1]||'');
+  if(h0.includes('عميل') || h0.includes('اسم') || h1.includes('منطق') || h1.includes('مندوب')) start = 1;
+  const map = {};
+  for(let i = start; i < rows.length; i++){
+    const n = String(rows[i][0]||'').trim(), r = String(rows[i][1]||'').trim();
+    if(n) map[n] = r || 'غير مصنّف';
+  }
+  if(!Object.keys(map).length) throw new Error('لم يتم العثور على عملاء في ملف المناطق');
+  state.regions = map; buildRegionIndex();
+  state.regionsFileName = fileName;
+  $('#regionsFileInfo').innerHTML = 'تم التحميل: <b>' + esc(fileName) + '</b> — ' + Object.keys(map).length + ' عميل. يُستخدم الآن في توزيع المديونيات.';
+}
+
+function locateHeader(rows, test){
+  for(let i = 0; i < Math.min(8, rows.length); i++){
+    const hs = rows[i].map(c => String(c||''));
+    if(test(hs)) return {hi: i, headers: hs};
+  }
+  return null;
+}
+
+/* --- Slot 1: detailed invoices file (Qoyod invoices export) --- */
+function handleInvoicesFile(rows, fileName){
+  if(rows.length < 2) throw new Error('ملف الفواتير فارغ');
+  const found = locateHeader(rows, hs =>
+    findCol(hs, ['الجهة','العميل','الاسم']) >= 0 &&
+    findCol(hs, ['تاريخ الإصدار','تاريخ الفاتورة']) >= 0 &&
+    findCol(hs, ['الحالة']) >= 0);
+  if(!found) throw new Error('هذا ليس ملف فواتير تفصيلية — خانة الفواتير تحتاج أعمدة: الجهة، الحالة، تاريخ الإصدار، الاجمالي. إن كان ملف ملخص أرصدة AR فارفعه في الخانة 3');
+  const headers = found.headers, body = rows.slice(found.hi + 1);
+  const cParty = findCol(headers, ['الجهة','العميل','الاسم']);
+  const cIssue = findCol(headers, ['تاريخ الإصدار','تاريخ الفاتورة']);
+  const cDueDate = findCol(headers, ['تاريخ الاستحقاق']);
+  const cStatus = findCol(headers, ['الحالة']);
+  const cRef = findCol(headers, ['المرجع','رقم الفاتورة']);
+  const cTotal = findCol(headers, ['الاجمالي']);
+  const cPaid = findCol(headers, ['المبلغ المدفوع']);
+  const cDueAmt = findCol(headers, ['صافي المبلغ المستحق','المبلغ المستحق']);
+  const cLoc = findCol(headers, ['الموقع']);
+  const cDesc = findCol(headers, ['الوصف']);
+  if(cTotal < 0) throw new Error('لم يتم العثور على عمود «الاجمالي» في ملف الفواتير');
+  const statusMap = {'مسودة':0,'موافق عليه':1,'دفعت':2,'دفعت جزئيا':3,'دفعت جزئياً':3};
+  const invs = [];
+  body.forEach(r => {
+    const party = String(r[cParty]||'').trim(); if(!party) return;
+    if(normName(party).includes('المبلغ الكلي')) return;
+    const m = party.match(/\((CUS\d+)\)/);
+    const code = m ? m[1] : '';
+    const nm = party.replace(/\s*\(CUS\d+\)\s*/,'').trim();
+    const num = i => { const v = parseFloat(String(i>=0? r[i] : 0).replace(/,/g,'')); return isNaN(v)?0:v; };
+    const total = num(cTotal), paid = num(cPaid);
+    // amounts are computed from the «الاجمالي» column: outstanding = total − paid (matches Qoyod's due column)
+    const out = cDueAmt >= 0 ? num(cDueAmt) : Math.round((total - paid)*100)/100;
+    const dIssue = r[cIssue], dDue = cDueDate>=0 ? r[cDueDate] : '';
+    invs.push([
+      cRef>=0? String(r[cRef]||'') : '', code, nm,
+      statusMap[String(r[cStatus]||'').trim()] != null ? statusMap[String(r[cStatus]||'').trim()] : 1,
+      dIssue instanceof Date ? iso(dIssue) : (typeof dIssue === 'number' ? iso(parseDate(dIssue)) : String(dIssue||'')),
+      dDue instanceof Date ? iso(dDue) : (typeof dDue === 'number' ? iso(parseDate(dDue)) : String(dDue||'')),
+      total, paid, out,
+      cLoc>=0? String(r[cLoc]||'') : '', cDesc>=0? String(r[cDesc]||'').slice(0,60) : ''
+    ]);
+  });
+  if(!invs.length) throw new Error('لم يتم العثور على فواتير في الملف');
+  state.invoices = invs; state.mode = 'invoices'; state.summaryRows = [];
+  // auto ref date = latest issue date (تاريخ الإصدار)
+  let maxD = null;
+  invs.forEach(v => { const d = parseDate(v[4]); if(d && (!maxD || d > maxD)) maxD = d; });
+  if(maxD){ state.refDate = maxD; }
+  state.stmtFileName = fileName;
+  state.openCust = null;
+  $('#invFileInfo').innerHTML = 'تم التحميل: <b>' + esc(fileName) + '</b> — ' + invs.length + ' فاتورة تفصيلية. أُعيد حساب الكشف منها الآن.';
+}
+
+/* --- Slot 3: AR by Customer summary — reconciliation only, never replaces the invoices --- */
+function handleARFile(rows, fileName){
+  if(rows.length < 2) throw new Error('ملف AR فارغ');
+  const found = locateHeader(rows, hs =>
+    findCol(hs, ['الجهة','العميل','الاسم']) >= 0 &&
+    findCol(hs, ['صافي المبلغ المستحق','المبلغ المستحق','الرصيد','المستحق']) >= 0 &&
+    !(findCol(hs, ['تاريخ الإصدار','تاريخ الفاتورة']) >= 0 && findCol(hs, ['الحالة']) >= 0));
+  if(!found) throw new Error('لم يتم التعرف على أعمدة كشف AR — يحتاج عمود الاسم وعمود «صافي المبلغ المستحق». إن كان هذا ملف فواتير تفصيلية فارفعه في الخانة 1');
+  const headers = found.headers, body = rows.slice(found.hi + 1);
+  const cParty = findCol(headers, ['الجهة','العميل','الاسم']);
+  const cBal = findCol(headers, ['صافي المبلغ المستحق','المبلغ المستحق','الرصيد','المستحق']);
+  const ar = {};
+  body.forEach(r => {
+    const nm = String(r[cParty]||'').trim(); if(!nm) return;
+    if(normName(nm).includes('المبلغ الكلي') || normName(nm) === 'الاسم') return;
+    const v = parseFloat(String(r[cBal]).replace(/,/g,''));
+    if(!isNaN(v)) ar[nm.replace(/\s*\(CUS\d+\)\s*/,'').trim()] = v;
+  });
+  if(!Object.keys(ar).length) throw new Error('لم يتم العثور على أرصدة في كشف AR');
+  state.ar = ar; buildArIndex();
+  state.arFileName = fileName;
+  $('#arFileInfo').innerHTML = 'تم التحميل: <b>' + esc(fileName) + '</b> — ' + Object.keys(ar).length + ' عميل. يُستخدم الآن في قسم المطابقة بالأسفل.';
+  $('#recCard').style.display = '';
+}
+
+/* ================= Export ================= */
+function groupedData(){
+  const savedRegion = state.region, savedQuery = state.query;
+  const {list} = computeCustomers();
+  state.region = savedRegion; state.query = savedQuery;
+  const groups = new Map();
+  list.forEach(c => { if(!groups.has(c.region)) groups.set(c.region, []); groups.get(c.region).push(c); });
+  return groups;
+}
+
+function exportCSV(region){
+  // Export is governed ONLY by the region chosen in the export dialog
+  // (+ months / drafts settings) — never by the page's transient search or view.
+  const savedRegion = state.region, savedQuery = state.query, savedView = state.view;
+  state.region = region || 'all'; state.query = ''; state.view = 'all';
+  const {list} = computeCustomers();
+  state.region = savedRegion; state.query = savedQuery; state.view = savedView;
+  const head = ['العميل','الكود','المنطقة / المندوب','عدد الفواتير المفتوحة','إجمالي المديونية','فواتير آخر ' + state.months + ' شهور','المستحق','أقدم فاتورة مستحقة'];
+  const lines = [head.join(',')];
+  list.forEach(c => {
+    lines.push([c.name, c.code, c.region, c.count, c.total.toFixed(2), c.recent.toFixed(2), c.due.toFixed(2), c.oldestDue? iso(c.oldestDue):'']
+      .map(v => '"' + String(v).replace(/"/g,'""') + '"').join(','));
+  });
+  const tT = list.reduce((x,c)=> x+c.total,0), tR = list.reduce((x,c)=> x+c.recent,0),
+        tD = list.reduce((x,c)=> x+c.due,0), tN = list.reduce((x,c)=> x+c.count,0);
+  lines.push(['الإجمالي العام','','', tN, tT.toFixed(2), tR.toFixed(2), tD.toFixed(2), ''].map(v => '"' + String(v).replace(/"/g,'""') + '"').join(','));
+  download('كشف-مديونية-العملاء-' + (region && region !== 'all' ? region + '-' : '') + iso(state.refDate) + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('تم تصدير ملف CSV يفتح مباشرة في Excel');
+}
+
+/* ===== Standalone interactive report app — serialized into the exported HTML file.
+   Self-contained: reads the global DATA object embedded in the exported file. ===== */
+function reportApp(){
+  var D = DATA;
+  var STATUS_TXT = ['مسودة','موافق عليه','دفعت','دفعت جزئياً'];
+  function $(s){ return document.querySelector(s); }
+  function normName(s){ return String(s||'').trim().replace(/\s+/g,' ').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\(\)/g,'').trim().toLowerCase(); }
+  function fmt(n){ var v = Math.round((+n||0)*100)/100; return v.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function fmt0(n){ return Math.round(+n||0).toLocaleString('en-US'); }
+  function parseDate(s){ if(!s) return null; if(s instanceof Date) return isNaN(s) ? null : s; var m = String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return new Date(+m[1], +m[2]-1, +m[3]); var d = new Date(s); return isNaN(d) ? null : d; }
+  function iso(d){ if(!d) return '—'; var p = function(n){ return String(n).padStart(2,'0'); }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function minusMonths(d, m){ return new Date(d.getFullYear(), d.getMonth()-m, d.getDate()); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var regionByNorm = {};
+  Object.keys(D.regions||{}).forEach(function(k){ regionByNorm[normName(k)] = D.regions[k]; });
+  function regionOf(n){ return regionByNorm[normName(n)] || 'غير مصنّف'; }
+  var invoices = D.invoices || [], summaryRows = D.summaryRows || [], mode = D.mode || 'invoices';
+  var S = { view: D.view||'all', region: D.region||'all', months: D.months||3, query:'', sort: D.sort||'total', includeDrafts: !!D.includeDrafts, open: null, refDate: parseDate(D.refDate) || new Date() };
+
+  function compute(){
+    var cutoff = minusMonths(S.refDate, S.months);
+    var map = new Map();
+    function get(name, code){ var key = normName(name); if(!map.has(key)) map.set(key, {name:name, code:code||'', region:regionOf(name), total:0, recent:0, due:0, count:0, oldestDue:null, invoices:[]}); return map.get(key); }
+    if(mode === 'invoices'){
+      invoices.forEach(function(inv){
+        var out = +inv[8] || 0; if(out === 0) return;
+        var st = inv[3]; if(st === 2) return; if(st === 0 && !S.includeDrafts) return;
+        var c = get(inv[2], inv[1]);
+        var issue = parseDate(inv[4]);
+        var recent = issue ? issue > cutoff : false;
+        c.total += out; c.count++; c.invoices.push(inv);
+        if(recent){ c.recent += out; } else if(issue && (!c.oldestDue || issue < c.oldestDue)) c.oldestDue = issue;
+      });
+      map.forEach(function(c){ c.due = Math.max(0, c.total - c.recent); });
+    } else {
+      summaryRows.forEach(function(r){ if(!r.balance) return; var c = get(r.name, ''); c.total += r.balance; c.count++; c.due = Math.max(0, c.total); });
+    }
+    var list = Array.from(map.values()).filter(function(c){ return c.total !== 0; });
+    if(S.region !== 'all') list = list.filter(function(c){ return c.region === S.region; });
+    if(S.query){ var q = normName(S.query); list = list.filter(function(c){ return normName(c.name).indexOf(q) >= 0 || (c.code||'').toLowerCase().indexOf(S.query.toLowerCase()) >= 0; }); }
+    if(S.view === 'due') list = list.filter(function(c){ return c.due > 0; });
+    var sorters = {
+      total: function(a,b){ return b.total - a.total; },
+      due: function(a,b){ return b.due - a.due; },
+      name: function(a,b){ return a.name.localeCompare(b.name, 'ar'); },
+      oldest: function(a,b){ return (a.oldestDue ? a.oldestDue.getTime() : Infinity) - (b.oldestDue ? b.oldestDue.getTime() : Infinity); }
+    };
+    list.sort(sorters[S.sort] || sorters.total);
+    return {list: list, cutoff: cutoff};
+  }
+  function totals(){
+    var sr = S.region, sq = S.query, sv = S.view;
+    S.region = 'all'; S.query = ''; S.view = 'all';
+    var list = compute().list;
+    S.region = sr; S.query = sq; S.view = sv;
+    var t = {total:0, due:0, recent:0, custCount:list.length, dueCustCount:0, invCount:0, byRegion:new Map()};
+    list.forEach(function(c){
+      t.total += c.total; t.due += c.due; t.recent += c.recent; t.invCount += c.count;
+      if(c.due > 0) t.dueCustCount++;
+      if(!t.byRegion.has(c.region)) t.byRegion.set(c.region, {total:0, due:0, cust:0});
+      var r = t.byRegion.get(c.region); r.total += c.total; r.due += c.due; r.cust++;
+    });
+    return t;
+  }
+  function monthsLbl(){ return S.months + (S.months===1 ? ' شهر' : S.months===2 ? ' شهرين' : ' شهور'); }
+
+  function render(){
+    var res = compute(), list = res.list, all = totals();
+    var dT = 0, dD = 0;
+    list.forEach(function(c){ dT += c.total; dD += c.due; });
+    $('#rCount').textContent = 'المعروض: ' + list.length + ' عميل · الإجمالي ' + fmt(dT) + ' ر.س · المستحق ' + fmt(dD) + ' ر.س';
+    renderStmt(list); renderRec();
+    // region filter options
+    var sel = $('#rRegion'), cur = S.region;
+    var names = Array.from(all.byRegion.keys()).sort(function(a,b){ return all.byRegion.get(b).total - all.byRegion.get(a).total; });
+    sel.innerHTML = '<option value="all">كل المناطق</option>' + names.map(function(n){ return '<option value="' + esc(n) + '"' + (n===cur ? ' selected' : '') + '>' + esc(n) + ' (' + fmt0(all.byRegion.get(n).total) + ' ر.س)</option>'; }).join('');
+    if(cur !== 'all' && names.indexOf(cur) < 0){ S.region = 'all'; sel.value = 'all'; }
+  }
+
+  function invCards(c){
+    if(mode !== 'invoices' || !c.invoices.length) return '<p class="note">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
+    var cutoff = minusMonths(S.refDate, S.months);
+    return c.invoices.slice().sort(function(a,b){ return String(a[4]).localeCompare(String(b[4])); }).map(function(inv){
+      var issue = parseDate(inv[4]);
+      var isDue = issue ? issue <= cutoff : false;
+      return '<div class="inv"><div class="inv-top"><b class="num">' + esc(inv[0] || '—') + '</b>' +
+        '<span class="chip ' + (inv[3]===0 ? 'draft' : inv[3]===3 ? 'part' : 'recent') + '">' + STATUS_TXT[inv[3]] + '</span>' +
+        '<span class="chip ' + (isDue ? 'due' : 'recent') + '">' + (isDue ? 'مستحقة' : 'ضمن المهلة') + '</span></div>' +
+        (inv[10] ? '<div class="inv-desc">' + esc(inv[10]) + '</div>' : '') +
+        '<div class="inv-grid">' +
+        '<div><small>تاريخ الإصدار</small><span class="num">' + iso(issue) + '</span></div>' +
+        '<div><small>تاريخ الاستحقاق</small><span class="num">' + iso(parseDate(inv[5])) + '</span></div>' +
+        '<div><small>الإجمالي</small><span class="num">' + fmt(inv[6]) + '</span></div>' +
+        '<div><small>المدفوع</small><span class="num">' + fmt(inv[7]) + '</span></div>' +
+        '<div><small>المتبقي</small><span class="num"><b>' + fmt(inv[8]) + '</b></span></div>' +
+        '</div></div>';
+    }).join('');
+  }
+  function renderStmt(list){
+    var groups = new Map();
+    list.forEach(function(c){ if(!groups.has(c.region)) groups.set(c.region, []); groups.get(c.region).push(c); });
+    var html = '', gT = 0, gD = 0;
+    groups.forEach(function(custs, region){
+      var rt = 0, rd = 0; custs.forEach(function(c){ rt += c.total; rd += c.due; });
+      gT += rt; gD += rd;
+      html += '<div class="rgroup"><div class="rgroup-h"><span>' + esc(region) + ' · ' + custs.length + ' عميل</span><span class="num">الإجمالي ' + fmt(rt) + ' · <span class="due-t">المستحق ' + fmt(rd) + '</span></span></div>';
+      custs.forEach(function(c){
+        var key = normName(c.name), open = S.open === key;
+        html += '<div class="cust"><button type="button" class="cust-h" data-cust="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="chev' + (open ? ' open' : '') + '">◀</span>' +
+          '<span class="nm">' + esc(c.name) + (c.code ? ' <span class="code">' + esc(c.code) + '</span>' : '') +
+          '<small>' + c.count + ' فاتورة مفتوحة' + (c.oldestDue ? ' · أقدم فاتورة مستحقة ' + iso(c.oldestDue) : '') + '</small></span>' +
+          '<span class="amts">' +
+          '<span class="a"><small>إجمالي المديونية</small><b class="num">' + fmt(c.total) + '</b></span>' +
+          '<span class="a"><small>آخر ' + monthsLbl() + '</small><b class="num">' + fmt(c.recent) + '</b></span>' +
+          '<span class="a"><small>المستحق</small><b class="num due-t">' + fmt(c.due) + '</b></span>' +
+          '</span></button>';
+        if(open) html += '<div class="inv-list">' + invCards(c) + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+    if(list.length) html += '<div class="grand"><span>الإجمالي العام (المعروض)</span><span class="num">الإجمالي ' + fmt(gT) + ' · <span class="due-t">المستحق ' + fmt(gD) + '</span></span></div>';
+    $('#rBody').innerHTML = html || '<div class="empty"><b>لا توجد نتائج مطابقة</b>جرّب تغيير المنطقة أو كلمة البحث أو طريقة العرض.</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.cust-h'), function(b){
+      b.addEventListener('click', function(){ var k = b.getAttribute('data-cust'); S.open = S.open === k ? null : k; render(); });
+    });
+  }
+  function renderRec(){
+    var wrap = $('#rRec');
+    var ar = D.ar || {};
+    if(mode !== 'invoices' || !Object.keys(ar).length){ wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    var arByNorm = {};
+    Object.keys(ar).forEach(function(k){ arByNorm[normName(k)] = ar[k]; });
+    // Reconciliation follows the region currently selected in this report —
+    // it must never fall back to all-region totals inside a region report.
+    var sq = S.query, sv = S.view;
+    S.query = ''; S.view = 'all';
+    var list = compute().list;
+    S.query = sq; S.view = sv;
+    var invByNorm = new Map(list.map(function(c){ return [normName(c.name), c]; }));
+    var names = new Set(Object.keys(arByNorm).concat(Array.from(invByNorm.keys())));
+    var rows = [], sumInv = 0, sumAr = 0, matched = 0;
+    names.forEach(function(k){
+      var inv = invByNorm.has(k) ? invByNorm.get(k).total : 0;
+      var arv = arByNorm[k] || 0;
+      if(inv === 0 && arv === 0) return;
+      var nm = invByNorm.has(k) ? invByNorm.get(k).name : (Object.keys(ar).filter(function(n){ return normName(n) === k; })[0] || k);
+      if(S.region !== 'all' && regionOf(nm) !== S.region) return;
+      rows.push({name: nm, region: regionOf(nm), inv: inv, ar: arv, diff: inv - arv});
+      sumInv += inv; sumAr += arv; if(Math.abs(inv - arv) < 0.01) matched++;
+    });
+    rows.sort(function(a,b){ return Math.abs(b.diff) - Math.abs(a.diff); });
+    $('#rRecSummary').innerHTML =
+      '<div class="aging-row"><span class="a-name" style="width:auto">إجمالي الفواتير التفصيلية</span><span class="a-val num">' + fmt(sumInv) + ' ر.س</span></div>' +
+      '<div class="aging-row"><span class="a-name" style="width:auto">إجمالي كشف AR الرسمي</span><span class="a-val num">' + fmt(sumAr) + ' ر.س</span></div>' +
+      '<div class="aging-row"><span class="a-name" style="width:auto">الفرق الإجمالي</span><span class="a-val num' + (Math.abs(sumInv - sumAr) < 0.01 ? '' : ' diff-pos') + '">' + fmt(sumInv - sumAr) + ' ر.س</span></div>' +
+      '<p class="c-sub" style="margin-top:6px">عملاء متطابقون تماماً بين الكشفين: ' + matched + ' من ' + rows.length + ' عميل لديه رصيد في أيٍّ من الكشفين.</p>';
+    $('#rRecBody').innerHTML = rows.map(function(r){
+      return '<div class="rec-row"><span class="rec-nm">' + esc(r.name) + '<small>' + esc(r.region) + '</small></span>' +
+        '<span class="rec-amts"><span><small>من الفواتير</small><b class="num">' + fmt(r.inv) + '</b></span>' +
+        '<span><small>من AR</small><b class="num">' + fmt(r.ar) + '</b></span>' +
+        '<span><small>الفرق</small><b class="num ' + (Math.abs(r.diff) < 0.01 ? 'zero' : (r.diff > 0 ? 'diff-pos' : 'diff-neg')) + '">' + fmt(r.diff) + '</b></span></span></div>';
+    }).join('');
+  }
+  function syncSeg(){
+    $('#rSegAll').classList.toggle('active', S.view === 'all');
+    var d = $('#rSegDue');
+    d.classList.toggle('active', S.view === 'due');
+    d.classList.toggle('due-on', S.view === 'due');
+  }
+  $('#rSegAll').addEventListener('click', function(){ S.view = 'all'; S.open = null; syncSeg(); render(); });
+  $('#rSegDue').addEventListener('click', function(){ S.view = 'due'; S.open = null; syncSeg(); render(); });
+  $('#rRegion').addEventListener('change', function(e){ S.region = e.target.value; S.open = null; render(); });
+  $('#rMonths').addEventListener('change', function(e){ S.months = +e.target.value; render(); });
+  $('#rSearch').addEventListener('input', function(e){ S.query = e.target.value; render(); });
+  $('#rDrafts').addEventListener('change', function(e){ S.includeDrafts = e.target.checked; render(); });
+  // init controls from exported state
+  $('#rMonths').value = String(S.months);
+  $('#rDrafts').checked = S.includeDrafts;
+  syncSeg();
+  render();
+}
+
+function exportHTML(regionSel){
+  const region = regionSel || 'all';
+  // A region export must CONTAIN only that region's data: the payload itself is
+  // filtered (invoices, region map, AR matching rows, summary rows), so every
+  // number and table in the exported file — statement and AR reconciliation
+  // alike — is the chosen region's alone, not a view filter over the full data.
+  let expInvoices = state.invoices, expRegions = state.regions, expAr = state.ar, expSummary = state.summaryRows;
+  // Scope = the region chosen in the dialog AND the signed-in user's allowed
+  // regions: even an «all regions» export by a restricted user contains only
+  // that user's regions, in the payload itself.
+  const allowExp = allowedRegions();
+  const inScope = rn => (region === 'all' || rn === region) && (!allowExp || allowExp.has(rn));
+  if(region !== 'all' || allowExp){
+    expInvoices = state.invoices.filter(inv => inScope(regionOf(inv[2])));
+    expRegions = {}; Object.keys(state.regions).forEach(n => { if(inScope(state.regions[n])) expRegions[n] = state.regions[n]; });
+    expAr = {}; Object.keys(state.ar).forEach(n => { if(inScope(regionOf(n))) expAr[n] = state.ar[n]; });
+    expSummary = state.summaryRows.filter(r => inScope(regionOf(r.name)));
+  }
+  const payload = {
+    invoices: expInvoices, regions: expRegions, ar: expAr,
+    mode: state.mode, summaryRows: expSummary,
+    refDate: iso(state.refDate), months: state.months, view: state.view,
+    region: region, sort: state.sort, includeDrafts: state.includeDrafts,
+    stmtFileName: state.stmtFileName, regionsFileName: state.regionsFileName, arFileName: state.arFileName
+  };
+  const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+  const css = `
+:root{color-scheme:light dark;--bg:#F2F5F8;--surface:#FFFFFF;--surface2:#F8FAFC;--ink:#0D1B2A;--ink2:#43536A;--muted:#71809A;--line:#DFE7EF;--line2:#CBD7E4;--brand:#0B6BCB;--brand-soft:#E3F0FC;--brand-ink:#084E96;--due:#C2410C;--due-soft:#FDF0E7;--ok:#0E7A5F;--ok-soft:#E5F4EF;--amber:#B45309;--amber-soft:#FBF3DF;--danger:#C81E1E;--shadow:0 1px 2px rgba(13,27,42,.05),0 4px 16px rgba(13,27,42,.05);--radius:14px}
+@media (prefers-color-scheme: dark){:root{--bg:#08111B;--surface:#0E1B29;--surface2:#122334;--ink:#EAF1F8;--ink2:#A9BCD2;--muted:#7186A0;--line:#1D324A;--line2:#2A4562;--brand:#4DA3E8;--brand-soft:#12293F;--brand-ink:#9CCBF5;--due:#F08A4B;--due-soft:#33200F;--ok:#3ECF9F;--ok-soft:#0E2C22;--amber:#E8B34B;--amber-soft:#2E250E;--danger:#F26D6D;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.55;min-height:100dvh}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 12px calc(28px + env(safe-area-inset-bottom))}
+.rpt-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.rpt-head h1{margin:0;font-size:23px;font-weight:700}
+.rpt-head p{margin:3px 0 0;color:var(--ink2);font-size:13px}
+.meta{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.9}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+.controls{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;min-height:38px}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(13,27,42,.14);border:1px solid var(--line)}
+.seg button.active.due-on{color:var(--due)}
+.ctl{display:flex;flex-direction:column;gap:3px;flex:1 1 130px}
+.ctl label{font-size:11.5px;color:var(--muted);font-weight:600}
+.ctl select,.ctl input{font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-height:38px;width:100%}
+.checkline{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2);cursor:pointer;min-height:38px}
+.checkline input{width:18px;height:18px;accent-color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.kpi .k-label{font-size:12.5px;color:var(--ink2);font-weight:600}
+.kpi .k-value{font-size:24px;font-weight:700;margin-top:6px;line-height:1.15}
+.kpi .k-value small{font-size:13px;color:var(--muted);font-weight:500}
+.kpi .k-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi.hero{border-color:var(--due);background:linear-gradient(180deg,var(--due-soft),var(--surface) 70%)}
+.kpi .bar{height:7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);margin-top:9px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--due);border-radius:99px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:760px){.charts{grid-template-columns:1fr}}
+.chart-card,.rec-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.chart-card h3,.rec-card h3{margin:0 0 4px;font-size:14.5px;font-weight:700}
+.c-sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.barrow{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.barrow .b-name{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .b-track,.mini-track{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.barrow .b-track i,.mini-track i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.barrow .b-track i.duebar{background:var(--due)}
+.barrow .b-val{font-weight:600}
+.mini-track{height:6px;margin:-2px 0 4px}
+.aging-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.aging-row .a-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.aging-row .a-name{width:104px;color:var(--ink2);font-weight:600;flex:none}
+.aging-row .a-val{margin-inline-start:auto;font-weight:600}
+.aging-row .a-pct{color:var(--muted);font-size:12px;width:44px;text-align:end}
+.stmt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.stmt-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--line)}
+.stmt-head h2{margin:0;font-size:16px;font-weight:700}
+.stmt-head .s-sub{font-size:12.5px;color:var(--muted)}
+.rgroup-h{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;background:var(--brand-soft);color:var(--ink);font-weight:700;font-size:13.5px;padding:9px 14px;border-bottom:1px solid var(--line2)}
+.due-t{color:var(--due)}
+.cust{border-bottom:1px solid var(--line)}
+.cust-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;width:100%;background:none;border:0;padding:11px 14px;font:inherit;color:inherit;text-align:start;cursor:pointer;min-height:48px}
+.cust-h:hover{background:var(--surface2)}
+.chev{display:inline-block;transition:transform .15s;color:var(--muted);font-size:11px;flex:none}
+.chev.open{transform:rotate(90deg)}
+.cust-h .nm{font-weight:700;flex:1 1 170px}
+.cust-h .nm small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:1px}
+.code{color:var(--muted);font-size:11px;font-family:monospace}
+.amts{display:flex;gap:18px;margin-inline-start:auto;flex-wrap:wrap}
+.amts .a{text-align:end}
+.amts .a small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.amts .a b{font-size:14.5px}
+.inv-list{background:var(--surface2);padding:4px 10px 10px;border-top:1px dashed var(--line)}
+.inv{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 12px;margin-top:8px}
+.inv-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inv-desc{font-size:12px;color:var(--ink2);margin-top:4px}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 12px;margin-top:8px;font-size:13px}
+.inv-grid small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.due{background:var(--due-soft);color:var(--due)}
+.chip.recent{background:var(--ok-soft);color:var(--ok)}
+.chip.part{background:var(--amber-soft);color:var(--amber)}
+.chip.draft{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.grand{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;font-weight:700;background:var(--surface2);padding:11px 14px;font-size:14px}
+.rec-card{margin-bottom:14px}
+.rec-row{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.rec-row:last-child{border-bottom:0}
+.rec-nm{font-weight:600;flex:1 1 160px}
+.rec-nm small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+.rec-amts{display:flex;gap:16px;margin-inline-start:auto;flex-wrap:wrap}
+.rec-amts span{text-align:end}
+.rec-amts small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.diff-pos{color:var(--due);font-weight:700}.diff-neg{color:var(--ok);font-weight:700}.zero{color:var(--muted)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink2);font-size:15px;margin-bottom:4px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 4px}
+.foot{font-size:12px;color:var(--muted);text-align:center;line-height:1.9}
+.seg{flex:1 1 100%}.seg button{flex:1}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media print{body{background:#fff}.controls,.btn{display:none!important}.wrap{max-width:none;padding:0}.kpi,.chart-card,.stmt,.rec-card{box-shadow:none}.controls{position:static}}
+`;
+  const doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+  '<meta name="color-scheme" content="light dark">' +
+  '<title>كشف مديونية العملاء — ' + iso(state.refDate) + '</title>' +
+  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+  '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">' +
+  '<style>' + css + '</style></head><body><div class="wrap">' +
+  '<section class="controls" aria-label="أدوات التحكم">' +
+  '<div class="seg" role="tablist" aria-label="طريقة العرض"><button type="button" id="rSegAll">كل المديونية</button><button type="button" id="rSegDue">المستحق فقط</button></div>' +
+  '<div class="ctl"><label for="rRegion">المنطقة / المندوب</label><select id="rRegion"><option value="all">كل المناطق</option></select></div>' +
+  '<div class="ctl"><label for="rMonths">استبعاد فواتير آخر</label><select id="rMonths"><option value="1">شهر واحد</option><option value="2">شهرين</option><option value="3">3 شهور</option><option value="4">4 شهور</option><option value="6">6 شهور</option></select></div>' +
+  '<div class="ctl"><label for="rSearch">بحث عن عميل</label><input type="search" id="rSearch" placeholder="اسم العميل أو الكود…"></div>' +
+  '<label class="checkline"><input type="checkbox" id="rDrafts"> تضمين المسودات</label>' +
+  '</section>' +
+  '<section class="stmt" aria-label="كشف المديونية التفصيلي"><div class="stmt-head"><div class="s-sub num" id="rCount"></div></div><div id="rBody"></div></section>' +
+  '<section class="rec-card" id="rRec"><h3>مطابقة مع كشف «AR by Customer» الرسمي</h3><div class="c-sub">مقارنة رصيد كل عميل من الفواتير التفصيلية مع رصيده في كشف المستحقات الرسمي (' + esc(state.arFileName) + ').</div><div id="rRecSummary"></div><div id="rRecBody" style="margin-top:8px"></div></section>' +
+  '</div>' +
+  '<scr' + 'ipt>var DATA = ' + json + ';\n(' + reportApp.toString() + ')();</scr' + 'ipt>' +
+  '</body></html>';
+  download('تقرير-مديونية-العملاء-' + (region !== 'all' ? region + '-' : '') + iso(state.refDate) + '.html', doc);
+  toast('تم تصدير تقرير HTML تفاعلي — مناسب للهاتف ويعمل دون اتصال');
+}
+
+/* ================= Live data source (Google Apps Script /exec) =================
+   JSON contract: {settings:{reportDate,months}, clients:[[name,region]],
+   invoices:[{r,code,name,s,d,dd,t,p,o,branch,desc}], ar:[[name,amount]]}
+   d = تاريخ الإصدار · t = الاجمالي · o = المستحق (الاجمالي − المدفوع) */
+function applyLiveData(d){
+  if(!d || typeof d !== 'object') throw new Error('بيانات غير صالحة');
+  if(Array.isArray(d.clients)){
+    const map = {};
+    d.clients.forEach(pair => {
+      if(pair && pair[0]) map[String(pair[0]).trim()] = String(pair[1]||'').trim() || 'غير مصنّف';
+    });
+    if(Object.keys(map).length){
+      state.regions = map; buildRegionIndex();
+      state.regionsFileName = 'Google Sheets — العملاء والمناطق';
+    }
+  }
+  if(Array.isArray(d.invoices)){
+    const statusMap = {'مسودة':0,'موافق عليه':1,'دفعت':2,'دفعت جزئيا':3,'دفعت جزئياً':3};
+    state.invoices = d.invoices.map(v => {
+      let nm = String(v.name||'').trim();
+      let code = v.code ? String(v.code) : '';
+      const m = nm.match(/\((CUS\d+)\)/);
+      if(m){ if(!code) code = m[1]; nm = nm.replace(/\s*\(CUS\d+\)\s*/,'').trim(); }
+      const st = typeof v.s === 'number' ? v.s
+        : (statusMap[String(v.s||'').trim()] != null ? statusMap[String(v.s||'').trim()] : 1);
+      return [String(v.r||''), code, nm, st, String(v.d||''), String(v.dd||''),
+        +v.t||0, +v.p||0, +v.o||0, String(v.branch||''), String(v.desc||'').slice(0,60)];
+    });
+    state.mode = 'invoices'; state.summaryRows = [];
+    state.stmtFileName = 'Google Sheets — الفواتير';
+  }
+  if(Array.isArray(d.ar)){
+    const ar = {};
+    d.ar.forEach(pair => {
+      if(pair && pair[0]){
+        const nm = String(pair[0]).replace(/\s*\(CUS\d+\)\s*/,'').trim();
+        const val = parseFloat(pair[1]);
+        if(nm && !isNaN(val)) ar[nm] = val;
+      }
+    });
+    state.ar = ar; buildArIndex();
+    state.arFileName = 'Google Sheets — AR';
+  }
+  if(d.settings){
+    if(d.settings.months){ state.months = +d.settings.months || 3; $('#selMonths').value = String(state.months); }
+    const rd = parseDate(d.settings.reportDate);
+    if(rd) state.refDate = rd;
+  }
+  state.openCust = null;
+}
+
+/* ================= Users & session =================
+   Login is verified server-side by Apps Script (شيت «المستخدمون»):
+   GET ?action=login&user=&pin=  -> {ok, token, name, regions}
+   GET ?action=data&token=       -> the usual data contract + user:{user,name,regions},
+                                    already filtered to the user's regions.
+   regions '*' = admin (all regions); otherwise an array of one or more regions.
+   The token lives in sessionStorage only and dies with the tab/session. */
+let session = null; // {token, user, name, regions: '*'|string[], demo}
+const SESSION_KEY = 'ar_stmt_session_v1';
+function normRegions(r){
+  if(r === '*') return '*';
+  if(Array.isArray(r)) return r.map(x => String(x).trim()).filter(Boolean);
+  if(typeof r === 'string') return r.split(/[,،]/).map(x => x.trim()).filter(Boolean);
+  return [];
+}
+function allowedRegions(){ // null = unrestricted (admin / no session scope)
+  if(!session || session.regions === '*') return null;
+  return new Set(Array.isArray(session.regions) ? session.regions : []);
+}
+function saveSession(){ try{ session ? sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)) : sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function restoreSession(){ try{ const s = JSON.parse(sessionStorage.getItem(SESSION_KEY)); return (s && (s.token || s.demo)) ? s : null; }catch(e){ return null; } }
+function regionsLabel(){
+  if(!session) return '';
+  return session.regions === '*' ? 'كل المناطق' : (session.regions || []).join('، ');
+}
+function showLogin(msg){
+  $('#loginScreen').hidden = false;
+  const err = $('#loginErr');
+  if(msg){ err.textContent = msg; err.classList.add('show'); }
+  else { err.textContent = ''; err.classList.remove('show'); }
+}
+function enterApp(){
+  $('#loginScreen').hidden = true;
+  $('#loginErr').classList.remove('show');
+  const chip = $('#userChip');
+  chip.textContent = (session.name || session.user || 'مستخدم') + ' · ' + regionsLabel();
+  chip.classList.add('show');
+  $('#demoBadge').classList.toggle('show', !!session.demo);
+  $('#btnLogout').style.display = '';
+  if(APPS_SCRIPT_URL && !session.demo) $('#btnRefresh').style.display = '';
+}
+function doLogout(msg){
+  session = null; saveSession();
+  $('#userChip').classList.remove('show');
+  $('#demoBadge').classList.remove('show');
+  $('#btnLogout').style.display = 'none';
+  $('#btnRefresh').style.display = 'none';
+  showLogin(msg || '');
+}
+async function apiGet(params){
+  const qs = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+  const res = await fetch(APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + qs);
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+async function doLogin(user, pin){
+  const d = await apiGet({action:'login', user:user, pin:pin});
+  if(!d || !d.ok || !d.token) throw new Error((d && d.error) || 'اسم المستخدم أو الرقم السري غير صحيح');
+  session = {token: d.token, user: user, name: d.name || user, regions: normRegions(d.regions)};
+  saveSession();
+}
+async function fetchData(fresh){
+  if(!APPS_SCRIPT_URL || !session || session.demo) return true;
+  try{
+    const params = {action:'data', token: session.token};
+    if(fresh) params.fresh = '1';
+    const data = await apiGet(params);
+    if(!data || data.needsLogin || data.ok === false){
+      doLogout('انتهت الجلسة — سجّل الدخول مرة أخرى');
+      return false;
+    }
+    if(data.user){
+      session.user = data.user.user || session.user;
+      session.name = data.user.name || session.name;
+      if(data.user.regions != null) session.regions = normRegions(data.user.regions);
+      saveSession();
+    }
+    applyLiveData(data);
+    render();
+    $('#asofText').textContent = 'بيانات حية من Google Sheets · آخر تحديث ' +
+      new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+    if(fresh) toast('تم تحديث البيانات من Google Sheets');
+    return true;
+  }catch(e){
+    if(!$('#loginScreen').hidden) showLogin('تعذّر الاتصال بالخادم — تحقق من الاتصال ثم حاول مرة أخرى');
+    else toast('تعذّر الاتصال بمصدر البيانات الحي — تم الإبقاء على البيانات الحالية');
+    return false;
+  }
+}
+function initAuth(){
+  const saved = restoreSession();
+  if(APPS_SCRIPT_URL){
+    $('#demoBox').hidden = true;
+    showLogin();
+    if(saved && saved.token && !saved.demo){
+      session = saved;
+      fetchData(false).then(ok => { if(ok) enterApp(); });
+    }
+  } else {
+    // Demo mode (no live URL configured): sign in with the demo button and
+    // browse the embedded data, clearly badged as a demo.
+    $('#demoBox').hidden = false;
+    if(saved && saved.demo){ session = saved; enterApp(); }
+    else showLogin();
+  }
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!APPS_SCRIPT_URL) return;
+  const u = $('#loginUser').value.trim(), p = $('#loginPin').value.trim();
+  if(!u || !p){ showLogin('أدخل اسم المستخدم والرقم السري'); return; }
+  const btn = $('#btnLogin'); btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
+  try{
+    await doLogin(u, p);
+    if(await fetchData(false)) enterApp();
+  }catch(err){
+    showLogin(err.message || 'تعذّر تسجيل الدخول');
+  }finally{ btn.disabled = false; btn.textContent = 'دخول'; }
+});
+$('#btnDemo').addEventListener('click', () => {
+  session = {demo: true, token: '', user: 'demo', name: 'مستخدم تجريبي', regions: '*'};
+  saveSession(); enterApp(); render();
+});
+$('#btnLogout').addEventListener('click', () => doLogout());
+
+/* ================= Export options dialog ================= */
+function openExportModal(){
+  const all = computeAllTotals();
+  const sel = $('#expRegion');
+  const names = Array.from(all.byRegion.keys()).sort((a,b)=> all.byRegion.get(b).total - all.byRegion.get(a).total);
+  sel.innerHTML = '<option value="all">كل المناطق</option>' + names.map(n =>
+    '<option value="' + esc(n) + '">' + esc(n) + ' (' + fmt0(all.byRegion.get(n).total) + ' ر.س)</option>').join('');
+  sel.value = (state.region !== 'all' && names.includes(state.region)) ? state.region : 'all';
+  $('#exportModal').hidden = false;
+}
+function closeExportModal(){ $('#exportModal').hidden = true; }
+
+/* ================= Events ================= */
+function bindDrop(dropId, inputId, handler){
+  const drop = document.getElementById(dropId), input = document.getElementById(inputId);
+  input.addEventListener('change', async () => {
+    if(!input.files.length) return;
+    try{ const rows = await readFileRows(input.files[0]); handler(rows, input.files[0].name); render(); toast('تم تحميل الملف وتحديث الكشف'); }
+    catch(e){ toast('خطأ: ' + e.message); }
+    input.value = '';
+  });
+  ['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', async e => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(!f) return;
+    try{ const rows = await readFileRows(f); handler(rows, f.name); render(); toast('تم تحميل الملف وتحديث الكشف'); }
+    catch(err){ toast('خطأ: ' + err.message); }
+  });
+}
+
+$('#segAll').addEventListener('click', () => { state.view = 'all'; state.openCust = null; syncSeg(); render(); });
+$('#segDue').addEventListener('click', () => { state.view = 'due'; state.openCust = null; syncSeg(); render(); });
+function syncSeg(){
+  $('#segAll').classList.toggle('active', state.view === 'all');
+  const d = $('#segDue'); d.classList.toggle('active', state.view === 'due'); d.classList.toggle('due-on', state.view === 'due');
+}
+$('#selRegion').addEventListener('change', e => { state.region = e.target.value; state.openCust = null; render(); });
+$('#selMonths').addEventListener('change', e => { state.months = +e.target.value; render(); });
+$('#inpSearch').addEventListener('input', e => { state.query = e.target.value; render(); });
+$('#chkDrafts').addEventListener('change', e => { state.includeDrafts = e.target.checked; render(); });
+$('#btnCsv').addEventListener('click', openExportModal);
+$('#btnHtml').addEventListener('click', openExportModal);
+$('#expClose').addEventListener('click', closeExportModal);
+$('#expHtml').addEventListener('click', () => { const r = $('#expRegion').value; closeExportModal(); exportHTML(r); });
+$('#expCsv').addEventListener('click', () => { const r = $('#expRegion').value; closeExportModal(); exportCSV(r); });
+$('#exportModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeExportModal(); });
+$('#modalClose').addEventListener('click', closeCustModal);
+$('#custModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeCustModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeCustModal(); closeExportModal(); } });
+$('#btnRefresh').addEventListener('click', () => fetchData(true));
+
+/* ================= Init ================= */
+loadEmbed();
+$('#asofText').textContent = 'بيانات حتى 2026-12-05 · ' + (EMBED.invoices||[]).length + ' فاتورة · ' + Object.keys(EMBED.regions||{}).length + ' عميل بالمناطق';
+bindDrop('dropInvoices', 'fileInvoices', handleInvoicesFile);
+bindDrop('dropRegions', 'fileRegions', handleRegionsFile);
+bindDrop('dropAR', 'fileAR', handleARFile);
+initAuth();
+render();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    // Root sw.js when the files sit side by side (e.g. GitHub Pages);
+    // otherwise the copy shipped with the page under assets/.
+    navigator.serviceWorker.register('sw.js')
+      .catch(function(){ return navigator.serviceWorker.register('data:application/javascript;base64,LyogU2VydmljZSB3b3JrZXIg4oCUINmD2LTZgSDZhdiv2YrZiNmG2YrYqSDYp9mE2LnZhdmE2KfYoSAoYXNzZXRzIGNvcHksIHNoaXBwZWQgd2l0aCB0aGUgcGFnZSkKICAgTmV0d29yay1maXJzdCBmb3IgdGhlIGFwcCBzaGVsbCwgY2FjaGUgZmFsbGJhY2sgc28gdGhlIHBhZ2Ugc3RpbGwgb3BlbnMKICAgb2ZmbGluZS4gTGl2ZSBkYXRhIHJlcXVlc3RzIChHb29nbGUgQXBwcyBTY3JpcHQpIGFyZSBuZXZlciBjYWNoZWQuICovCnZhciBDQUNIRSA9ICdyZWNlaXZhYmxlcy12MSc7CnZhciBDT1JFID0gWycuLi8nLCAnLi4vaW5kZXguaHRtbCcsICcuL21hbmlmZXN0LndlYm1hbmlmZXN0JywgJy4vaWNvbi53ZWJwJ107CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1KSB7IHJldHVybiBjLmFkZCh1KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7IH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwoZS5yZXF1ZXN0LnVybCk7CiAgLy8gTGl2ZSBkYXRhIHNvdXJjZTogYWx3YXlzIHN0cmFpZ2h0IGZyb20gdGhlIG5ldHdvcmssIG5ldmVyIGNhY2hlZC4KICBpZiAodXJsLmhvc3RuYW1lLmluZGV4T2YoJ3NjcmlwdC5nb29nbGUnKSA9PT0gMCB8fCB1cmwuaG9zdG5hbWUuaW5kZXhPZignc2NyaXB0Lmdvb2dsZXVzZXJjb250ZW50JykgPT09IDApIHJldHVybjsKICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQoZS5yZXF1ZXN0LCBjb3B5KTsgfSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgIH0pCiAgKTsKfSk7Cg=='); })
+      .catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
