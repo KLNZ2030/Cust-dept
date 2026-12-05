@@ -1,8 +1,10 @@
 // Service Worker — نظام كشف مديونية العملاء (GitHub Pages)
 // نسخة حديثة مع كل تحديث: الصفحة لا تُخزَّن إطلاقًا
 // وتُجلب من الشبكة دائمًا، ولا يُقدَّم كاش قديم أبدًا.
-// عند تحديث index.html ارفع رقم CACHE إلى v5 ثم v6 وهكذا.
-const CACHE = 'ar-cache-v6';
+// عند تحديث index.html ارفع رقم CACHE ثم v7 وهكذا.
+// v6 = إصدار 5.4 (المدير الرئيسي من إعدادات السكريبت + حقل PIN + إصلاح الدخول).
+// v7 = إصدار 5.5 (حماية المدير الرئيسي + مناطق بعلامات صح + الإدارة للمدير وحده + ستايل oklch).
+const CACHE = 'ar-cache-v7';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './klnz-logo.png'];
 
 self.addEventListener('install', (e) => {
