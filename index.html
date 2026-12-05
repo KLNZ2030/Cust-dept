@@ -1143,10 +1143,14 @@ function doLogout(msg){
 }
 async function apiGet(params){
   const qs = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
-  let res;
-  try{
-    res = await fetch(APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + qs);
-  }catch(e){ const err = new Error('network'); err.kind = 'network'; throw err; }
+  const url = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + qs;
+  // محاولة ثانية واحدة عند فشل الشبكة العابر (انقطاع لحظي في اتصال الهاتف)
+  let res = null, netErr = null;
+  for(let attempt = 0; attempt < 2; attempt++){
+    try{ res = await fetch(url); netErr = null; break; }
+    catch(e){ netErr = e; res = null; }
+  }
+  if(netErr){ const err = new Error('network'); err.kind = 'network'; throw err; }
   if(!res.ok){ const err = new Error('HTTP ' + res.status); err.kind = 'network'; throw err; }
   try{ return await res.json(); }
   catch(e){ const err = new Error('badjson'); err.kind = 'badjson'; throw err; }
@@ -1156,7 +1160,9 @@ async function doLogin(user){
   try{
     d = await apiGet({action:'login', user:user, pin:''});
   }catch(e){
-    if(e.kind === 'network' || e.kind === 'badjson')
+    if(e.kind === 'badjson')
+      throw new Error('الخادم رجّع خطأ بدل بيانات الدخول — حدّث Code.gs في Apps Script وأعد النشر كإصدار جديد، ثم حاول مرة أخرى.');
+    if(e.kind === 'network')
       throw new Error('تعذّر الوصول إلى مصدر البيانات — تحقق من الاتصال وحاول مرة أخرى.');
     throw e;
   }
@@ -1190,7 +1196,12 @@ async function fetchData(fresh){
     if(fresh) toast('تم تحديث البيانات من Google Sheets');
     return true;
   }catch(e){
-    if(!$('#loginScreen').hidden) showLogin('تعذّر الاتصال بالخادم — تحقق من الاتصال ثم حاول مرة أخرى');
+    if(e.kind === 'badjson'){
+      // الخادم ردّ بصفحة خطأ HTML بدل JSON — عطل في Code.gs نفسه وليس في الاتصال
+      const m = 'الخادم رجّع خطأ بدل البيانات — حدّث Code.gs في Apps Script وأعد النشر كإصدار جديد، ثم حاول مرة أخرى';
+      if(!$('#loginScreen').hidden) showLogin(m); else toast(m);
+    }
+    else if(!$('#loginScreen').hidden) showLogin('تعذّر الاتصال بالخادم — تحقق من الاتصال ثم حاول مرة أخرى');
     else toast('تعذّر الاتصال بمصدر البيانات الحي — تم الإبقاء على البيانات الحالية');
     return false;
   }
