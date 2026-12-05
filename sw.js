@@ -1,9 +1,9 @@
 // Service Worker — نظام كشف مديونية العملاء (GitHub Pages)
-// يخزّن واجهة التطبيق فقط (نفس النطاق) ليعمل دون اتصال؛
-// طلبات البيانات إلى Google Apps Script تبقى مباشرة ولا تُخزَّن.
-// عند تحديث index.html ارفع رقم CACHE إلى v4 ثم v5 وهكذا.
-const CACHE = 'ar-cache-v3';
-const ASSETS = ['./', './index.html', './manifest.webmanifest'];
+// نسخة حديثة مع كل تحديث: الصفحة لا تُخزَّن إطلاقًا
+// وتُجلب من الشبكة دائمًا، ولا يُقدَّم كاش قديم أبدًا.
+// عند تحديث index.html ارفع رقم CACHE إلى v5 ثم v6 وهكذا.
+const CACHE = 'ar-cache-v4';
+const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './klnz-logo.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -24,23 +24,19 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // لا يخزّن طلبات Apps Script
   if (e.request.mode === 'navigate') {
-    // الصفحة نفسها: الشبكة أولًا دائمًا حتى تصل التحديثات فورًا،
-    // والنسخة المخزنة احتياطي فقط عند انقطاع الاتصال
-    e.respondWith(
-      fetch(e.request).then((net) => {
-        const copy = net.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy));
-        return net;
-      }).catch(() => caches.match('./index.html'))
-    );
+    // الصفحة نفسها: من الشبكة فقط دائمًا — لا كاش إطلاقًا
+    e.respondWith(fetch(e.request, { cache: 'no-store' }));
     return;
   }
   e.respondWith(
     caches.match(e.request).then((cached) => {
       if (cached) return cached;
       return fetch(e.request).then((net) => {
-        const copy = net.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        // لا يُخزَّن إلا الرد السليم 200 — أبدًا لا تُحفظ صفحة 404
+        if (net && net.ok) {
+          const copy = net.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
         return net;
       });
     })
