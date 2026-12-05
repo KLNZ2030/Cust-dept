@@ -2,7 +2,7 @@
 // نسخة حديثة مع كل تحديث: الصفحة لا تُخزَّن إطلاقًا
 // وتُجلب من الشبكة دائمًا، ولا يُقدَّم كاش قديم أبدًا.
 // عند تحديث index.html ارفع رقم CACHE إلى v5 ثم v6 وهكذا.
-const CACHE = 'ar-cache-v5';
+const CACHE = 'ar-cache-v6';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './klnz-logo.png'];
 
 self.addEventListener('install', (e) => {

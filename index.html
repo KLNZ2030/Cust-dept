@@ -18,15 +18,49 @@
 <style>
 :root{
   color-scheme: light;
-  --bg:#F4F5FA; --surface:#FFFFFF; --surface2:#F7F8FC; --ink:#141A2E; --ink2:#454E68; --muted:#6E7794;
-  --line:#E1E4F0; --line2:#C9CEDE;
-  --brand:#4F46E5; --brand-soft:#ECEEFB; --brand-ink:#3730A3;
+  /* ===== Design tokens (من ملف styles.css — oklch) ===== */
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  /* ===== ربط التوكنز بمتغيرات التطبيق ===== */
+  --bg: var(--secondary);
+  --surface: var(--card);
+  --surface2: color-mix(in oklch, var(--secondary) 55%, var(--card));
+  --ink: var(--foreground);
+  --ink2: oklch(0.38 0.045 260);
+  --muted: var(--muted-foreground);
+  --line: var(--border);
+  --line2: color-mix(in oklch, var(--border) 65%, var(--ring));
+  --brand: var(--primary);
+  --brand-soft: var(--accent);
+  --brand-ink: var(--primary);
   --due:#C2410C; --due-soft:#FDF0E7;
   --ok:#0E7A5F; --ok-soft:#E5F4EF;
   --amber:#B45309; --amber-soft:#FBF3DF;
-  --danger:#C81E1E;
+  --danger: var(--destructive);
   --shadow:0 1px 2px rgba(13,27,42,.05),0 4px 16px rgba(13,27,42,.05);
-  --radius:14px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -49,8 +83,8 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
 .btn:hover{border-color:var(--brand);color:var(--brand-ink)}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.primary:hover{background:var(--brand-ink);color:#fff}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn.primary:hover{background:color-mix(in oklch,var(--primary) 88%,white);color:var(--primary-foreground)}
 .btn svg{width:16px;height:16px;flex:none}
 .btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
@@ -244,6 +278,17 @@ details.rec-details summary{cursor:pointer;font-weight:600;font-size:13.5px;colo
 .btn.linklike{width:100%;justify-content:center;margin-top:8px;border:0;background:transparent;color:var(--brand-ink);font-size:13px;min-height:36px}
 .btn.linklike:hover{text-decoration:underline}
 
+.region-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.rp-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface2);border-radius:calc(var(--radius) - 2px);padding:8px 10px;font-size:13.5px;cursor:pointer;min-height:40px}
+.rp-item input{width:18px;height:18px;accent-color:var(--primary);flex:none}
+.rp-item:has(input:checked){background:var(--accent);border-color:var(--ring)}
+.rp-item:has(input:disabled){opacity:.65;cursor:not-allowed}
+.rp-all{grid-column:1/-1;font-weight:700}
+.rp-empty{grid-column:1/-1;color:var(--muted);font-size:13px}
+.u-hint{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.7}
+.chip.main{background:var(--primary);color:var(--primary-foreground);border:1px solid var(--primary)}
+
+
 @media print{
   body{background:#fff}
   .actions,.controls,.toast,.login-screen{display:none!important}
@@ -371,8 +416,8 @@ details.rec-details summary{cursor:pointer;font-weight:600;font-size:13.5px;colo
       <h4 id="userFormTitle">إضافة مستخدم</h4>
       <div class="ctl"><label for="ufUser">اسم المستخدم</label><input type="text" id="ufUser" required /></div>
       <div class="ctl"><label for="ufName">الاسم المعروض</label><input type="text" id="ufName" /></div>
-      <div class="ctl"><label for="ufPin">كلمة المرور (اختياري)</label><input type="text" id="ufPin" inputmode="numeric" placeholder="اتركها فارغة إن لم تُفعَّل" /></div>
-      <div class="ctl"><label for="ufRegions">المناطق (افصل بفاصلة — أو * لكل المناطق)</label><input type="text" id="ufRegions" placeholder="مثال: عماد، نبيل" required /></div>
+      <div class="ctl"><label for="ufPin">كلمة المرور (PIN)</label><input type="text" id="ufPin" inputmode="numeric" placeholder="عند التعديل: اتركها فارغة للإبقاء على الحالية" /></div>
+      <div class="ctl"><label>المناطق المسموحة (علامة ✓ = مسموح)</label><div class="region-picker" id="ufRegionsBox"></div><small class="u-hint" id="ufMainHint" hidden>المدير الرئيسي: مناطقه (الكل) وحالته (نشط) ثابتتان ولا يمكن حذفه.</small></div>
       <div class="ctl"><label for="ufActive">الحالة</label><select id="ufActive"><option value="1">نشط</option><option value="0">موقوف</option></select></div>
       <div class="modal-actions">
         <button class="btn primary" type="submit" id="ufSave">حفظ المستخدم</button>
@@ -1114,6 +1159,8 @@ function normRegions(r){
   return [];
 }
 function isAdmin(){ return !!session && session.regions === '*'; }
+// إدارة المستخدمين للمدير الرئيسي فقط (الخادم هو المرجع — canManage يأتي منه)
+function canManageUsers(){ return !!session && session.canManage === true; }
 function allowedRegions(){ // null = unrestricted (admin / no session scope)
   if(!session || session.regions === '*') return null;
   return new Set(Array.isArray(session.regions) ? session.regions : []);
@@ -1137,7 +1184,7 @@ function enterApp(){
   chip.textContent = (session.name || session.user || 'مستخدم') + ' · ' + regionsLabel();
   chip.classList.add('show');
   $('#btnLogout').style.display = '';
-  $('#btnUsers').style.display = isAdmin() ? '' : 'none';
+  $('#btnUsers').style.display = canManageUsers() ? '' : 'none';
   if(APPS_SCRIPT_URL) $('#btnRefresh').style.display = '';
 }
 function doLogout(msg){
@@ -1179,7 +1226,7 @@ async function doLogin(user, pin){
     throw new Error('مصدر البيانات لا يستجيب لطلب الدخول — حدّث Code.gs للإصدار 5 وأعد النشر كإصدار جديد.');
   if(!d.ok || !d.token)
     throw new Error((d && d.error) ? String(d.error) : 'الاسم غير موجود أو الحساب غير نشط');
-  session = {token: d.token, user: user, name: d.name || user, regions: normRegions(d.regions)};
+  session = {token: d.token, user: user, name: d.name || user, regions: normRegions(d.regions), canManage: d.canManage === true};
   saveSession();
 }
 async function fetchData(fresh){
@@ -1196,6 +1243,7 @@ async function fetchData(fresh){
       session.user = data.user.user || session.user;
       session.name = data.user.name || session.name;
       if(data.user.regions != null) session.regions = normRegions(data.user.regions);
+      session.canManage = data.user.canManage === true;
       saveSession();
     }
     applyLiveData(data);
@@ -1259,7 +1307,8 @@ function normUserRow(u){
     name: String(u.name || '').trim(),
     pin: u.pin != null ? String(u.pin) : '',
     regions: userRegionsText(u.regions),
-    active: userActiveVal(u.active)
+    active: userActiveVal(u.active),
+    main: u.main === true
   };
 }
 async function apiPost(body){
@@ -1283,17 +1332,44 @@ async function loadUsers(){
     $('#usersList').innerHTML = '<p class="users-empty">تعذّر جلب قائمة المستخدمين — تحقق من الاتصال وحاول مرة أخرى.</p>';
   }
 }
+function splitRegions(v){ return String(v || '').split(/[,،;]/).map(x => x.trim()).filter(Boolean); }
 function renderUsers(){
   const wrap = $('#usersList');
   if(!usersCache.length){ wrap.innerHTML = '<p class="users-empty">لا يوجد مستخدمون بعد.</p>'; return; }
   wrap.innerHTML = usersCache.map((u, i) =>
     '<div class="user-row"><div class="u-main"><b>' + esc(u.name || u.user) + '</b> · <span>' + esc(u.user) + '</span>' +
-    '<small>' + esc(u.regions === '*' ? 'كل المناطق' : (u.regions.split(',').map(x => x.trim()).filter(Boolean).join('، ') || 'بدون مناطق')) + '</small></div>' +
+    '<small>' + esc(u.regions === '*' ? 'كل المناطق' : (splitRegions(u.regions).join('، ') || 'بدون مناطق')) + '</small></div>' +
+    (u.main ? '<span class="chip main">المدير الرئيسي</span>' : '') +
     '<span class="chip ' + (u.active ? 'recent' : 'off') + '">' + (u.active ? 'نشط' : 'موقوف') + '</span>' +
     '<span class="u-acts"><button type="button" class="btn" data-edit="' + i + '">تعديل</button>' +
-    '<button type="button" class="btn danger" data-del="' + i + '">حذف</button></span></div>').join('');
+    (u.main ? '' : '<button type="button" class="btn danger" data-del="' + i + '">حذف</button>') + '</span></div>').join('');
   wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEditUser(+b.getAttribute('data-edit'))));
   wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeUser(+b.getAttribute('data-del'))));
+}
+/* ===== اختيار المناطق بعلامات صح ===== */
+function allRegionNames(){
+  const s = new Set(Object.keys(state.regions || {}).map(k => state.regions[k]).filter(Boolean));
+  return Array.from(s).sort((a, b) => a.localeCompare(b, 'ar'));
+}
+function renderRegionPicker(selected, locked){ // selected: '*' | string[]
+  const box = $('#ufRegionsBox');
+  const all = selected === '*';
+  const chosen = all ? [] : selected;
+  const names = allRegionNames();
+  chosen.forEach(r => { if(!names.includes(r)) names.push(r); }); // لا نفقد منطقة محفوظة غير ظاهرة في البيانات
+  box.innerHTML =
+    '<label class="rp-item rp-all"><input type="checkbox" id="rpAll"' + (all ? ' checked' : '') + (locked ? ' disabled' : '') + '><span>كل المناطق</span></label>' +
+    (names.length ? names.map(n =>
+      '<label class="rp-item"><input type="checkbox" class="rp-one" value="' + esc(n) + '"' +
+      ((all || chosen.includes(n)) ? ' checked' : '') + ((all || locked) ? ' disabled' : '') + '><span>' + esc(n) + '</span></label>').join('')
+      : '<div class="rp-empty">لا توجد مناطق في البيانات بعد.</div>');
+  $('#rpAll').addEventListener('change', e => {
+    box.querySelectorAll('.rp-one').forEach(c => { c.disabled = e.target.checked; c.checked = e.target.checked; });
+  });
+}
+function pickedRegions(){
+  if($('#rpAll').checked) return '*';
+  return Array.from(document.querySelectorAll('#ufRegionsBox .rp-one:checked')).map(c => c.value);
 }
 function resetUserForm(){
   editingUser = null;
@@ -1302,6 +1378,9 @@ function resetUserForm(){
   $('#userFormTitle').textContent = 'إضافة مستخدم';
   $('#ufSave').textContent = 'حفظ المستخدم';
   $('#ufCancel').hidden = true;
+  $('#ufActive').disabled = false;
+  $('#ufMainHint').hidden = true;
+  renderRegionPicker([], false);
 }
 function startEditUser(i){
   const u = usersCache[i]; if(!u) return;
@@ -1309,8 +1388,10 @@ function startEditUser(i){
   $('#ufUser').value = u.user; $('#ufUser').disabled = true;
   $('#ufName').value = u.name || '';
   $('#ufPin').value = '';
-  $('#ufRegions').value = u.regions;
+  renderRegionPicker(u.regions === '*' ? '*' : splitRegions(u.regions), u.main);
   $('#ufActive').value = u.active ? '1' : '0';
+  $('#ufActive').disabled = u.main;
+  $('#ufMainHint').hidden = !u.main;
   $('#userFormTitle').textContent = 'تعديل مستخدم';
   $('#ufSave').textContent = 'حفظ التعديلات';
   $('#ufCancel').hidden = false;
@@ -1318,7 +1399,9 @@ function startEditUser(i){
 }
 async function removeUser(i){
   const u = usersCache[i]; if(!u) return;
+  if(u.main){ toast('لا يمكن حذف المدير الرئيسي'); return; }
   if(session && u.user === session.user){ toast('لا يمكنك حذف حسابك الحالي'); return; }
+  if(!confirm('حذف المستخدم «' + (u.name || u.user) + '» نهائيًا؟')) return;
   try{
     const d = await apiPost({action:'deleteUser', token: session.token, user: u.user});
     if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل الحذف');
@@ -1333,10 +1416,12 @@ $('#userForm').addEventListener('submit', async e => {
     user: $('#ufUser').value.trim(),
     name: $('#ufName').value.trim(),
     pin: $('#ufPin').value.trim(),
-    regions: $('#ufRegions').value.trim(),
+    regions: pickedRegions(),
     active: $('#ufActive').value === '1'
   };
-  if(!user.user || !user.regions){ toast('أدخل اسم المستخدم والمناطق'); return; }
+  if(!user.user){ toast('أدخل اسم المستخدم'); return; }
+  if(user.regions !== '*' && !user.regions.length){ toast('اختر منطقة واحدة على الأقل أو «كل المناطق»'); return; }
+  if(!editingUser && !user.pin){ toast('أدخل كلمة المرور للمستخدم الجديد'); return; }
   const btn = $('#ufSave'); btn.disabled = true;
   try{
     const d = await apiPost({action:'saveUser', token: session.token, user: user});
@@ -1348,7 +1433,7 @@ $('#userForm').addEventListener('submit', async e => {
   finally{ btn.disabled = false; }
 });
 function openUsersModal(){
-  if(!isAdmin()) return;
+  if(!canManageUsers()) return;
   resetUserForm();
   $('#usersModal').hidden = false;
   document.body.style.overflow = 'hidden';
