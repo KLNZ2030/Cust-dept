@@ -1,1 +1,28 @@
-{"background_color":"#F3F5FA","description":"كشف مديونية العملاء حسب المناطق — إجمالي المديونية والمستحق بعد 3 شهور","dir":"rtl","display":"standalone","icons":[{"sizes":"192x192","src":"icon-192.png","type":"image/png"},{"sizes":"512x512","src":"icon-512.png","type":"image/png"}],"lang":"ar","name":"كشف مديونية العملاء — مؤسسة كلنز للتجارة","orientation":"portrait","scope":"./","short_name":"مديونية العملاء","start_url":"./index.html","theme_color":"#4F46E5"}
+{
+  "id": "./",
+  "name": "كشف مديونية العملاء — مؤسسة كلنز للتجارة",
+  "short_name": "مديونية العملاء",
+  "description": "كشف مديونية العملاء حسب المناطق — إجمالي المديونية والمستحق بعد 3 شهور",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F5FA",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
