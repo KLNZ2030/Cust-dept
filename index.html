@@ -246,7 +246,7 @@ tr.detail-row td{background:var(--surface2);padding:0}
 .inv-wrap{padding:10px 14px 14px}
 .inv-table{font-size:12.5px}
 .inv-table th{background:transparent;border-bottom:1px solid var(--line2);padding:6px 8px}
-.inv-table td{border-bottom:1px dashed var(--line);padding:6px 8px}
+.inv-table{width:100%;border-collapse:collapse;font-size:13.5px}.inv-table td{border-bottom:1px solid var(--line);padding:9px 8px}.inv-table th.amt,.inv-table td.amt{text-align:end;white-space:nowrap}
 .inv-table tr:last-child td{border-bottom:0}
 tr.total-row td{font-weight:700;background:var(--surface2);border-top:2px solid var(--line2);font-size:14px}
 .empty{padding:44px 16px;text-align:center;color:var(--muted)}
@@ -418,14 +418,16 @@ details.rec-details summary{cursor:pointer;font-weight:600;font-size:13.5px;colo
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 table.dt{width:100%;border-collapse:collapse;font-size:14px}
 table.dt thead th{background:var(--surface2);padding:9px 8px;font-size:12px;color:var(--ink2);text-align:start;white-space:nowrap;border-bottom:1px solid var(--line2)}
-table.dt tbody td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.dt tbody tr{cursor:pointer}
+table.dt tbody td{padding:12px 8px;border-bottom:4px solid var(--line2);vertical-align:middle}
+table.dt tbody tr{cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 46px}
 table.dt tbody tr:hover td{background:var(--surface2)}
+table.dt td.am.amt-due{color:var(--due)}
+table.dt td:first-child,table.dt th:first-child{width:38%}
 table.dt td.n{width:34px;color:var(--muted);font-size:12px;text-align:center}
 table.dt td.rg{color:var(--ink2);font-size:13px}
 table.dt td.am,table.dt th.am{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 table.dt tfoot td{padding:11px 8px;font-weight:700;background:var(--surface2);border-top:2px solid var(--line2)}
-@media(max-width:560px){table.dt{font-size:13px}table.dt thead th,table.dt tbody td{padding:9px 5px}table.dt td.rg{font-size:12px}}
+@media(max-width:560px){table.dt{font-size:12.5px}table.dt td.am{font-size:12.5px;letter-spacing:-.2px}table.dt thead th{white-space:normal;line-height:1.35}table.dt thead th,table.dt tbody td{padding:9px 5px}table.dt td.rg{font-size:12px}}
 .empty{padding:36px 14px;text-align:center;color:var(--muted)}
 .login-card{max-width:340px;padding:26px 22px}
 .login-card .login-logo{margin-bottom:20px}
@@ -602,7 +604,13 @@ function regionOf(name){
 }
 
 /* ================= Compute ================= */
-function computeCustomers(){
+let _baseKey=null,_baseList=null;
+function baseCustomers(){
+  const k=[state.invoices,state.summaryRows,state.regionByNorm,state.invoices.length,state.summaryRows.length,state.months,state.includeDrafts,state.mode,state.refDate&&+state.refDate];
+  if(_baseKey&&k.every((v,i)=>v===_baseKey[i])) return _baseList;
+  _baseKey=k; _baseList=buildBase(); return _baseList;
+}
+function buildBase(){
   const ref = state.refDate || new Date();
   const cutoff = minusMonths(ref, state.months);
   const map = new Map();
@@ -636,8 +644,13 @@ function computeCustomers(){
       c.due = Math.max(0, c.total);
     });
   }
-  let list = Array.from(map.values()).filter(c => c.total !== 0);
-  // filters
+  const out = Array.from(map.values()).filter(c => c.total !== 0);
+  out.forEach(c => { c._k = normName(c.name); });
+  return out;
+}
+function computeCustomers(){
+  const cutoff = minusMonths(state.refDate || new Date(), state.months);
+  let list = baseCustomers().slice();
   if(state.region !== 'all') list = list.filter(c => c.region === state.region);
   // user scope: a signed-in user only ever sees their assigned region(s) —
   // enforced here so list, totals, export and AR matching all inherit it.
@@ -645,7 +658,7 @@ function computeCustomers(){
   if(allow) list = list.filter(c => allow.has(c.region));
   if(state.query){
     const q = normName(state.query);
-    list = list.filter(c => normName(c.name).includes(q));
+    list = list.filter(c => c._k.includes(q));
   }
   if(state.view === 'due') list = list.filter(c => c.due > 0);
   // الأكبر فالأصغر حسب المبلغ المعروض (المديونية، أو المستحق في وضع «المستحق فقط»)
@@ -665,10 +678,8 @@ function render(){
 
 function computeAllTotals(){
   // totals ignore region/search filters (full portfolio), respect drafts toggle + view-independent
-  const savedRegion = state.region, savedQuery = state.query, savedView = state.view;
-  state.region = 'all'; state.query = ''; state.view = 'all';
-  const {list} = computeCustomers();
-  state.region = savedRegion; state.query = savedQuery; state.view = savedView;
+  const allow = (typeof allowedRegions === 'function') ? allowedRegions() : null;
+  const list = allow ? baseCustomers().filter(c => allow.has(c.region)) : baseCustomers();
   const t = {total:0, due:0, recent:0, custCount:list.length, dueCustCount:0, invCount:0, regionCount:0, byRegion:new Map()};
   list.forEach(c => {
     t.total += c.total; t.due += c.due; t.recent += c.recent; t.invCount += c.count;
@@ -688,31 +699,42 @@ function renderRegionOptions(all){
   names.sort((a,b)=> all.byRegion.get(b).total - all.byRegion.get(a).total);
   // لا نصفّر المنطقة المحفوظة قبل وصول البيانات (الرسم الأول يكون فارغًا)
   if(names.length && state.region !== 'all' && !names.includes(state.region)) state.region = 'all';
-  sel.innerHTML = '<option value="all">كل المناطق</option>' + names.map(n =>
-    '<option value="' + esc(n) + '"' + (n===state.region?' selected':'') + '>' + esc(n) + '</option>').join('');
+  const sig = names.join('\u0001');
+  if(sel._sig !== sig){ sel._sig = sig; sel.innerHTML = '<option value="all">كل المناطق</option>' + names.map(n =>
+    '<option value="' + esc(n) + '">' + esc(n) + '</option>').join(''); }
   sel.value = state.region;
 }
 function monthsLblMain(){ return state.months + (state.months===1?' شهر':state.months===2?' شهرين':' شهور'); }
 
+function monthsHdr(){ return 'فواتير ' + monthsLblMain(); }
+const CHUNK = 120;
+let _rowsToken = 0;
 function renderTable(list){
   const wrap = $('#stmtList');
   const due = state.view === 'due';
   $('#emptyState').style.display = list.length ? 'none' : 'block';
   if(!list.length){ wrap.innerHTML = ''; return; }
-  let sum = 0;
-  const rows = list.map((c, i) => {
-    const v = due ? c.due : c.total; sum += v;
-    return '<tr data-cust="' + esc(normName(c.name)) + '"><td class="n num">' + (i+1) + '</td>' +
-      '<td><span class="cname">' + esc(c.name) + '</span></td>' +
-      '<td class="rg">' + esc(c.region) + '</td>' +
-      '<td class="am num' + (due ? ' amt-due' : '') + '">' + fmt(v) + '</td></tr>';
-  }).join('');
-  wrap.innerHTML = '<table class="dt"><thead><tr><th>#</th><th>العميل</th><th>المنطقة</th><th class="am">' +
-    (due ? 'المستحق' : 'المديونية') + '</th></tr></thead><tbody>' + rows + '</tbody>' +
-    '<tfoot><tr><td colspan="3">الإجمالي · ' + list.length + ' عميل</td><td class="am num">' + fmt(sum) + '</td></tr></tfoot></table>';
-  wrap.querySelectorAll('tbody tr').forEach(r =>
-    r.addEventListener('click', () => openCustModal(r.getAttribute('data-cust'))));
+  let st = 0, sr = 0, sd = 0;
+  list.forEach(c => { st += c.total; sr += c.recent; sd += c.due; });
+  const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td><span class="cname">' + esc(c.name) + '</span></td>' +
+    '<td class="am num">' + fmt(c.total) + '</td>' +
+    '<td class="am num">' + fmt(c.recent) + '</td>' +
+    '<td class="am num amt-due">' + fmt(c.due) + '</td></tr>';
+  wrap.innerHTML = '<table class="dt"><thead><tr><th>اسم العميل</th><th class="am">إجمالي المديونية</th><th class="am">' + monthsHdr() +
+    '</th><th class="am">الصافي المستحق</th></tr></thead><tbody></tbody>' +
+    '<tfoot><tr><td>الإجمالي · ' + list.length + ' عميل</td><td class="am num">' + fmt(st) + '</td><td class="am num">' + fmt(sr) + '</td><td class="am num">' + fmt(sd) + '</td></tr></tfoot></table>';
+  const tb = wrap.querySelector('tbody');
+  const token = ++_rowsToken;
+  let n = 0;
+  const step = () => {
+    if(token !== _rowsToken) return;
+    tb.insertAdjacentHTML('beforeend', list.slice(n, n + CHUNK).map(rowHtml).join(''));
+    n += CHUNK;
+    if(n < list.length) requestAnimationFrame(step);
+  };
+  step();
 }
+(function(){ const w = document.getElementById('stmtList'); if(w) w.addEventListener('click', e => { const r = e.target.closest('tbody tr'); if(r) openCustModal(r.getAttribute('data-cust')); }); })();
 
 function openCustModal(key){
   const {list} = computeCustomers();
@@ -720,7 +742,7 @@ function openCustModal(key){
   if(!c) return;
   state.openCust = key;
   $('#modalTitle').innerHTML = '<span class="cname">' + esc(c.name) + '</span>';
-  $('#modalSub').textContent = c.region + ' · الإجمالي ' + fmt(c.total) + ' · المستحق ' + fmt(c.due);
+  $('#modalSub').textContent = 'إجمالي المديونية ' + fmt(c.total) + ' · الصافي المستحق ' + fmt(c.due);
   $('#modalBody').innerHTML = invoiceTable(c);
   $('#custModal').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -736,18 +758,10 @@ function closeCustModal(){
 function invoiceTable(c){
   if(state.mode !== 'invoices' || !c.invoices.length)
     return '<p class="c-sub" style="margin:4px 0">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
-  const ref = state.refDate, cutoff = minusMonths(ref, state.months);
-  const rows = c.invoices.slice().sort((a,b)=> String(a[4]).localeCompare(String(b[4]))).map(inv => {
-    const issue = parseDate(inv[4]);
-    const isDue = issue ? issue <= cutoff : false;
-    return '<tr><td class="num" data-label="رقم الفاتورة">' + esc(inv[0] || '—') + '</td><td data-label="الوصف">' + esc(inv[10] || '') + '</td>' +
-      '<td class="num" data-label="تاريخ الإصدار">' + iso(issue) + '</td><td class="num" data-label="تاريخ الاستحقاق">' + iso(parseDate(inv[5])) + '</td>' +
-      '<td data-label="الحالة"><span class="chip ' + (inv[3]===0?'draft':inv[3]===3?'part':'recent') + '">' + STATUS_TXT[inv[3]] + '</span></td>' +
-      '<td class="amt num" data-label="الإجمالي">' + fmt(inv[6]) + '</td><td class="amt num" data-label="المدفوع">' + fmt(inv[7]) + '</td>' +
-      '<td class="amt num" data-label="المتبقي"><b>' + fmt(inv[8]) + '</b></td>' +
-      '<td data-label="الاستحقاق"><span class="chip ' + (isDue?'due':'recent') + '">' + (isDue?'مستحقة':'ضمن المهلة') + '</span></td></tr>';
-  }).join('');
-  return '<table class="inv-table stackable"><thead><tr><th>رقم الفاتورة</th><th>الوصف</th><th>تاريخ الإصدار</th><th>تاريخ الاستحقاق</th><th>الحالة</th><th class="amt">الإجمالي</th><th class="amt">المدفوع</th><th class="amt">المتبقي</th><th>الاستحقاق</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  const rows = c.invoices.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv =>
+    '<tr><td class="num">' + esc(inv[0] || '—') + '</td><td class="num">' + iso(parseDate(inv[4])) + '</td>' +
+    '<td class="amt num"><b>' + fmt(inv[6]) + '</b></td></tr>').join('');
+  return '<table class="inv-table"><thead><tr><th>رقم الفاتورة</th><th>تاريخ الإصدار</th><th class="amt">إجمالي الفاتورة</th></tr></thead><tbody>' + rows + '</tbody></table>';
 }
 </script>
 <script>
@@ -1284,7 +1298,7 @@ $('#usersModal').addEventListener('click', e => { if(e.target === e.currentTarge
 /* ================= Events ================= */
 $('#btnDue').addEventListener('click', () => { state.view = state.view === 'due' ? 'all' : 'due'; syncDue(); render(); });
 $('#selRegion').addEventListener('change', e => { state.region = e.target.value; render(); });
-$('#inpSearch').addEventListener('input', e => { state.query = e.target.value; render(); });
+let _st; $('#inpSearch').addEventListener('input', e => { const v = e.target.value; clearTimeout(_st); _st = setTimeout(() => { state.query = v; render(); }, 150); });
 $('#modalClose').addEventListener('click', closeCustModal);
 $('#custModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeCustModal(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeCustModal(); closeUsersModal(); } });
