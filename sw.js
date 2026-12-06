@@ -5,7 +5,7 @@
 // v6 = إصدار 5.4 (المدير الرئيسي من إعدادات السكريبت + حقل PIN + إصلاح الدخول).
 // v7 = إصدار 5.5 (حماية المدير الرئيسي + مناطق بعلامات صح + الإدارة للمدير وحده + ستايل oklch).
 // v8 = إصدار 5.6 (مانيفست حقيقي للتثبيت على الشاشة الرئيسية + مسارات نسبية صحيحة).
-const CACHE = 'ar-cache-v8';
+const CACHE = 'ar-cache-v9';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
