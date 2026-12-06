@@ -606,7 +606,7 @@ function regionOf(name){
 /* ================= Compute ================= */
 let _baseKey=null,_baseList=null;
 function baseCustomers(){
-  const k=[state.invoices,state.summaryRows,state.regionByNorm,state.invoices.length,state.summaryRows.length,state.months,state.includeDrafts,state.mode,state.refDate&&+state.refDate];
+  const k=[state.invoices,state.summaryRows,state.regionByNorm,state.invoices.length,state.summaryRows.length,state.months,state.includeDrafts,state.mode,state.refDate&&+state.refDate,state.arByNorm];
   if(_baseKey&&k.every((v,i)=>v===_baseKey[i])) return _baseList;
   _baseKey=k; _baseList=buildBase(); return _baseList;
 }
@@ -644,7 +644,18 @@ function buildBase(){
       c.due = Math.max(0, c.total);
     });
   }
-  const out = Array.from(map.values()).filter(c => c.total !== 0);
+  // v5.8: إجمالي المديونية يُقرأ من شيت AR (العمود L) عند وجود العميل فيه
+  if(state.mode === 'invoices' && Object.keys(state.arByNorm).length){
+    map.forEach((c, k) => { if(k in state.arByNorm){ c.total = state.arByNorm[k]; } });
+    Object.keys(state.arByNorm).forEach(k => {
+      if(!map.has(k) && state.arByNorm[k]){
+        const nm = Object.keys(state.ar).find(n => normName(n) === k) || k;
+        get(nm, '').total = state.arByNorm[k];
+      }
+    });
+    map.forEach(c => { c.due = Math.max(0, c.total - c.recent); });
+  }
+  const out = Array.from(map.values()).filter(c => c.total > 0);
   out.forEach(c => { c._k = normName(c.name); });
   return out;
 }
