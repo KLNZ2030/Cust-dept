@@ -447,7 +447,7 @@ table.dt thead th.sortable{cursor:pointer;user-select:none;transition:color .15s
 table.dt thead th.sortable:hover{color:var(--ink)}
 table.dt thead th .ar{display:inline-block;margin-inline-start:4px;font-size:9px;line-height:1;opacity:.3}
 table.dt thead th[aria-sort="ascending"] .ar,table.dt thead th[aria-sort="descending"] .ar{opacity:1;color:var(--brand-ink)}
-table.dt tbody td{border-bottom:1px solid var(--line2)}
+table.dt tbody td{border-bottom:1px solid var(--cline)}
 table.dt tbody tr:nth-child(even) td{background:color-mix(in oklab,var(--surface2) 55%,transparent)}
 table.dt tbody tr:hover td{background:var(--surface2)}
 .cwrap{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -455,13 +455,16 @@ table.dt tbody tr:hover td{background:var(--surface2)}
 .cwrap .csub{font-size:11.5px;color:var(--muted);font-weight:500}
 @media(max-width:560px){.rescount{margin-inline-start:0;flex-basis:100%;font-size:12px}}
 /* ===== v6.0: فواصل أعمدة واضحة + قائمة كروت للموبايل + اسم في سطر واحد ===== */
+:root{--cline:oklch(0.76 0.018 255)}
+.dark{--cline:oklch(1 0 0 / 34%)}
 .sortbar{display:none}
 .sortbar .sortlbl{font-size:12.5px;color:var(--muted);font-weight:700;flex:none}
 .sortbar select{flex:1 1 130px}
 table.dt td+td,table.dt th+th{border-inline-start:1px solid var(--line2)}
 table.dt td.cn,table.dt th:first-child{white-space:nowrap}
-table.dt td.cn .cname{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-table.dt td.cn .csub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--muted);font-weight:500}
+table.dt td.cn .crow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%}
+table.dt td.cn .cname{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px}
+table.dt td.cn .csub{flex:none;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;color:var(--ink2);background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:1px 8px}
 table.dt td.ft-l{white-space:nowrap}
 @media(max-width:700px){
   .sortbar{display:flex}
@@ -469,19 +472,20 @@ table.dt td.ft-l{white-space:nowrap}
   table.dt{display:block;font-size:13.5px}
   table.dt thead{display:none}
   table.dt tbody,table.dt tfoot{display:block}
-  table.dt tbody tr{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-radius:14px;margin:0 0 9px;background:var(--surface);overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  table.dt tbody tr{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--cline);border-radius:14px;margin:0 0 11px;background:var(--surface);overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.07)}
   table.dt tbody td,table.dt tfoot td{width:auto!important;max-width:none!important}
   table.dt tbody td{display:block;border:0!important;padding:9px 8px;background:transparent!important}
-  table.dt tbody td.cn{grid-column:1/-1;display:block;padding:11px 12px 10px;border-bottom:1px solid var(--line2)!important}
-  table.dt tbody td.cn .cname{display:block;font-size:14px;line-height:1.35;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  table.dt tbody td.cn .csub{display:none}
+  table.dt tbody td.cn{grid-column:1/-1;display:block;padding:11px 12px 10px;border-bottom:1px solid var(--cline)!important}
+  table.dt tbody td.cn .crow{gap:8px}
+  table.dt tbody td.cn .cname{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.35;font-weight:700}
+  table.dt tbody td.cn .csub{flex:none;max-width:34%;font-size:10.5px;padding:1px 7px}
   table.dt tbody td.am{text-align:center;font-size:13.5px;font-weight:700;white-space:nowrap}
-  table.dt tbody td.am+td.am{border-inline-start:1px solid var(--line2)!important}
+  table.dt tbody td.am+td.am{border-inline-start:1px solid var(--cline)!important}
   table.dt tbody td.am::before{content:attr(data-l);display:block;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
-  table.dt tfoot tr{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-radius:14px;background:var(--surface2);overflow:hidden;margin-top:2px}
+  table.dt tfoot tr{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--cline);border-radius:14px;background:var(--surface2);overflow:hidden;margin-top:2px}
   table.dt tfoot td{display:block;border:0!important;padding:10px 8px;text-align:center;background:transparent}
-  table.dt tfoot td.ft-l{grid-column:1/-1;text-align:start;padding:10px 12px;border-bottom:1px solid var(--line2)!important;font-size:12.5px;color:var(--ink2)}
-  table.dt tfoot td.am+td.am{border-inline-start:1px solid var(--line2)!important}
+  table.dt tfoot td.ft-l{grid-column:1/-1;text-align:start;padding:10px 12px;border-bottom:1px solid var(--cline)!important;font-size:12.5px;color:var(--ink2)}
+  table.dt tfoot td.am+td.am{border-inline-start:1px solid var(--cline)!important}
   table.dt tfoot td.am{font-size:13px;white-space:nowrap}
   table.dt tfoot td.am::before{content:attr(data-l);display:block;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
@@ -849,8 +853,8 @@ function renderTable(list){
   let st = 0, sr = 0, sd = 0;
   list.forEach(c => { st += c.total; sr += c.recent; sd += c.due; });
   const lblRecent = monthsHdr();
-  const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td class="cn"><span class="cname">' + esc(c.name) +
-    '</span><span class="csub">' + esc(c.region || 'غير مصنّف') + '</span></td>' +
+  const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td class="cn"><span class="crow"><span class="cname">' + esc(c.name) +
+    '</span><span class="csub">' + esc(c.region || 'غير مصنّف') + '</span></span></td>' +
     '<td class="am num" data-l="إجمالي المديونية">' + fmt(c.total) + '</td>' +
     '<td class="am num" data-l="' + esc(lblRecent) + '">' + fmt(c.recent) + '</td>' +
     '<td class="am num ' + (c.due > 0 ? 'amt-due' : 'amt-zero') + '" data-l="الصافي المستحق">' + fmt(c.due) + '</td></tr>';
