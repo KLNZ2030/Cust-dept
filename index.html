@@ -413,6 +413,7 @@ details.rec-details summary{cursor:pointer;font-weight:600;font-size:13.5px;colo
 .bar input[type="search"]{flex:2 1 150px;min-width:0}
 .tgl{display:inline-flex;align-items:center;gap:7px;flex:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink2);background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:0 12px;min-height:40px;cursor:pointer}
 .tgl .tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:13px;line-height:1;background:var(--surface2);color:var(--muted);border:1px solid var(--line2)}
+.tgl[hidden]{display:none!important}
 .tgl[aria-pressed="true"]{border-color:var(--due);color:var(--due)}
 .tgl[aria-pressed="true"] .tick{background:var(--due);color:#fff;border-color:var(--due)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -422,16 +423,37 @@ table.dt tbody td{padding:12px 8px;border-bottom:4px solid var(--line2);vertical
 table.dt tbody tr{cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 46px}
 table.dt tbody tr:hover td{background:var(--surface2)}
 table.dt td.am.amt-due{color:var(--due)}
+table.dt td.am.amt-zero{color:var(--muted);font-weight:600}
 table.dt td:first-child,table.dt th:first-child{width:38%}
 table.dt td.n{width:34px;color:var(--muted);font-size:12px;text-align:center}
 table.dt td.rg{color:var(--ink2);font-size:13px}
 table.dt td.am,table.dt th.am{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 table.dt tfoot td{padding:11px 8px;font-weight:700;background:var(--surface2);border-top:2px solid var(--line2)}
-@media(max-width:560px){table.dt{font-size:12.5px}table.dt td.am{font-size:12.5px;letter-spacing:-.2px}table.dt thead th{white-space:normal;line-height:1.35}table.dt thead th,table.dt tbody td{padding:9px 5px}table.dt td.rg{font-size:12px}}
+@media(max-width:560px){table.dt td:first-child,table.dt th:first-child{width:44%}table.dt{font-size:12.5px}table.dt td.am{font-size:12.5px;letter-spacing:-.2px}table.dt thead th{white-space:normal;line-height:1.35}table.dt thead th,table.dt tbody td{padding:9px 5px}table.dt td.rg{font-size:12px}}
 .empty{padding:36px 14px;text-align:center;color:var(--muted)}
 .login-card{max-width:340px;padding:26px 22px}
 .login-card .login-logo{margin-bottom:20px}
 .login-card .ctl[hidden]{display:none}
+/* ===== v5.9: فرز بأعمدة + فلتر مبلغ + تحسين عرض القائمة ===== */
+.bar.bar2{margin-top:-4px}
+.bar .amt-in{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;min-height:40px;flex:1 1 110px;min-width:0;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.bar .amt-in::-webkit-outer-spin-button,.bar .amt-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.bar .sep{width:12px;text-align:center;color:var(--muted);font-size:12px;flex:none}
+.rescount{margin-inline-start:auto;font-size:12.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+.card{overflow:visible}
+table.dt{border-radius:var(--radius)}
+table.dt thead th{position:sticky;top:0;z-index:3}
+table.dt thead th.sortable{cursor:pointer;user-select:none;transition:color .15s,background .15s}
+table.dt thead th.sortable:hover{color:var(--ink)}
+table.dt thead th .ar{display:inline-block;margin-inline-start:4px;font-size:9px;line-height:1;opacity:.3}
+table.dt thead th[aria-sort="ascending"] .ar,table.dt thead th[aria-sort="descending"] .ar{opacity:1;color:var(--brand-ink)}
+table.dt tbody td{border-bottom:1px solid var(--line2)}
+table.dt tbody tr:nth-child(even) td{background:color-mix(in oklab,var(--surface2) 55%,transparent)}
+table.dt tbody tr:hover td{background:var(--surface2)}
+.cwrap{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cwrap .cname{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.cwrap .csub{font-size:11.5px;color:var(--muted);font-weight:500}
+@media(max-width:560px){.rescount{margin-inline-start:0;flex-basis:100%;font-size:12px}}
 @media print{.top,.bar{display:none!important}}
 
 </style>
@@ -461,6 +483,13 @@ table.dt tfoot td{padding:11px 8px;font-weight:700;background:var(--surface2);bo
     <select id="selRegion" aria-label="المنطقة"><option value="all">كل المناطق</option></select>
     <input type="search" id="inpSearch" placeholder="بحث باسم العميل" aria-label="بحث باسم العميل" />
     <button type="button" class="tgl" id="btnDue" aria-pressed="false"><span class="tick" id="dueTick">✗</span>المستحق فقط</button>
+    <span class="rescount" id="resCount"></span>
+  </div>
+  <div class="bar bar2">
+    <input type="number" class="amt-in" id="inpMin" inputmode="numeric" min="0" step="any" placeholder="من مبلغ" aria-label="الحد الأدنى للمبلغ" />
+    <span class="sep">—</span>
+    <input type="number" class="amt-in" id="inpMax" inputmode="numeric" min="0" step="any" placeholder="إلى مبلغ" aria-label="الحد الأقصى للمبلغ" />
+    <button type="button" class="tgl" id="btnClear" aria-pressed="false" hidden><span class="tick">✕</span>مسح الفلاتر</button>
   </div>
   <div class="card">
     <div id="stmtList"></div>
@@ -576,6 +605,10 @@ const state = {
   refDate: parseDate('2026-12-05'),
   query: '',
   sort: 'total',
+  sortKey: 'auto',      // 'auto' | 'name' | 'total' | 'recent' | 'due'
+  sortDir: 'desc',      // 'asc' | 'desc'
+  minAmt: null,         // فلتر المبلغ: الحد الأدنى
+  maxAmt: null,         // فلتر المبلغ: الحد الأقصى
   includeDrafts: false,
   openCust: null,
   stmtFileName: 'Invoices.csv',
@@ -672,10 +705,34 @@ function computeCustomers(){
     list = list.filter(c => c._k.includes(q));
   }
   if(state.view === 'due') list = list.filter(c => c.due > 0);
-  // الأكبر فالأصغر حسب المبلغ المعروض (المديونية، أو المستحق في وضع «المستحق فقط»)
-  const amt = c => state.view === 'due' ? c.due : c.total;
-  list.sort((a,b)=> (amt(b) - amt(a)) || a.name.localeCompare(b.name,'ar'));
+  // v5.9: فلتر المبلغ — يشتغل على الرقم المعروض (المديونية، أو المستحق في وضع «المستحق فقط»)
+  const shown = c => state.view === 'due' ? c.due : c.total;
+  if(state.minAmt != null) list = list.filter(c => shown(c) >= state.minAmt);
+  if(state.maxAmt != null) list = list.filter(c => shown(c) <= state.maxAmt);
+  list = sortList(list, shown);
   return {list, cutoff};
+}
+
+/* v5.9: الترتيب حسب العمود اللي المستخدم داس عليه */
+function sortValue(c, key, shown){
+  if(key === 'name') return 0;
+  if(key === 'total') return c.total;
+  if(key === 'recent') return c.recent;
+  if(key === 'due') return c.due;
+  return shown(c);                       // 'auto' = الرقم المعروض حاليًا
+}
+function sortList(list, shown){
+  const key = state.sortKey || 'auto';
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  const byName = (a,b) => a.name.localeCompare(b.name, 'ar');
+  return list.slice().sort((a,b) => {
+    if(key === 'name'){
+      const r = byName(a,b);
+      return r ? r * dir : (shown(b) - shown(a));
+    }
+    const d = sortValue(a,key,shown) - sortValue(b,key,shown);
+    return d ? d * dir : byName(a,b);
+  });
 }
 
 /* ================= Render (v5.7: جدول واحد مرتب من الأكبر) ================= */
@@ -684,7 +741,25 @@ function render(){
   const all = computeAllTotals();
   renderRegionOptions(all);
   renderTable(list);
+  syncFilterUI(list.length, all.custCount);
   if(state.invoices.length) persistUI();   // لا نكتب الحالة قبل تحميل البيانات
+}
+
+/* v5.9: عدّاد النتائج + إظهار زر مسح الفلاتر */
+function syncFilterUI(count, total){
+  const el = document.getElementById('resCount');
+  if(el){
+    const word = n => n === 1 ? 'عميل واحد' : (n === 2 ? 'عميلان' : fmt0(n) + ' عميل');
+    el.textContent = (count !== total)
+      ? ('عرض ' + fmt0(count) + ' من ' + fmt0(total) + ' عميل')
+      : word(count);
+  }
+  const btn = document.getElementById('btnClear');
+  if(btn){
+    const active = !!(state.query || state.region !== 'all' || state.view === 'due' ||
+      state.minAmt != null || state.maxAmt != null);
+    btn.hidden = !active;
+  }
 }
 
 function computeAllTotals(){
@@ -727,12 +802,22 @@ function renderTable(list){
   if(!list.length){ wrap.innerHTML = ''; return; }
   let st = 0, sr = 0, sd = 0;
   list.forEach(c => { st += c.total; sr += c.recent; sd += c.due; });
-  const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td><span class="cname">' + esc(c.name) + '</span></td>' +
+  const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td><span class="cwrap"><span class="cname">' + esc(c.name) +
+    '</span><span class="csub">' + esc(c.region || 'غير مصنّف') + '</span></span></td>' +
     '<td class="am num">' + fmt(c.total) + '</td>' +
     '<td class="am num">' + fmt(c.recent) + '</td>' +
-    '<td class="am num amt-due">' + fmt(c.due) + '</td></tr>';
-  wrap.innerHTML = '<table class="dt"><thead><tr><th>اسم العميل</th><th class="am">إجمالي المديونية</th><th class="am">' + monthsHdr() +
-    '</th><th class="am">الصافي المستحق</th></tr></thead><tbody></tbody>' +
+    '<td class="am num ' + (c.due > 0 ? 'amt-due' : 'amt-zero') + '">' + fmt(c.due) + '</td></tr>';
+  const sortKey = state.sortKey || 'auto';
+  const shownKey = state.view === 'due' ? 'due' : 'total';
+  const th = (key, label, cls) => {
+    const active = (sortKey === key) || (sortKey === 'auto' && key === shownKey);
+    const dir = state.sortDir === 'asc' ? 'ascending' : 'descending';
+    const ar = active ? (state.sortDir === 'asc' ? '▲' : '▼') : '▲▼';
+    return '<th class="sortable' + (cls ? ' ' + cls : '') + '" data-sort="' + key + '" aria-sort="' +
+      (active ? dir : 'none') + '" title="اضغط للترتيب">' + label + '<span class="ar">' + ar + '</span></th>';
+  };
+  wrap.innerHTML = '<table class="dt"><thead><tr>' + th('name','اسم العميل') + th('total','إجمالي المديونية','am') +
+    th('recent', monthsHdr(), 'am') + th('due','الصافي المستحق','am') + '</tr></thead><tbody></tbody>' +
     '<tfoot><tr><td>الإجمالي · ' + list.length + ' عميل</td><td class="am num">' + fmt(st) + '</td><td class="am num">' + fmt(sr) + '</td><td class="am num">' + fmt(sd) + '</td></tr></tfoot></table>';
   const tb = wrap.querySelector('tbody');
   const token = ++_rowsToken;
@@ -745,7 +830,23 @@ function renderTable(list){
   };
   step();
 }
-(function(){ const w = document.getElementById('stmtList'); if(w) w.addEventListener('click', e => { const r = e.target.closest('tbody tr'); if(r) openCustModal(r.getAttribute('data-cust')); }); })();
+/* v5.9: دوسة على رأس العمود ترتّب تصاعدي/تنازلي، ودوسة على الصف تفتح العميل */
+(function(){
+  const w = document.getElementById('stmtList');
+  if(!w) return;
+  w.addEventListener('click', e => {
+    const th = e.target.closest('th[data-sort]');
+    if(th){
+      const key = th.getAttribute('data-sort');
+      if(state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      else { state.sortKey = key; state.sortDir = key === 'name' ? 'asc' : 'desc'; }
+      render(); persistUI();
+      return;
+    }
+    const r = e.target.closest('tbody tr');
+    if(r) openCustModal(r.getAttribute('data-cust'));
+  });
+})();
 
 function openCustModal(key){
   const {list} = computeCustomers();
@@ -863,6 +964,7 @@ function persistUI(){
     localStorage.setItem(MEM_KEY, JSON.stringify({
       t: Date.now(), session: session,
       view: state.view, region: state.region, query: state.query,
+      sortKey: state.sortKey, sortDir: state.sortDir, minAmt: state.minAmt, maxAmt: state.maxAmt,
       open: state.openCust, scroll: Math.round(window.scrollY || 0)
     }));
   }catch(e){}
@@ -999,7 +1101,13 @@ function initAuth(){
     state.view = mem.view === 'due' ? 'due' : 'all';
     state.region = mem.region || 'all';
     state.query = mem.query || '';
+    state.sortKey = mem.sortKey || 'auto';
+    state.sortDir = mem.sortDir === 'asc' ? 'asc' : 'desc';
+    state.minAmt = typeof mem.minAmt === 'number' ? mem.minAmt : null;
+    state.maxAmt = typeof mem.maxAmt === 'number' ? mem.maxAmt : null;
     $('#inpSearch').value = state.query;
+    if($('#inpMin')) $('#inpMin').value = state.minAmt == null ? '' : state.minAmt;
+    if($('#inpMax')) $('#inpMax').value = state.maxAmt == null ? '' : state.maxAmt;
     syncDue();
     fetchData(false).then(ok => {
       if(!ok) return;
@@ -1310,6 +1418,21 @@ $('#usersModal').addEventListener('click', e => { if(e.target === e.currentTarge
 $('#btnDue').addEventListener('click', () => { state.view = state.view === 'due' ? 'all' : 'due'; syncDue(); render(); });
 $('#selRegion').addEventListener('change', e => { state.region = e.target.value; render(); });
 let _st; $('#inpSearch').addEventListener('input', e => { const v = e.target.value; clearTimeout(_st); _st = setTimeout(() => { state.query = v; render(); }, 150); });
+/* v5.9: فلتر المبلغ + مسح كل الفلاتر */
+function applyAmtFilter(){
+  const mn = parseFloat($('#inpMin').value), mx = parseFloat($('#inpMax').value);
+  state.minAmt = isFinite(mn) ? mn : null;
+  state.maxAmt = isFinite(mx) ? mx : null;
+  render(); persistUI();
+}
+let _amtT;
+['#inpMin','#inpMax'].forEach(sel => { const el = $(sel); if(el) el.addEventListener('input', () => { clearTimeout(_amtT); _amtT = setTimeout(applyAmtFilter, 220); }); });
+$('#btnClear').addEventListener('click', () => {
+  state.query = ''; state.region = 'all'; state.view = 'all';
+  state.minAmt = null; state.maxAmt = null;
+  $('#inpSearch').value = ''; $('#inpMin').value = ''; $('#inpMax').value = '';
+  syncDue(); render(); persistUI();
+});
 $('#modalClose').addEventListener('click', closeCustModal);
 $('#custModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeCustModal(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeCustModal(); closeUsersModal(); } });
