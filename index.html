@@ -491,6 +491,33 @@ table.dt td.ft-l{white-space:nowrap}
 }
 @media print{.top,.bar{display:none!important}}
 
+
+/* ===== v6.2: إعدادات المدير (مستخدمون/صلاحيات/رفع) + شريط ملخص ===== */
+.summary-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
+.summary-bar b{color:var(--ink);font-size:15px}
+.summary-bar .upd{margin-inline-start:auto;font-size:11.5px;color:var(--muted)}
+.set-tabs{display:flex;gap:6px;margin-bottom:14px}
+.set-tab{flex:1;font:inherit;font-weight:700;font-size:13.5px;padding:9px 6px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink2);cursor:pointer}
+.set-tab.on{background:var(--brand,#4F46E5);border-color:var(--brand,#4F46E5);color:#fff}
+.perm-wrap{overflow-x:auto}
+table.perm{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+table.perm th,table.perm td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;vertical-align:top}
+table.perm th{color:var(--muted);font-weight:700;white-space:nowrap}
+table.perm td:first-child,table.perm th:first-child{text-align:right}
+.perm-yes{color:#059669;font-weight:800}
+.perm-no{color:var(--muted)}
+.up-card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--surface)}
+.up-card h4{margin:0 0 4px;font-size:14.5px}
+.up-card p{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.up-card input[type=file]{font:inherit;font-size:12.5px;width:100%}
+.up-status{font-size:12.5px;margin-top:9px;line-height:1.7;min-height:18px}
+.up-status.ok{color:#059669;font-weight:700}
+.up-status.err{color:#E11D48;font-weight:700}
+.up-status.busy{color:var(--brand,#4F46E5);font-weight:700}
+.up-prev{margin-top:8px;overflow-x:auto}
+.up-prev table{border-collapse:collapse;font-size:11px;white-space:nowrap}
+.up-prev th,.up-prev td{border:1px solid var(--line);padding:4px 7px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.up-warn{font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 12px;line-height:1.8;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -508,12 +535,12 @@ table.dt td.ft-l{white-space:nowrap}
     <div class="brand"><img id="topLogo" alt="" /><b>كلنز للتجارة</b></div>
     <div class="icons">
       <button class="ibtn" id="btnTheme" type="button" aria-pressed="false" title="الوضع الليلي" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
-      <button class="ibtn" id="btnUsers" type="button" style="display:none" title="المستخدمون" aria-label="المستخدمون"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></button>
+      <button class="ibtn" id="btnUsers" type="button" style="display:none" title="الإعدادات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></button>
       <button class="ibtn" id="btnRefresh" type="button" style="display:none" title="تحديث" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg></button>
       <button class="ibtn" id="btnLogout" type="button" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </div>
   </div>
-  <div class="login-warn" id="pinWarn">كلمة مرور المدير ما زالت الافتراضية، غيّرها من إعدادات المستخدمين.</div>
+  <div class="login-warn" id="pinWarn">كلمة مرور المدير ما زالت الافتراضية، غيّرها من الإعدادات.</div>
   <div class="bar">
     <select id="selRegion" aria-label="المنطقة"><option value="all">كل المناطق</option></select>
     <input type="search" id="inpSearch" placeholder="بحث باسم العميل" aria-label="بحث باسم العميل" />
@@ -537,6 +564,7 @@ table.dt td.ft-l{white-space:nowrap}
     </select>
     <button type="button" class="tgl" id="btnDir">▼ تنازلي</button>
   </div>
+  <div class="summary-bar" id="summaryBar"></div>
   <div class="card">
     <div id="stmtList"></div>
     <div class="empty" id="emptyState" style="display:none">لا توجد نتائج</div>
@@ -551,7 +579,13 @@ table.dt td.ft-l{white-space:nowrap}
 </div>
 <div class="modal-overlay" id="usersModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="usersTitle">
-    <div class="modal-head"><h3 id="usersTitle">إعدادات المستخدمين</h3><button type="button" class="modal-close" id="usersClose" aria-label="إغلاق">✕</button></div>
+    <div class="modal-head"><h3 id="usersTitle">الإعدادات</h3><button type="button" class="modal-close" id="usersClose" aria-label="إغلاق">✕</button></div>
+    <div class="set-tabs" role="tablist">
+      <button type="button" class="set-tab on" id="tabBtnUsers">المستخدمون</button>
+      <button type="button" class="set-tab" id="tabBtnPerms">الصلاحيات</button>
+      <button type="button" class="set-tab" id="tabBtnUpload">رفع الملفات</button>
+    </div>
+    <section id="tabUsers">
     <div id="usersList"></div>
     <form id="adminPinForm" class="user-form">
       <h4>كلمة مرور المدير (<span id="adminUserName">Mo7amed</span>)</h4>
@@ -581,6 +615,36 @@ table.dt td.ft-l{white-space:nowrap}
         <button class="btn" type="button" id="ufCancel" hidden>إلغاء التعديل</button>
       </div>
     </form>
+
+    </section>
+    <section id="tabPerms" hidden>
+      <div class="perm-wrap" id="permsList"><p class="users-empty">جارٍ التحميل…</p></div>
+      <p class="c-sub" style="margin-top:10px">الصلاحيات تُفرض في الخادم نفسه، لا في الواجهة فقط: المندوب يرى مناطقه فقط، ورفع الملفات وإدارة المستخدمين للمدير الرئيسي وحده.</p>
+    </section>
+    <section id="tabUpload" hidden>
+      <div class="up-warn">⚠️ الرفع <b>يستبدل</b> بيانات الورقة القديمة بالكامل بالملف الجديد، بعد التحقق من عناوينه وأخذ نسخة احتياطية منها. كل ملف يحدّث ورقته الخاصة فقط، ويمكنك رفع ملف واحد أو أكثر حسب التحديث.</div>
+      <div class="up-card" data-target="invoices">
+        <h4>1 — كشف الفواتير <span class="tag">ورقة «الفواتير»</span></h4>
+        <p>ملف <b>CSV</b> من قيود (أو Excel) بعناوين: الجهة، الحالة، تاريخ الإصدار، الاجمالي، المبلغ المدفوع.</p>
+        <input type="file" accept=".csv,.xlsx,.xls" />
+        <div class="up-status"></div><div class="up-prev"></div>
+        <div class="modal-actions"><button type="button" class="btn primary up-go" disabled>تأكيد الرفع والاستبدال</button></div>
+      </div>
+      <div class="up-card" data-target="clients">
+        <h4>2 — العملاء بالمناطق <span class="tag">ورقة «العملاء_المناطق»</span></h4>
+        <p>ملف <b>Excel</b> بعمودين: اسم العميل، المنطقة / المندوب.</p>
+        <input type="file" accept=".xlsx,.xls,.csv" />
+        <div class="up-status"></div><div class="up-prev"></div>
+        <div class="modal-actions"><button type="button" class="btn primary up-go" disabled>تأكيد الرفع والاستبدال</button></div>
+      </div>
+      <div class="up-card" data-target="ar">
+        <h4>3 — ملخص الأرصدة AR <span class="tag">ورقة «AR»</span></h4>
+        <p>ملف <b>Excel</b> ملخص الأرصدة — إجمالي مديونية كل عميل يُقرأ من عمود «صافي المبلغ المستحق».</p>
+        <input type="file" accept=".xlsx,.xls,.csv" />
+        <div class="up-status"></div><div class="up-prev"></div>
+        <div class="modal-actions"><button type="button" class="btn primary up-go" disabled>تأكيد الرفع والاستبدال</button></div>
+      </div>
+    </section>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -657,6 +721,7 @@ const state = {
   maxAmt: null,         // فلتر المبلغ: الحد الأقصى
   includeDrafts: false,
   openCust: null,
+  updatedAt: '',
   stmtFileName: 'Invoices.csv',
   regionsFileName: 'clientdata.xlsx',
   arFileName: 'AR_By_Customer_-_2026-12-05.xlsx'
@@ -747,8 +812,8 @@ function computeCustomers(){
   const allow = (typeof allowedRegions === 'function') ? allowedRegions() : null;
   if(allow) list = list.filter(c => allow.has(c.region));
   if(state.query){
-    const q = normName(state.query);
-    list = list.filter(c => c._k.includes(q));
+    const words = normName(state.query).split(' ').filter(Boolean);
+    list = list.filter(c => words.every(w => (c._k + ' ' + normName(c.region || '')).includes(w)));
   }
   if(state.view === 'due') list = list.filter(c => c.due > 0);
   // v5.9: فلتر المبلغ — يشتغل على الرقم المعروض (المديونية، أو المستحق في وضع «المستحق فقط»)
@@ -849,10 +914,19 @@ function renderTable(list){
   const wrap = $('#stmtList');
   const due = state.view === 'due';
   $('#emptyState').style.display = list.length ? 'none' : 'block';
-  if(!list.length){ wrap.innerHTML = ''; return; }
+  if(!list.length){ wrap.innerHTML = ''; const sb0 = $('#summaryBar'); if(sb0) sb0.innerHTML = '<span>المعروض <b>0</b> عميل</span>'; return; }
   let st = 0, sr = 0, sd = 0;
   list.forEach(c => { st += c.total; sr += c.recent; sd += c.due; });
   const lblRecent = monthsHdr();
+  const sb = $('#summaryBar');
+  if(sb){
+    const upd = state.updatedAt ? new Date(state.updatedAt) : null;
+    sb.innerHTML = '<span>المعروض <b>' + list.length + '</b> عميل</span>' +
+      '<span>إجمالي المديونية <b class="num">' + fmt(st) + '</b></span>' +
+      '<span>الصافي المستحق <b class="num">' + fmt(sd) + '</b></span>' +
+      (upd && !isNaN(upd) ? '<span class="upd">آخر تحديث للبيانات: ' +
+        upd.toLocaleDateString('ar-EG') + ' ' + upd.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) + '</span>' : '');
+  }
   const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td class="cn"><span class="crow"><span class="cname">' + esc(c.name) +
     '</span><span class="csub">' + esc(c.region || 'غير مصنّف') + '</span></span></td>' +
     '<td class="am num" data-l="إجمالي المديونية">' + fmt(c.total) + '</td>' +
@@ -979,6 +1053,7 @@ function applyLiveData(d){
     const rd = parseDate(d.settings.reportDate);
     if(rd) state.refDate = rd;
   }
+  if(d.meta && d.meta.updatedAt) state.updatedAt = d.meta.updatedAt;
   state.openCust = null;
 }
 
@@ -1055,6 +1130,8 @@ function enterApp(){
 function doLogout(msg){
   session = null; persistUI();
   usersCache = []; regionsCache = []; adminInfo = null; editingUser = null;
+  Object.keys(pendingUpload).forEach(k => pendingUpload[k] = null);
+  const pl = $('#permsList'); if(pl) pl.innerHTML = '';
   const ul = $('#usersList'); if(ul) ul.innerHTML = '';
   const pinEl = $('#loginPin'); if(pinEl) pinEl.value = '';
   state.query = ''; state.region = 'all'; state.view = 'all'; state.openCust = null;
@@ -1295,7 +1372,8 @@ function normUserRow(u){
     user: String(u.user || u.username || '').trim(),
     // الخادم يرسل «display» للاسم المعروض (وبعض النسخ ترسل name)
     name: String(u.name || u.display || '').trim(),
-    pin: u.pin != null ? String(u.pin) : '',
+    role: u.role || 'مندوب',
+    permissions: u.permissions || null,
     regions: userRegionsText(u.regions),
     active: userActiveVal(u.active)
   };
@@ -1319,7 +1397,7 @@ async function loadUsers(){
     adminInfo = d.admin || null;
     regionsCache = Array.isArray(d.regions) ? d.regions : [];
     if(adminInfo && adminInfo.user) $('#adminUserName').textContent = adminInfo.user;
-    renderUsers();
+    renderUsers(); renderPerms();
     if(!editingUser) renderRegionChoices([]);
   }catch(e){
     $('#usersList').innerHTML = '<p class="users-empty">تعذّر جلب قائمة المستخدمين — تحقق من الاتصال وحاول مرة أخرى.</p>';
@@ -1430,6 +1508,7 @@ $('#adminPinForm').addEventListener('submit', async e => {
 
 function openUsersModal(){
   if(!isAdmin()) return;
+  showSettingsTab('Users');
   resetUserForm();
   $('#adminPinForm').reset();
   $('#usersModal').hidden = false;
@@ -1467,6 +1546,166 @@ $('#ufRegionNew').addEventListener('keydown', e => {
   if(e.key === 'Enter'){ e.preventDefault(); addRegionFromInput(); }
 });
 $('#usersModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeUsersModal(); });
+
+
+/* ================= v6.2: إعدادات المدير — تبويبات/صلاحيات/رفع ملفات ================= */
+function showSettingsTab(name){
+  ['Users','Perms','Upload'].forEach(t => {
+    const sec = $('#tab' + t), btn = $('#tabBtn' + t);
+    if(sec) sec.hidden = (t !== name);
+    if(btn) btn.classList.toggle('on', t === name);
+  });
+  if(name === 'Perms') renderPerms();
+}
+function permCell(v){ return v ? '<span class="perm-yes">✓</span>' : '<span class="perm-no">—</span>'; }
+function renderPerms(){
+  const wrap = $('#permsList'); if(!wrap) return;
+  const rows = [];
+  if(adminInfo) rows.push({name: adminInfo.user, user: adminInfo.user, role: 'مدير رئيسي',
+    regions: 'كل المناطق', active: true,
+    p: adminInfo.permissions || {view:true, upload:true, manageUsers:true, setAdminPin:true}});
+  usersCache.forEach(u => rows.push({name: u.name || u.user, user: u.user, role: u.role || 'مندوب',
+    regions: regionsTextFor(u), active: u.active,
+    p: u.permissions || {view:true, upload:false, manageUsers:false, setAdminPin:false}}));
+  if(!rows.length){ wrap.innerHTML = '<p class="users-empty">لا يوجد مستخدمون بعد.</p>'; return; }
+  wrap.innerHTML = '<table class="perm"><thead><tr><th>المستخدم</th><th>الدور</th><th>المناطق</th>' +
+    '<th>الحالة</th><th>عرض البيانات</th><th>رفع الملفات</th><th>إدارة المستخدمين</th><th>كلمة مرور المدير</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td><b>' + esc(r.name) + '</b><br><small>' + esc(r.user) + '</small></td>' +
+      '<td>' + esc(r.role) + '</td><td>' + esc(r.regions) + '</td>' +
+      '<td>' + (r.active ? 'نشط' : 'موقوف') + '</td>' +
+      '<td>' + permCell(r.p.view) + '</td><td>' + permCell(r.p.upload) + '</td>' +
+      '<td>' + permCell(r.p.manageUsers) + '</td><td>' + permCell(r.p.setAdminPin) + '</td></tr>').join('') +
+    '</tbody></table>';
+}
+/* رفع الملفات من الواجهة — للمدير الرئيسي فقط (الخادم يتحقق أيضًا) */
+const pendingUpload = {};
+const UP_SHEETS = {invoices:'الفواتير', clients:'العملاء_المناطق', ar:'AR'};
+function upCard(target){ return document.querySelector('.up-card[data-target="' + target + '"]'); }
+function upStatus(target, msg, cls){
+  const el = upCard(target).querySelector('.up-status');
+  el.textContent = msg; el.className = 'up-status' + (cls ? ' ' + cls : '');
+}
+function parseCSVUp(text){
+  text = text.replace(/^\uFEFF/, '');
+  const firstLine = text.split(/\r?\n/)[0] || '';
+  const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const rows = []; let row = [], field = '', inQ = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(inQ){
+      if(ch === '"'){ if(text[i+1] === '"'){ field += '"'; i++; } else inQ = false; }
+      else field += ch;
+    } else if(ch === '"') inQ = true;
+    else if(ch === delim){ row.push(field); field = ''; }
+    else if(ch === '\n' || ch === '\r'){
+      if(ch === '\r' && text[i+1] === '\n') i++;
+      row.push(field); field = ''; rows.push(row); row = [];
+    } else field += ch;
+  }
+  if(field !== '' || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+function validateUploadHeaders(target, rows){
+  const head = (rows[0] || []).map(h => String(h == null ? '' : h).trim());
+  const has = name => head.indexOf(name) >= 0;
+  if(target === 'invoices'){
+    const miss = ['الجهة','تاريخ الإصدار','الاجمالي'].filter(h => !has(h));
+    if(miss.length) return 'عناوين ناقصة في ملف الفواتير: ' + miss.join('، ') + ' — تأكد أن هذا ملف كشف الفواتير من قيود.';
+  } else if(target === 'clients'){
+    if(head.length < 2 || !/منطقة|مندوب/.test(head[1] || ''))
+      return 'ملف العملاء يجب أن يكون عمودين: اسم العميل | المنطقة / المندوب.';
+  } else if(target === 'ar'){
+    if(!head.some(h => h.indexOf('صافي') >= 0) && head.length < 12)
+      return 'ملف AR يجب أن يحتوي عمود «صافي المبلغ المستحق».';
+  }
+  return '';
+}
+function showUploadPreview(target){
+  const p = pendingUpload[target];
+  const head = p.rows[0] || [];
+  const sample = p.rows.slice(0, 4);
+  upCard(target).querySelector('.up-prev').innerHTML =
+    '<table><tbody>' + sample.map((r, i) => '<tr>' +
+      head.map((_, j) => (i === 0 ? '<th>' : '<td>') + esc(String(r[j] == null ? '' : r[j]).slice(0, 40)) + (i === 0 ? '</th>' : '</td>')).join('') +
+      '</tr>').join('') + '</tbody></table>';
+  upStatus(target, 'الملف: ' + p.name + ' — ' + (p.rows.length - 1) + ' صف بيانات، ' + head.length +
+    ' عمود. راجع المعاينة ثم اضغط «تأكيد الرفع والاستبدال» لاستبدال ورقة «' + UP_SHEETS[target] + '» بالكامل.');
+  upCard(target).querySelector('.up-go').disabled = false;
+}
+let _xlsxLoading = null;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve();
+  if(_xlsxLoading) return _xlsxLoading;
+  _xlsxLoading = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = () => resolve();
+    sc.onerror = () => { _xlsxLoading = null; reject(new Error('تعذر تحميل مكتبة Excel — تحقق من الإنترنت ثم أعد المحاولة')); };
+    document.head.appendChild(sc);
+  });
+  return _xlsxLoading;
+}
+async function handleUploadFile(file, target){
+  if(!file || !isAdmin()) return;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  upCard(target).querySelector('.up-go').disabled = true;
+  upCard(target).querySelector('.up-prev').innerHTML = '';
+  upStatus(target, 'جارٍ قراءة ' + file.name + ' …', 'busy');
+  try{
+    let rows;
+    if(ext === 'csv'){
+      rows = parseCSVUp(await file.text());
+    } else if(ext === 'xlsx' || ext === 'xls'){
+      await loadXLSX();
+      const wb = XLSX.read(await file.arrayBuffer(), {type:'array', cellDates:true});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:true})
+        .map(r => r.map(v => v instanceof Date
+          ? v.getFullYear() + '-' + String(v.getMonth()+1).padStart(2,'0') + '-' + String(v.getDate()).padStart(2,'0')
+          : v));
+    } else throw new Error('صيغة غير مدعومة — اختر CSV أو Excel');
+    rows = rows.filter(r => r.some(c => String(c).trim() !== ''));
+    if(rows.length < 2) throw new Error('الملف بلا صفوف بيانات');
+    const err = validateUploadHeaders(target, rows);
+    if(err) throw new Error(err);
+    pendingUpload[target] = {rows, name: file.name};
+    showUploadPreview(target);
+  }catch(e){ pendingUpload[target] = null; upStatus(target, '⚠ ' + e.message, 'err'); }
+}
+async function confirmUpload(target){
+  const p = pendingUpload[target];
+  if(!p || !isAdmin()) return;
+  if(!confirm('استبدال ورقة «' + UP_SHEETS[target] + '» بالكامل بملف «' + p.name + '» (' + (p.rows.length - 1) + ' صف بيانات)؟\nسيأخذ الخادم نسخة احتياطية من البيانات الحالية قبل الاستبدال.')) return;
+  const btn = upCard(target).querySelector('.up-go');
+  btn.disabled = true;
+  upStatus(target, 'جارٍ الرفع والاستبدال…', 'busy');
+  try{
+    const d = await apiPost({action:'importRows', token: session.token, target, rows: p.rows});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل الرفع');
+    pendingUpload[target] = null;
+    upCard(target).querySelector('.up-prev').innerHTML = '';
+    upStatus(target, '✓ تم الاستبدال: ' + d.rows + ' صف بيانات في ورقة «' + d.sheet + '»' +
+      (d.backup ? ' — والنسخة الاحتياطية في ورقة «' + d.backup + '»' : '') + '. جارٍ تحديث البيانات…', 'ok');
+    toast('تم تحديث ورقة «' + d.sheet + '»');
+    await fetchData(true);
+    if(target === 'clients') loadUsers();
+  }catch(e){
+    upStatus(target, '⚠ ' + e.message, 'err');
+    btn.disabled = false;
+  }
+}
+['Users','Perms','Upload'].forEach(t => {
+  const b = $('#tabBtn' + t);
+  if(b) b.addEventListener('click', () => showSettingsTab(t));
+});
+document.querySelectorAll('.up-card').forEach(card => {
+  const target = card.getAttribute('data-target');
+  card.querySelector('input[type=file]').addEventListener('change', e => {
+    if(e.target.files[0]) handleUploadFile(e.target.files[0], target);
+    e.target.value = '';
+  });
+  card.querySelector('.up-go').addEventListener('click', () => confirmUpload(target));
+});
 
 /* ================= Events ================= */
 $('#btnDue').addEventListener('click', () => { state.view = state.view === 'due' ? 'all' : 'due'; syncDue(); render(); });
