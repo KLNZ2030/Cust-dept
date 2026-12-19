@@ -323,6 +323,25 @@ details.rec-details summary{cursor:pointer;font-weight:600;font-size:13.5px;colo
 .modal-actions{display:flex;flex-direction:column;gap:8px}
 .modal-actions .btn{justify-content:center}
 
+
+/* ===== v6.4: تجربة الهاتف ===== */
+.modal-head{position:sticky;top:-18px;background:var(--surface);padding:14px 0 10px;margin:-14px 0 4px;z-index:2;border-bottom:1px solid var(--line)}
+.modal-close{width:44px;height:44px;font-size:17px;border-radius:12px}
+.modal-foot{position:sticky;bottom:-18px;background:var(--surface);padding:12px 0 4px;margin-top:14px;border-top:1px solid var(--line)}
+.modal-foot .btn{width:100%;justify-content:center;min-height:48px;font-size:15px}
+.search-wrap{position:relative;flex:1 1 160px;display:flex}
+.search-wrap input{flex:1;width:100%;padding-inline-end:42px}
+.search-clear{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;border-radius:9px}
+@media(max-width:720px){
+  .bar input[type="search"],.bar select,.bar .amt-in{font-size:16px;min-height:46px}
+  .bar .tgl{min-height:46px;padding:10px 14px}
+  .ibtn{width:44px;height:44px}
+  .modal{max-height:94dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  tbody td{padding:13px 8px}
+  .set-tab{min-height:46px}
+  .btn{min-height:46px}
+}
+
 /* ===== Login screen & session ===== */
 .login-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
 .login-screen[hidden]{display:none}
@@ -543,7 +562,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
   <div class="login-warn" id="pinWarn">كلمة مرور المدير ما زالت الافتراضية، غيّرها من الإعدادات.</div>
   <div class="bar">
     <select id="selRegion" aria-label="المنطقة"><option value="all">كل المناطق</option></select>
-    <input type="search" id="inpSearch" placeholder="بحث باسم العميل" aria-label="بحث باسم العميل" />
+    <span class="search-wrap"><input type="search" id="inpSearch" placeholder="بحث باسم العميل" aria-label="بحث باسم العميل" autocomplete="off" /><button type="button" class="search-clear" id="btnClearSearch" aria-label="مسح البحث" hidden>✕</button></span>
     <button type="button" class="tgl" id="btnDue" aria-pressed="false"><span class="tick" id="dueTick">✗</span>المستحق فقط</button>
     <span class="rescount" id="resCount"></span>
   </div>
@@ -575,6 +594,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
     <div class="modal-head"><h3 id="modalTitle"></h3><button type="button" class="modal-close" id="modalClose" aria-label="إغلاق">✕</button></div>
     <div class="modal-sub num" id="modalSub"></div>
     <div id="modalBody"></div>
+    <div class="modal-foot"><button type="button" class="btn" id="modalCloseBottom">إغلاق</button></div>
   </div>
 </div>
 <div class="modal-overlay" id="usersModal" hidden>
@@ -625,7 +645,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
 
       <div class="up-card" id="qoyodCard">
         <h4>مزامنة قيود عبر API <span class="tag">مباشرة من قيود</span></h4>
-        <p>تسحب الفواتير والعملاء من قيود وتستبدل ورقتي «الفواتير» و«AR» بعد نسخة احتياطية، وتضيف العملاء الجدد بلا منطقة دون لمس توزيع المناطق الحالي. المفتاح يُضبط مرة واحدة من قائمة «نظام المديونية» في الشيت ← «ضبط مفتاح قيود API».</p>
+        <p>تسحب الفواتير والمديونيات فقط من قيود وتستبدل ورقتي «الفواتير» و«AR» بعد نسخة احتياطية. شيت «العملاء_المناطق» يدوي بالكامل ولا تلمسه المزامنة — الواجهة تأخذ منه أسماء العملاء ومناطقهم. المفتاح يُضبط مرة واحدة من قائمة «نظام المديونية» في الشيت ← «ضبط مفتاح قيود API».</p>
         <div class="up-status" id="qoyodStatus">جارٍ فحص حالة الربط…</div>
         <div class="modal-actions" style="flex-wrap:wrap;gap:8px">
           <button type="button" class="btn" id="btnQoyodCompare">فحص ومقارنة</button>
@@ -682,10 +702,12 @@ const STATUS_TXT = ['مسودة','موافق عليه','دفعت','دفعت جز
 /* نسخة واحدة موحّدة — نفس منطق normName_ في Code.gs حرفًا بحرف.
    إزالة ما بين الأقواس ضرورية لأن أسماء الفواتير تحمل كود العميل (CUS…) */
 function normName(s){
-  return String(s||'')
+  return normDigits(String(s||''))
     .replace(/\s*\([^)]*\)\s*/g,' ')
-    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')
-    .replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[\u064B-\u0652\u0640]/g,'')            // تشكيل وتطويل
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')
+    .replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/[ئء]/g,'ي')
+    .replace(/[^\p{L}\p{N}]+/gu,' ')
     .replace(/\s+/g,' ').trim().toLowerCase();
 }
 function fmt(n){
@@ -826,20 +848,25 @@ function buildBase(){
 function computeCustomers(){
   const cutoff = minusMonths(state.refDate || new Date(), state.months);
   let list = baseCustomers().slice();
-  if(state.region !== 'all') list = list.filter(c => c.region === state.region);
   // user scope: a signed-in user only ever sees their assigned region(s) —
   // enforced here so list, totals, export and AR matching all inherit it.
   const allow = (typeof allowedRegions === 'function') ? allowedRegions() : null;
   if(allow) list = list.filter(c => allow.has(c.region));
-  if(state.query){
+  const searching = !!normName(state.query);
+  if(searching){
+    // البحث بالاسم يبحث في كل العملاء داخل نطاق المستخدم، متجاهلًا فلاتر
+    // المنطقة و«المستحق فقط» والمبلغ حتى لا يختفي العميل المطلوب بسبب فلتر قديم.
     const words = normName(state.query).split(' ').filter(Boolean);
-    list = list.filter(c => words.every(w => (c._k + ' ' + normName(c.region || '')).includes(w)));
+    list = list.filter(c => words.every(w =>
+      (c._k + ' ' + normName(c.region || '') + ' ' + normName(c.code || '')).includes(w)));
+  } else {
+    if(state.region !== 'all') list = list.filter(c => c.region === state.region);
+    if(state.view === 'due') list = list.filter(c => c.due > 0);
+    const shownF = c => state.view === 'due' ? c.due : c.total;
+    if(state.minAmt != null) list = list.filter(c => shownF(c) >= state.minAmt);
+    if(state.maxAmt != null) list = list.filter(c => shownF(c) <= state.maxAmt);
   }
-  if(state.view === 'due') list = list.filter(c => c.due > 0);
-  // v5.9: فلتر المبلغ — يشتغل على الرقم المعروض (المديونية، أو المستحق في وضع «المستحق فقط»)
   const shown = c => state.view === 'due' ? c.due : c.total;
-  if(state.minAmt != null) list = list.filter(c => shown(c) >= state.minAmt);
-  if(state.maxAmt != null) list = list.filter(c => shown(c) <= state.maxAmt);
   list = sortList(list, shown);
   return {list, cutoff};
 }
@@ -933,7 +960,12 @@ let _rowsToken = 0;
 function renderTable(list){
   const wrap = $('#stmtList');
   const due = state.view === 'due';
-  $('#emptyState').style.display = list.length ? 'none' : 'block';
+  const _es = $('#emptyState');
+  _es.style.display = list.length ? 'none' : 'block';
+  if(!list.length) _es.innerHTML = state.query
+    ? '<b>لا يوجد عميل بهذا الاسم</b>جرّب جزءًا من الاسم، أو امسح البحث لعرض الكل.'
+    : '<b>لا توجد نتائج</b>جرّب مسح الفلاتر.';
+  const _cs = $('#btnClearSearch'); if(_cs) _cs.hidden = !state.query;
   if(!list.length){ wrap.innerHTML = ''; const sb0 = $('#summaryBar'); if(sb0) sb0.innerHTML = '<span>المعروض <b>0</b> عميل</span>'; return; }
   let st = 0, sr = 0, sd = 0;
   list.forEach(c => { st += c.total; sr += c.recent; sd += c.due; });
@@ -996,24 +1028,37 @@ function renderTable(list){
   });
 })();
 
+let _custPushed = false;
 function openCustModal(key){
-  const {list} = computeCustomers();
-  const c = list.find(x => normName(x.name) === key);
+  const c = baseCustomers().find(x => normName(x.name) === key);
   if(!c) return;
   state.openCust = key;
   $('#modalTitle').innerHTML = '<span class="cname">' + esc(c.name) + '</span>';
   $('#modalSub').textContent = 'إجمالي المديونية ' + fmt(c.total) + ' · الصافي المستحق ' + fmt(c.due);
   $('#modalBody').innerHTML = invoiceTable(c);
-  $('#custModal').hidden = false;
-  document.body.style.overflow = 'hidden';
+  const m = $('#custModal');
+  if(m.hidden){
+    m.hidden = false;
+    m.querySelector('.modal').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    // زر الرجوع في الهاتف يغلق النافذة بدل الخروج من التطبيق
+    try{ history.pushState({custModal:1}, ''); _custPushed = true; }catch(e){}
+  }
   persistUI();
 }
-function closeCustModal(){
-  $('#custModal').hidden = true;
+function closeCustModal(fromBack){
+  const m = $('#custModal');
+  if(m.hidden) return;
+  m.hidden = true;
   document.body.style.overflow = '';
   state.openCust = null;
   persistUI();
+  if(_custPushed && !fromBack){ _custPushed = false; try{ history.back(); }catch(e){} }
+  else _custPushed = false;
 }
+window.addEventListener('popstate', () => {
+  if(!$('#custModal').hidden) closeCustModal(true);
+});
 
 function invoiceTable(c){
   if(state.mode !== 'invoices' || !c.invoices.length)
@@ -1085,7 +1130,9 @@ function applyLiveData(d){
    وبعدها يطلب الدخول من جديد. */
 let session = null; // {token, user, name, regions: '*'|string[], admin, pinDefault}
 const MEM_KEY = 'ar_mem_v57';
-const MEM_MS = 5 * 60 * 1000;
+const MEM_MS = 12 * 60 * 60 * 1000; // نفس عمر توكن الخادم — إغلاق التطبيق بالخطأ يرجع لآخر نقطة
+const UI_KEY = 'ar_ui_v2';
+const DATA_KEY = 'ar_data_v2';
 const LAST_USER_KEY = 'ar_last_user_v1';
 const LAST_ADMIN_KEY = 'ar_last_admin_v1';
 function normDigits(s){
@@ -1107,16 +1154,47 @@ function allowedRegions(){ // null = unrestricted (admin)
   if(!session || session.regions === '*') return null;
   return new Set(Array.isArray(session.regions) ? session.regions : []);
 }
+function uiSnapshot(){
+  return {
+    view: state.view, region: state.region, query: state.query,
+    sortKey: state.sortKey, sortDir: state.sortDir, minAmt: state.minAmt, maxAmt: state.maxAmt,
+    open: state.openCust, scroll: Math.round(window.scrollY || 0)
+  };
+}
+function applyUiSnapshot(mem){
+  if(!mem) return;
+  state.view = mem.view === 'due' ? 'due' : 'all';
+  state.region = mem.region || 'all';
+  state.query = mem.query || '';
+  state.sortKey = mem.sortKey || 'auto';
+  state.sortDir = mem.sortDir === 'asc' ? 'asc' : 'desc';
+  state.minAmt = typeof mem.minAmt === 'number' ? mem.minAmt : null;
+  state.maxAmt = typeof mem.maxAmt === 'number' ? mem.maxAmt : null;
+  $('#inpSearch').value = state.query;
+  if($('#inpMin')) $('#inpMin').value = state.minAmt == null ? '' : state.minAmt;
+  if($('#inpMax')) $('#inpMax').value = state.maxAmt == null ? '' : state.maxAmt;
+  syncDue();
+}
 function persistUI(){
   try{
+    // حالة الشاشة تُحفظ دائمًا (حتى لو انتهت الجلسة) لترجع بعد الدخول من جديد
+    localStorage.setItem(UI_KEY, JSON.stringify(uiSnapshot()));
     if(!session){ localStorage.removeItem(MEM_KEY); return; }
-    localStorage.setItem(MEM_KEY, JSON.stringify({
-      t: Date.now(), session: session,
-      view: state.view, region: state.region, query: state.query,
-      sortKey: state.sortKey, sortDir: state.sortDir, minAmt: state.minAmt, maxAmt: state.maxAmt,
-      open: state.openCust, scroll: Math.round(window.scrollY || 0)
-    }));
+    localStorage.setItem(MEM_KEY, JSON.stringify(
+      Object.assign({t: Date.now(), session: session}, uiSnapshot())));
   }catch(e){}
+}
+function loadUiSnapshot(){
+  try{ return JSON.parse(localStorage.getItem(UI_KEY) || 'null'); }catch(e){ return null; }
+}
+function saveDataSnapshot(data){
+  try{ localStorage.setItem(DATA_KEY, JSON.stringify({t: Date.now(), data: data})); }catch(e){}
+}
+function loadDataSnapshot(){
+  try{
+    const s = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
+    return (s && s.data) ? s.data : null;
+  }catch(e){ return null; }
 }
 function saveSession(){ persistUI(); }
 function loadMem(){
@@ -1148,7 +1226,9 @@ function enterApp(){
   try{ if(isAdmin()) localStorage.setItem(LAST_ADMIN_KEY, '1'); else localStorage.removeItem(LAST_ADMIN_KEY); }catch(e){}
 }
 function doLogout(msg){
-  session = null; persistUI();
+  session = null;
+  try{ localStorage.removeItem(UI_KEY); localStorage.removeItem(DATA_KEY); }catch(e){}
+  persistUI();
   usersCache = []; regionsCache = []; adminInfo = null; editingUser = null;
   Object.keys(pendingUpload).forEach(k => pendingUpload[k] = null);
   const pl = $('#permsList'); if(pl) pl.innerHTML = '';
@@ -1224,7 +1304,9 @@ async function fetchData(fresh){
       saveSession();
     }
     applyLiveData(data);
+    saveDataSnapshot(data);
     render();
+    if(state.openCust && $('#custModal').hidden) openCustModal(state.openCust);
     if(fresh) toast('تم تحديث البيانات من Google Sheets');
     return true;
   }catch(e){
@@ -1249,24 +1331,26 @@ function initAuth(){
   const mem = loadMem();
   if(mem){
     session = mem.session;
-    state.view = mem.view === 'due' ? 'due' : 'all';
-    state.region = mem.region || 'all';
-    state.query = mem.query || '';
-    state.sortKey = mem.sortKey || 'auto';
-    state.sortDir = mem.sortDir === 'asc' ? 'asc' : 'desc';
-    state.minAmt = typeof mem.minAmt === 'number' ? mem.minAmt : null;
-    state.maxAmt = typeof mem.maxAmt === 'number' ? mem.maxAmt : null;
-    $('#inpSearch').value = state.query;
-    if($('#inpMin')) $('#inpMin').value = state.minAmt == null ? '' : state.minAmt;
-    if($('#inpMax')) $('#inpMax').value = state.maxAmt == null ? '' : state.maxAmt;
-    syncDue();
+    applyUiSnapshot(mem);
+    state.openCust = mem.open || null;
+    // آخر بيانات محفوظة تظهر فورًا، ثم تتحدث من الخادم في الخلفية
+    const snap = loadDataSnapshot();
+    if(snap){
+      try{ applyLiveData(snap); enterApp(); render();
+        if(state.openCust) openCustModal(state.openCust);
+        requestAnimationFrame(() => window.scrollTo(0, +mem.scroll || 0));
+      }catch(e){}
+    }
     fetchData(false).then(ok => {
       if(!ok) return;
       enterApp();
       render();
-      if(mem.open) openCustModal(mem.open);
-      requestAnimationFrame(() => window.scrollTo(0, +mem.scroll || 0));
+      if(state.openCust && $('#custModal').hidden) openCustModal(state.openCust);
+      if(!snap) requestAnimationFrame(() => window.scrollTo(0, +mem.scroll || 0));
     });
+  } else {
+    // جلسة منتهية: حالة الشاشة محفوظة وترجع كما هي بعد تسجيل الدخول
+    applyUiSnapshot(loadUiSnapshot());
   }
 }
 $('#loginForm').addEventListener('submit', async e => {
@@ -1278,7 +1362,13 @@ $('#loginForm').addEventListener('submit', async e => {
   const btn = $('#btnLogin'); btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
   try{
     await doLogin(u, pin);
-    if(await fetchData(false)) enterApp();
+    const ui = loadUiSnapshot();
+    if(ui){ applyUiSnapshot(ui); state.openCust = ui.open || null; }
+    if(await fetchData(false)){
+      enterApp(); render();
+      if(state.openCust && $('#custModal').hidden) openCustModal(state.openCust);
+      if(ui) requestAnimationFrame(() => window.scrollTo(0, +ui.scroll || 0));
+    }
   }catch(err){
     if(err.needPin){ $('#pinWrap').hidden = false; $('#loginPin').focus(); }
     showLogin(err.message || 'تعذّر تسجيل الدخول');
@@ -1719,13 +1809,15 @@ async function confirmUpload(target){
   const b = $('#tabBtn' + t);
   if(b) b.addEventListener('click', () => showSettingsTab(t));
 });
-document.querySelectorAll('.up-card').forEach(card => {
+document.querySelectorAll('.up-card[data-target]').forEach(card => {
   const target = card.getAttribute('data-target');
-  card.querySelector('input[type=file]').addEventListener('change', e => {
+  const fileInp = card.querySelector('input[type=file]');
+  if(fileInp) fileInp.addEventListener('change', e => {
     if(e.target.files[0]) handleUploadFile(e.target.files[0], target);
     e.target.value = '';
   });
-  card.querySelector('.up-go').addEventListener('click', () => confirmUpload(target));
+  const goBtn = card.querySelector('.up-go');
+  if(goBtn) goBtn.addEventListener('click', () => confirmUpload(target));
 });
 
 
@@ -1767,8 +1859,8 @@ async function qoyodCompare(){
       fmt(d.qoyod.total) + '، مستحق ' + fmt(d.qoyod.due) +
       ' | الحالية في الشيت: ' + d.current.invoices + ' فاتورة، إجمالي ' + fmt(d.current.total) +
       '، مستحق فواتير ' + fmt(d.current.due) + '، إجمالي AR ' + fmt(d.current.arTotal) +
-      (d.newCustomersCount ? ' | عملاء جدد بلا منطقة: ' + d.newCustomersCount +
-        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ')' : ' | لا عملاء جدد'), 'ok');
+      (d.newCustomersCount ? ' | أسماء في قيود غير موجودة في شيت العملاء اليدوي: ' + d.newCustomersCount +
+        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — لن تُضاف تلقائيًا' : ' | كل أسماء قيود موجودة في شيت العملاء'), 'ok');
   }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
   finally{ btn.disabled = false; }
 }
@@ -1781,7 +1873,7 @@ async function qoyodSyncNow(){
     const d = await apiPost({action:'qoyodSync', token: session.token});
     if(!d || d.ok === false) throw new Error((d && d.error) || 'فشلت المزامنة');
     qoyodMsg('✓ تمت المزامنة: ' + d.invoices + ' فاتورة، ' + d.customers + ' عميل، إجمالي المستحق ' +
-      fmt(d.totalDue) + (d.newCustomersAdded ? '، عملاء جدد بلا منطقة: ' + d.newCustomersAdded : '') +
+      fmt(d.totalDue) + (d.notInClientsCount ? '، أسماء غير موجودة في شيت العملاء اليدوي: ' + d.notInClientsCount + ' (لم تُضف)' : '') +
       '. جارٍ تحديث البيانات…', 'ok');
     toast('تمت المزامنة من قيود');
     await fetchData(true);
@@ -1808,7 +1900,8 @@ $('#btnQoyodSchedule').addEventListener('click', qoyodSaveSchedule);
 /* ================= Events ================= */
 $('#btnDue').addEventListener('click', () => { state.view = state.view === 'due' ? 'all' : 'due'; syncDue(); render(); });
 $('#selRegion').addEventListener('change', e => { state.region = e.target.value; render(); });
-let _st; $('#inpSearch').addEventListener('input', e => { const v = e.target.value; clearTimeout(_st); _st = setTimeout(() => { state.query = v; render(); }, 150); });
+let _st; $('#inpSearch').addEventListener('input', e => { const v = e.target.value; clearTimeout(_st); _st = setTimeout(() => { state.query = v; render(); persistUI(); }, 150); });
+$('#btnClearSearch').addEventListener('click', () => { state.query = ''; $('#inpSearch').value = ''; render(); persistUI(); $('#inpSearch').focus(); });
 /* v5.9: فلتر المبلغ + مسح كل الفلاتر */
 function applyAmtFilter(){
   const mn = parseFloat($('#inpMin').value), mx = parseFloat($('#inpMax').value);
@@ -1833,7 +1926,8 @@ $('#btnClear').addEventListener('click', () => {
   $('#inpSearch').value = ''; $('#inpMin').value = ''; $('#inpMax').value = '';
   syncDue(); render(); persistUI();
 });
-$('#modalClose').addEventListener('click', closeCustModal);
+$('#modalClose').addEventListener('click', () => closeCustModal());
+$('#modalCloseBottom').addEventListener('click', () => closeCustModal());
 $('#custModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeCustModal(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeCustModal(); closeUsersModal(); } });
 $('#btnRefresh').addEventListener('click', () => fetchData(true));
