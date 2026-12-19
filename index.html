@@ -537,6 +537,25 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
 .up-prev table{border-collapse:collapse;font-size:11px;white-space:nowrap}
 .up-prev th,.up-prev td{border:1px solid var(--line);padding:4px 7px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .up-warn{font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 12px;line-height:1.8;margin-bottom:12px}
+
+/* ===== الطباعة: جدول العملاء الظاهر فقط، 3 أعمدة، A4 ===== */
+#printArea{display:none}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;color:#000;background:#fff;
+    font-family:inherit;direction:rtl}
+  #printArea h1{font-size:18px;text-align:center;margin:0 0 4px}
+  #printArea .p-sub{text-align:center;font-size:12px;color:#333;margin-bottom:10px}
+  #printArea table{width:100%;border-collapse:collapse;font-size:12.5px}
+  #printArea th,#printArea td{border:1px solid #999;padding:6px 8px;text-align:right}
+  #printArea th{background:#eee;font-weight:700}
+  #printArea td.am,#printArea th.am{text-align:left;direction:ltr;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  #printArea tfoot td{font-weight:800;background:#f5f5f5}
+  #printArea tr{page-break-inside:avoid}
+  #printArea thead{display:table-header-group}
+}
 </style>
 </head>
 <body>
@@ -582,6 +601,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
       <option value="name">اسم العميل</option>
     </select>
     <button type="button" class="tgl" id="btnDir">▼ تنازلي</button>
+    <button type="button" class="tgl" id="btnPrint" style="margin-inline-start:auto">🖨 طباعة / PDF</button>
   </div>
   <div class="summary-bar" id="summaryBar"></div>
   <div class="card">
@@ -1916,6 +1936,36 @@ $('#selSort').addEventListener('change', e => {
   if(state.sortKey === 'name') state.sortDir = 'asc';
   render(); persistUI();
 });
+/* ===== طباعة البيانات الظاهرة (منطقة/فلتر/بحث) — 3 أعمدة فقط ===== */
+function printVisible(){
+  const {list} = computeCustomers();
+  if(!list.length){ toast('لا توجد بيانات ظاهرة للطباعة', 'err'); return; }
+  let st = 0, sd = 0;
+  list.forEach(c => { st += c.total; sd += c.due; });
+  const ctx = [];
+  if(state.query) ctx.push('بحث: ' + state.query);
+  else if(state.region !== 'all') ctx.push('المنطقة: ' + state.region);
+  else ctx.push('كل المناطق');
+  if(state.view === 'due') ctx.push('المستحق فقط');
+  ctx.push(list.length + ' عميل');
+  ctx.push(new Date().toLocaleDateString('ar-EG'));
+  const rows = list.map(c => '<tr><td>' + esc(c.name) + '</td>' +
+    '<td class="am">' + fmt(c.total) + '</td>' +
+    '<td class="am">' + fmt(c.due) + '</td></tr>').join('');
+  $('#printArea').innerHTML =
+    '<h1>كشف مديونية العملاء</h1>' +
+    '<div class="p-sub">' + esc(ctx.join(' · ')) + '</div>' +
+    '<table><thead><tr><th>اسم العميل</th>' +
+    '<th class="am">إجمالي المديونية</th><th class="am">الصافي المستحق</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td>الإجمالي · ' + list.length + ' عميل</td>' +
+    '<td class="am">' + fmt(st) + '</td><td class="am">' + fmt(sd) + '</td></tr></tfoot></table>';
+  const oldTitle = document.title;
+  document.title = 'كشف مديونية العملاء';
+  window.print();
+  setTimeout(() => { document.title = oldTitle; }, 500);
+}
+$('#btnPrint').addEventListener('click', printVisible);
 $('#btnDir').addEventListener('click', () => {
   state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
   render(); persistUI();
@@ -1966,5 +2016,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   });
 }
 </script>
+<div id="printArea" aria-hidden="true"></div>
 </body>
 </html>
