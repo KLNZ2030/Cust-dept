@@ -622,6 +622,26 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
       <p class="c-sub" style="margin-top:10px">الصلاحيات تُفرض في الخادم نفسه، لا في الواجهة فقط: المندوب يرى مناطقه فقط، ورفع الملفات وإدارة المستخدمين للمدير الرئيسي وحده.</p>
     </section>
     <section id="tabUpload" hidden>
+
+      <div class="up-card" id="qoyodCard">
+        <h4>مزامنة قيود عبر API <span class="tag">مباشرة من قيود</span></h4>
+        <p>تسحب الفواتير والعملاء من قيود وتستبدل ورقتي «الفواتير» و«AR» بعد نسخة احتياطية، وتضيف العملاء الجدد بلا منطقة دون لمس توزيع المناطق الحالي. المفتاح يُضبط مرة واحدة من قائمة «نظام المديونية» في الشيت ← «ضبط مفتاح قيود API».</p>
+        <div class="up-status" id="qoyodStatus">جارٍ فحص حالة الربط…</div>
+        <div class="modal-actions" style="flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn" id="btnQoyodCompare">فحص ومقارنة</button>
+          <button type="button" class="btn primary" id="btnQoyodSync">مزامنة الآن</button>
+        </div>
+        <div class="ctl" style="margin-top:10px">
+          <label for="selQoyodSchedule">المزامنة التلقائية</label>
+          <select id="selQoyodSchedule">
+            <option value="0">إيقاف</option>
+            <option value="1">كل ساعة</option>
+            <option value="6">كل 6 ساعات</option>
+            <option value="24">يوميًا (6 صباحًا)</option>
+          </select>
+        </div>
+        <div class="modal-actions"><button type="button" class="btn" id="btnQoyodSchedule">حفظ الجدولة</button></div>
+      </div>
       <div class="up-warn">⚠️ الرفع <b>يستبدل</b> بيانات الورقة القديمة بالكامل بالملف الجديد، بعد التحقق من عناوينه وأخذ نسخة احتياطية منها. كل ملف يحدّث ورقته الخاصة فقط، ويمكنك رفع ملف واحد أو أكثر حسب التحديث.</div>
       <div class="up-card" data-target="invoices">
         <h4>1 — كشف الفواتير <span class="tag">ورقة «الفواتير»</span></h4>
@@ -1556,6 +1576,7 @@ function showSettingsTab(name){
     if(btn) btn.classList.toggle('on', t === name);
   });
   if(name === 'Perms') renderPerms();
+  if(name === 'Upload') loadQoyodStatus();
 }
 function permCell(v){ return v ? '<span class="perm-yes">✓</span>' : '<span class="perm-no">—</span>'; }
 function renderPerms(){
@@ -1706,6 +1727,83 @@ document.querySelectorAll('.up-card').forEach(card => {
   });
   card.querySelector('.up-go').addEventListener('click', () => confirmUpload(target));
 });
+
+
+/* مزامنة قيود من الواجهة — للمدير فقط (الخادم يتحقق أيضًا) */
+function qoyodMsg(msg, cls){
+  const el = $('#qoyodStatus');
+  el.textContent = msg; el.className = 'up-status' + (cls ? ' ' + cls : '');
+}
+async function loadQoyodStatus(){
+  if(!isAdmin()) return;
+  try{
+    const d = await apiPost({action:'qoyodStatus', token: session.token});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'تعذّر فحص الربط');
+    $('#selQoyodSchedule').value = String(d.scheduleHours || 0);
+    if(!d.keySet){
+      qoyodMsg('⚠ مفتاح قيود غير مضبوط بعد — من قائمة «نظام المديونية» في الشيت اختر «ضبط مفتاح قيود API» والصقه مرة واحدة.', 'err');
+      return;
+    }
+    let msg = 'المفتاح مضبوط ✓ — الجدولة: ' +
+      (d.scheduleHours ? (d.scheduleHours >= 24 ? 'يوميًا' : 'كل ' + d.scheduleHours + ' ساعة') : 'متوقفة') + '.';
+    if(d.lastSync && d.lastSync.at){
+      const at = new Date(d.lastSync.at);
+      msg += ' آخر مزامنة: ' + at.toLocaleDateString('ar-EG') + ' ' +
+        at.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) +
+        (d.lastSync.ok ? ' — ' + d.lastSync.invoices + ' فاتورة، مستحق ' + fmt(d.lastSync.totalDue)
+                       : ' — فشلت: ' + (d.lastSync.error || ''));
+    } else msg += ' لم تتم مزامنة بعد — ابدأ بـ«فحص ومقارنة».';
+    qoyodMsg(msg, d.lastSync && d.lastSync.ok === false ? 'err' : 'ok');
+  }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
+}
+async function qoyodCompare(){
+  if(!isAdmin()) return;
+  const btn = $('#btnQoyodCompare'); btn.disabled = true;
+  qoyodMsg('جارٍ السحب من قيود والمقارنة (بدون أي استبدال)…', 'busy');
+  try{
+    const d = await apiPost({action:'qoyodCompare', token: session.token});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشلت المقارنة');
+    qoyodMsg('قيود: ' + d.qoyod.invoices + ' فاتورة، ' + d.qoyod.customers + ' عميل، إجمالي ' +
+      fmt(d.qoyod.total) + '، مستحق ' + fmt(d.qoyod.due) +
+      ' | الحالية في الشيت: ' + d.current.invoices + ' فاتورة، إجمالي ' + fmt(d.current.total) +
+      '، مستحق فواتير ' + fmt(d.current.due) + '، إجمالي AR ' + fmt(d.current.arTotal) +
+      (d.newCustomersCount ? ' | عملاء جدد بلا منطقة: ' + d.newCustomersCount +
+        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ')' : ' | لا عملاء جدد'), 'ok');
+  }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
+  finally{ btn.disabled = false; }
+}
+async function qoyodSyncNow(){
+  if(!isAdmin()) return;
+  if(!confirm('مزامنة من قيود الآن؟\nسيتم استبدال ورقتي «الفواتير» و«AR» ببيانات قيود الحالية بعد أخذ نسخة احتياطية منهما.')) return;
+  const btn = $('#btnQoyodSync'); btn.disabled = true;
+  qoyodMsg('جارٍ المزامنة من قيود…', 'busy');
+  try{
+    const d = await apiPost({action:'qoyodSync', token: session.token});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشلت المزامنة');
+    qoyodMsg('✓ تمت المزامنة: ' + d.invoices + ' فاتورة، ' + d.customers + ' عميل، إجمالي المستحق ' +
+      fmt(d.totalDue) + (d.newCustomersAdded ? '، عملاء جدد بلا منطقة: ' + d.newCustomersAdded : '') +
+      '. جارٍ تحديث البيانات…', 'ok');
+    toast('تمت المزامنة من قيود');
+    await fetchData(true);
+    loadUsers();
+  }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
+  finally{ btn.disabled = false; }
+}
+async function qoyodSaveSchedule(){
+  if(!isAdmin()) return;
+  const btn = $('#btnQoyodSchedule'); btn.disabled = true;
+  try{
+    const d = await apiPost({action:'qoyodSchedule', token: session.token,
+      hours: parseInt($('#selQoyodSchedule').value, 10) || 0});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل حفظ الجدولة');
+    toast(d.scheduleHours ? 'المزامنة التلقائية مفعّلة' : 'المزامنة التلقائية متوقفة');
+    loadQoyodStatus();
+  }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
+  finally{ btn.disabled = false; }
+}
+$('#btnQoyodCompare').addEventListener('click', qoyodCompare);
+$('#btnQoyodSync').addEventListener('click', qoyodSyncNow);
+$('#btnQoyodSchedule').addEventListener('click', qoyodSaveSchedule);
 
 /* ================= Events ================= */
 $('#btnDue').addEventListener('click', () => { state.view = state.view === 'due' ? 'all' : 'due'; syncDue(); render(); });
