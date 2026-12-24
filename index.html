@@ -578,7 +578,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
       <button class="ibtn" id="btnLogout" type="button" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </div>
   </div>
-  <div class="login-warn" id="pinWarn">كلمة مرور المدير ما زالت الافتراضية، غيّرها من الإعدادات.</div>
+  <div class="login-warn" id="pinWarn"></div>
   <div class="bar">
     <select id="selRegion" aria-label="المنطقة"><option value="all">كل المناطق</option></select>
     <span class="search-wrap"><input type="search" id="inpSearch" placeholder="بحث باسم العميل" aria-label="بحث باسم العميل" autocomplete="off" /><button type="button" class="search-clear" id="btnClearSearch" aria-label="مسح البحث" hidden>✕</button></span>
@@ -624,14 +624,17 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
       <button type="button" class="set-tab on" id="tabBtnUsers">المستخدمون</button>
       <button type="button" class="set-tab" id="tabBtnPerms">الصلاحيات</button>
       <button type="button" class="set-tab" id="tabBtnUpload">رفع الملفات</button>
+      <button type="button" class="set-tab" id="tabBtnAudit">سجل التدقيق</button>
     </div>
     <section id="tabUsers">
     <div id="usersList"></div>
     <form id="adminPinForm" class="user-form">
-      <h4>كلمة مرور المدير (<span id="adminUserName">Mo7amed</span>)</h4>
-      <div class="ctl"><label for="apPin">كلمة المرور الجديدة (4 خانات على الأقل)</label><input type="password" id="apPin" inputmode="numeric" autocomplete="new-password" maxlength="32" /></div>
-      <div class="ctl"><label for="apPin2">تأكيد كلمة المرور</label><input type="password" id="apPin2" inputmode="numeric" autocomplete="new-password" maxlength="32" /></div>
-      <div class="modal-actions"><button class="btn primary" type="submit" id="apSave">حفظ كلمة مرور المدير</button></div>
+      <h4>حساب المدير الرئيسي (<span id="adminUserName">—</span>)</h4>
+      <div class="ctl"><label for="apUser">اسم مستخدم المدير</label><input type="text" id="apUser" autocomplete="username" maxlength="60" /></div>
+      <div class="ctl"><label for="apPin">كلمة المرور الجديدة (4 خانات على الأقل — اتركها فارغة للإبقاء على الحالية)</label><input type="password" id="apPin" autocomplete="new-password" maxlength="32" /></div>
+      <div class="ctl"><label for="apPin2">تأكيد كلمة المرور الجديدة</label><input type="password" id="apPin2" autocomplete="new-password" maxlength="32" /></div>
+      <p class="c-sub">تغيير اسم المدير أو كلمة مروره يبطل كل الجلسات الحالية، وستسجّل الدخول من جديد بالبيانات الجديدة. الكلمة تُحفظ في الخادم مجزأة لا نصًا واضحًا.</p>
+      <div class="modal-actions"><button class="btn primary" type="submit" id="apSave">حفظ حساب المدير</button></div>
     </form>
     <form id="userForm" class="user-form">
       <h4 id="userFormTitle">إضافة مستخدم</h4>
@@ -649,7 +652,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
           <button type="button" class="btn tiny" id="ufRegionAdd">إضافة منطقة</button>
         </div>
       </div>
-      <div class="ctl"><label for="ufActive">الحالة</label><select id="ufActive"><option value="1">نشط</option><option value="0">موقوف</option></select></div>
+      <div class="ctl"><label for="ufActive">الحالة</label><select id="ufActive"><option value="1">نشط</option><option value="0">محظور / موقوف</option></select></div>
       <div class="modal-actions">
         <button class="btn primary" type="submit" id="ufSave">حفظ المستخدم</button>
         <button class="btn" type="button" id="ufCancel" hidden>إلغاء التعديل</button>
@@ -704,6 +707,11 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
         <div class="up-status"></div><div class="up-prev"></div>
         <div class="modal-actions"><button type="button" class="btn primary up-go" disabled>تأكيد الرفع والاستبدال</button></div>
       </div>
+    </section>
+    <section id="tabAudit" hidden>
+      <p class="c-sub" style="margin:0 0 10px">آخر أحداث النظام: الدخول الناجح والفاشل، القفل والحظر، إدارة المستخدمين، الرفع، ومزامنة قيود. يراه المدير الرئيسي فقط، ولا تُسجَّل فيه كلمات مرور.</p>
+      <div class="modal-actions" style="margin-bottom:10px"><button type="button" class="btn" id="btnAuditRefresh">تحديث السجل</button></div>
+      <div id="auditList"><p class="users-empty">جارٍ التحميل…</p></div>
     </section>
   </div>
 </div>
@@ -1148,7 +1156,7 @@ function applyLiveData(d){
    الجلسة وآخر حالة للصفحة (المنطقة، البحث، المستحق فقط، مكان التمرير، العميل المفتوح)
    تُحفظ محليًا 5 دقائق من آخر نشاط: لو خرجت بالخطأ ورجعت خلالها تكمل من نفس النقطة،
    وبعدها يطلب الدخول من جديد. */
-let session = null; // {token, user, name, regions: '*'|string[], admin, pinDefault}
+let session = null; // {token, user, name, regions: '*'|string[], admin}
 const MEM_KEY = 'ar_mem_v57';
 const MEM_MS = 12 * 60 * 60 * 1000; // نفس عمر توكن الخادم — إغلاق التطبيق بالخطأ يرجع لآخر نقطة
 const UI_KEY = 'ar_ui_v2';
@@ -1241,8 +1249,6 @@ function enterApp(){
   $('#loginErr').classList.remove('show');
   $('#btnUsers').style.display = isAdmin() ? '' : 'none';
   if(APPS_SCRIPT_URL) $('#btnRefresh').style.display = '';
-  const warn = $('#pinWarn');
-  if(warn) warn.classList.toggle('show', isAdmin() && !!session.pinDefault);
   try{ if(isAdmin()) localStorage.setItem(LAST_ADMIN_KEY, '1'); else localStorage.removeItem(LAST_ADMIN_KEY); }catch(e){}
 }
 function doLogout(msg){
@@ -1264,22 +1270,6 @@ function doLogout(msg){
   showLogin(msg || '');
 }
 
-async function apiGet(params){
-  const qs = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
-  const url = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + qs;
-  // محاولة ثانية واحدة عند فشل الشبكة العابر (انقطاع لحظي في اتصال الهاتف)
-  let res = null, netErr = null;
-  for(let attempt = 0; attempt < 2; attempt++){
-    // cache:'no-store' — بدونها قد يعيد المتصفح قائمة مستخدمين قديمة من الكاش
-    // بعد الحفظ أو الحذف (الاستجابة JSON بلا رؤوس كاش، فيخزّنها تلقائيًا).
-    try{ res = await fetch(url, {cache:'no-store'}); netErr = null; break; }
-    catch(e){ netErr = e; res = null; }
-  }
-  if(netErr){ const err = new Error('network'); err.kind = 'network'; throw err; }
-  if(!res.ok){ const err = new Error('HTTP ' + res.status); err.kind = 'network'; throw err; }
-  try{ return await res.json(); }
-  catch(e){ const err = new Error('badjson'); err.kind = 'badjson'; throw err; }
-}
 async function doLogin(user, pin){
   let d;
   const u = String(user || '').trim();
@@ -1300,7 +1290,7 @@ async function doLogin(user, pin){
     err.needPin = !!(d && d.needPin);
     throw err;
   }
-  session = {token: d.token, user: d.user || u, name: d.name || u, regions: normRegions(d.regions), admin: !!d.admin, pinDefault: !!d.pinDefault};
+  session = {token: d.token, user: d.user || u, name: d.name || u, regions: normRegions(d.regions), admin: !!d.admin};
   try{ localStorage.setItem(LAST_USER_KEY, session.user); }catch(e){}
   persistUI();
 }
@@ -1308,9 +1298,7 @@ async function doLogin(user, pin){
 async function fetchData(fresh){
   if(!APPS_SCRIPT_URL || !session) return true;
   try{
-    const params = {action:'data', token: session.token};
-    if(fresh) params.fresh = '1';
-    const data = await apiGet(params);
+    const data = await apiPost({action:'data', token: session.token, fresh: !!fresh}, {retry:true});
     if(!data || data.needsLogin || data.ok === false){
       doLogout('انتهت الجلسة — سجّل الدخول مرة أخرى');
       return false;
@@ -1320,7 +1308,6 @@ async function fetchData(fresh){
       session.name = data.user.name || session.name;
       if(data.user.regions != null) session.regions = normRegions(data.user.regions);
       if('admin' in data.user) session.admin = !!data.user.admin;
-      if('pinDefault' in data) session.pinDefault = !!data.pinDefault;
       saveSession();
     }
     applyLiveData(data);
@@ -1420,13 +1407,13 @@ $('#btnTheme').addEventListener('click', () => {
 initTheme();
 
 /* ================= Users settings (admin only) =================
-   List: GET ?action=users&token= -> {ok, users:[{user,name,regions,active}]}
+   List: POST {action:'users', token} -> {ok, users:[{user,name,regions,active,guard}]}
    Save/delete: POST /exec with Content-Type text/plain and a JSON body
    {action:'saveUser'|'deleteUser', token, user} — persisted by Code.gs v5
    in شيت «المستخدمون». */
 let usersCache = [];
 let regionsCache = []; // كل المناطق المتاحة من الخادم (شيت العملاء + مناطق المستخدمين)
-let adminInfo = null; // {user, pinIsDefault} — المدير الرئيسي من إعدادات السكريبت
+let adminInfo = null; // {user, pinSet, guard} — المدير الرئيسي من خصائص السكريبت
 let editingUser = null;
 let editingAllRegions = false; // المستخدم الذي نعدّله كان مسموحًا له بكل المناطق ('*')
 
@@ -1505,14 +1492,23 @@ function normUserRow(u){
     role: u.role || 'مندوب',
     permissions: u.permissions || null,
     regions: userRegionsText(u.regions),
-    active: userActiveVal(u.active)
+    active: userActiveVal(u.active),
+    guard: u.guard || null
   };
 }
-async function apiPost(body){
-  let res;
-  try{
-    res = await fetch(APPS_SCRIPT_URL, {method:'POST', cache:'no-store', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(body)});
-  }catch(e){ const err = new Error('تعذّر الاتصال بالخادم'); err.kind = 'network'; throw err; }
+async function apiPost(body, opts){
+  // كل الإجراءات POST: التوكن وكلمة المرور لا يسافران في رابط أبدًا.
+  // إعادة محاولة واحدة عند فشل الشبكة للقراءات فقط (opts.retry) —
+  // لا للدخول حتى لا تُحسب محاولة مكررة عند انقطاع الرد.
+  let res = null, netErr = null;
+  const attempts = (opts && opts.retry) ? 2 : 1;
+  for(let attempt = 0; attempt < attempts; attempt++){
+    try{
+      res = await fetch(APPS_SCRIPT_URL, {method:'POST', cache:'no-store', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(body)});
+      netErr = null; break;
+    }catch(e){ netErr = e; res = null; }
+  }
+  if(netErr){ const err = new Error('تعذّر الاتصال بالخادم'); err.kind = 'network'; throw err; }
   if(!res.ok){ const err = new Error('HTTP ' + res.status); err.kind = 'network'; throw err; }
   try{ return await res.json(); }
   catch(e){ const err = new Error('استجابة غير صالحة من الخادم'); err.kind = 'badjson'; throw err; }
@@ -1521,24 +1517,34 @@ async function loadUsers(){
   if(!APPS_SCRIPT_URL || !session){ usersCache = []; adminInfo = null; renderUsers(); return; }
   $('#usersList').innerHTML = '<p class="users-empty">جارٍ التحميل…</p>';
   try{
-    const d = await apiGet({action:'users', token: session.token});
+    const d = await apiPost({action:'users', token: session.token}, {retry:true});
     if(!d || d.ok === false) throw new Error((d && d.error) || 'تعذّر جلب المستخدمين');
     usersCache = (d.users || []).map(normUserRow);
     adminInfo = d.admin || null;
     regionsCache = Array.isArray(d.regions) ? d.regions : [];
-    if(adminInfo && adminInfo.user) $('#adminUserName').textContent = adminInfo.user;
+    if(adminInfo && adminInfo.user){
+      $('#adminUserName').textContent = adminInfo.user;
+      const apU = $('#apUser'); if(apU && document.activeElement !== apU) apU.value = adminInfo.user;
+    }
     renderUsers(); renderPerms();
     if(!editingUser) renderRegionChoices([]);
   }catch(e){
     $('#usersList').innerHTML = '<p class="users-empty">تعذّر جلب قائمة المستخدمين — تحقق من الاتصال وحاول مرة أخرى.</p>';
   }
 }
+function guardBadge(g){
+  if(!g) return '';
+  if(g.blocked) return '<span class="chip off">⚠ محظور — حاول الدخول أكثر من مرة</span>';
+  if(g.locked) return '<span class="chip off">⚠ مقفل مؤقتًا — حاول الدخول أكثر من مرة</span>';
+  if(g.flag) return '<span class="chip off">⚠ حاول الدخول أكثر من مرة</span>';
+  return '';
+}
 function renderUsers(){
   const wrap = $('#usersList');
   // المدير الرئيسي: للقراءة فقط ومحمي من الحذف — اسمه وكلمة مروره في إعدادات السكريبت
   const adminCard = adminInfo
-    ? '<div class="user-row protected"><div class="u-main"><b>' + esc(adminInfo.user || 'Mo7amed') + '</b> · <span>مدير رئيسي</span>' +
-      '<small>كل المناطق' + (adminInfo.pinIsDefault ? ' (افتراضية — غيّرها تحت)' : '') + '</small>' +
+    ? '<div class="user-row protected"><div class="u-main"><b>' + esc(adminInfo.user || 'المدير') + '</b> · <span>مدير رئيسي</span>' +
+      '<small>كل المناطق' + (adminInfo.pinSet ? '' : ' — كلمة المرور غير مضبوطة بعد') + '</small>' + guardBadge(adminInfo.guard) +
       '<span class="u-note">هذا الحساب محمي: لا يمكن حذفه ولا إيقافه، ولا إضافة أو تعديل مستخدمين من غيره.</span></div>' +
       '<span class="u-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>محمي من الحذف</span>' +
       '<span class="chip recent">نشط</span></div>'
@@ -1549,12 +1555,16 @@ function renderUsers(){
   }
   wrap.innerHTML = adminCard + usersCache.map((u, i) =>
     '<div class="user-row"><div class="u-main"><b>' + esc(u.name || u.user) + '</b> · <span>' + esc(u.user) + '</span>' +
-    '<small>' + esc(regionsTextFor(u)) + '</small></div>' +
-    '<span class="chip ' + (u.active ? 'recent' : 'off') + '">' + (u.active ? 'نشط' : 'موقوف') + '</span>' +
-    '<span class="u-acts"><button type="button" class="btn" data-edit="' + i + '">تعديل</button>' +
+    '<small>' + esc(regionsTextFor(u)) + '</small>' + guardBadge(u.guard) + '</div>' +
+    '<span class="chip ' + (u.active ? 'recent' : 'off') + '">' + (u.active ? 'نشط' : 'محظور/موقوف') + '</span>' +
+    '<span class="u-acts">' +
+    ((u.guard && (u.guard.flag || u.guard.blocked || u.guard.locked)) || !u.active
+      ? '<button type="button" class="btn" data-reactivate="' + i + '">إعادة تنشيط</button>' : '') +
+    '<button type="button" class="btn" data-edit="' + i + '">تعديل</button>' +
     '<button type="button" class="btn danger" data-del="' + i + '"' + (isProtectedUser(u.user) ? ' disabled title="لا يمكن حذف المدير الرئيسي"' : '') + '>حذف</button></span></div>').join('');
   wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEditUser(+b.getAttribute('data-edit'))));
   wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeUser(+b.getAttribute('data-del'))));
+  wrap.querySelectorAll('[data-reactivate]').forEach(b => b.addEventListener('click', () => reactivateUser(+b.getAttribute('data-reactivate'))));
 }
 function resetUserForm(){
   editingUser = null;
@@ -1592,6 +1602,22 @@ async function removeUser(i){
     loadUsers();
   }catch(e){ toast('خطأ: ' + (e.message || 'فشل الحذف')); }
 }
+async function reactivateUser(i){
+  const u = usersCache[i]; if(!u) return;
+  try{
+    const d = await apiPost({action:'resetUserLogin', token: session.token, user: u.user});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشلت إعادة التنشيط');
+    if(!u.active){
+      // كان محظورًا من الإعدادات: إعادة التنشيط تفعّله أيضًا
+      const regions = u.regions === '*' ? '*' : String(u.regions || '').split(',').map(x => x.trim()).filter(Boolean);
+      const d2 = await apiPost({action:'saveUser', token: session.token,
+        user: {user: u.user, name: u.name, regions: regions, active: true}});
+      if(!d2 || d2.ok === false) throw new Error((d2 && d2.error) || 'فشل التفعيل');
+    }
+    toast('تمت إعادة تنشيط «' + (u.name || u.user) + '»');
+    loadUsers();
+  }catch(e){ toast('خطأ: ' + (e.message || 'فشلت إعادة التنشيط')); }
+}
 $('#userForm').addEventListener('submit', async e => {
   e.preventDefault();
   const user = {
@@ -1616,31 +1642,30 @@ $('#userForm').addEventListener('submit', async e => {
   }catch(err){ toast('خطأ: ' + (err.message || 'فشل الحفظ')); }
   finally{ btn.disabled = false; }
 });
-/* كلمة مرور المدير الرئيسي — تُحفظ في خصائص السكريبت (إعدادات السكريبت) */
+/* حساب المدير الرئيسي — الاسم و/أو كلمة المرور؛ التغيير يبطل الجلسات */
 $('#adminPinForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const newUser = $('#apUser').value.trim();
   const p1 = normPin($('#apPin').value), p2 = normPin($('#apPin2').value);
-  if(p1.length < 4){ toast('كلمة المرور قصيرة — 4 خانات على الأقل'); return; }
+  if(!newUser){ toast('اكتب اسم مستخدم المدير'); return; }
+  if(p1 && p1.length < 4){ toast('كلمة المرور قصيرة — 4 خانات على الأقل'); return; }
   if(p1 !== p2){ toast('كلمتا المرور غير متطابقتين'); return; }
+  if(adminInfo && newUser === adminInfo.user && !p1){ toast('لا تغيير — اكتب اسمًا جديدًا أو كلمة مرور جديدة'); return; }
+  if(!confirm('حفظ حساب المدير سيبطل كل الجلسات الحالية وستسجّل الدخول من جديد. متابعة؟')) return;
   const btn = $('#apSave'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
   try{
-    const d = await apiPost({action:'setAdminPin', token: session.token, pin: p1});
+    const d = await apiPost({action:'setAdminAccount', token: session.token, newUser: newUser, newPin: p1});
     if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل الحفظ');
-    $('#adminPinForm').reset();
-    if(session){ session.pinDefault = false; saveSession(); }
-    const warn = $('#pinWarn'); if(warn) warn.classList.remove('show');
-    if(adminInfo) adminInfo.pinIsDefault = false;
-    renderUsers();
-    toast('تم تغيير كلمة مرور المدير');
+    doLogout('تم حفظ حساب المدير — سجّل الدخول بالبيانات الجديدة');
   }catch(err){ toast('خطأ: ' + (err.message || 'فشل الحفظ')); }
-  finally{ btn.disabled = false; btn.textContent = 'حفظ كلمة مرور المدير'; }
+  finally{ btn.disabled = false; btn.textContent = 'حفظ حساب المدير'; }
 });
 
 function openUsersModal(){
   if(!isAdmin()) return;
   showSettingsTab('Users');
   resetUserForm();
-  $('#adminPinForm').reset();
+  $('#apPin').value = ''; $('#apPin2').value = '';
   $('#usersModal').hidden = false;
   document.body.style.overflow = 'hidden';
   loadUsers();
@@ -1680,14 +1705,34 @@ $('#usersModal').addEventListener('click', e => { if(e.target === e.currentTarge
 
 /* ================= v6.2: إعدادات المدير — تبويبات/صلاحيات/رفع ملفات ================= */
 function showSettingsTab(name){
-  ['Users','Perms','Upload'].forEach(t => {
+  ['Users','Perms','Upload','Audit'].forEach(t => {
     const sec = $('#tab' + t), btn = $('#tabBtn' + t);
     if(sec) sec.hidden = (t !== name);
     if(btn) btn.classList.toggle('on', t === name);
   });
   if(name === 'Perms') renderPerms();
   if(name === 'Upload') loadQoyodStatus();
+  if(name === 'Audit') loadAudit();
 }
+async function loadAudit(){
+  const wrap = $('#auditList'); if(!wrap || !session) return;
+  wrap.innerHTML = '<p class="users-empty">جارٍ التحميل…</p>';
+  try{
+    const d = await apiPost({action:'auditLog', token: session.token, limit: 100}, {retry:true});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'تعذّر جلب السجل');
+    const ev = d.events || [];
+    if(!ev.length){ wrap.innerHTML = '<p class="users-empty">لا أحداث مسجلة بعد.</p>'; return; }
+    wrap.innerHTML = '<div class="perm-wrap"><table class="perm"><thead><tr>' +
+      '<th>الوقت</th><th>الحدث</th><th>المستخدم</th><th>التفاصيل</th></tr></thead><tbody>' +
+      ev.map(e => '<tr><td>' + esc(String(e.time || '').replace('T', ' ').slice(0, 16)) + '</td>' +
+        '<td>' + esc(e.event || '') + '</td><td>' + esc(e.user || '') + '</td>' +
+        '<td>' + esc(e.details || '') + '</td></tr>').join('') +
+      '</tbody></table></div>';
+  }catch(e){
+    wrap.innerHTML = '<p class="users-empty">تعذّر جلب سجل التدقيق — تحقق من الاتصال وحاول مرة أخرى.</p>';
+  }
+}
+$('#btnAuditRefresh').addEventListener('click', loadAudit);
 function permCell(v){ return v ? '<span class="perm-yes">✓</span>' : '<span class="perm-no">—</span>'; }
 function renderPerms(){
   const wrap = $('#permsList'); if(!wrap) return;
@@ -1825,7 +1870,7 @@ async function confirmUpload(target){
     btn.disabled = false;
   }
 }
-['Users','Perms','Upload'].forEach(t => {
+['Users','Perms','Upload','Audit'].forEach(t => {
   const b = $('#tabBtn' + t);
   if(b) b.addEventListener('click', () => showSettingsTab(t));
 });
