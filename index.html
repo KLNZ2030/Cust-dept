@@ -904,17 +904,15 @@ function buildBase(){
       if(isRecent){ c.recent += out; }
       else { c.dueCount += 1; if(issue && (!c.oldestDue || issue < c.oldestDue)) c.oldestDue = issue; }
     });
-    map.forEach(c => { c.due = Math.max(0, c.invTotal - c.recent); }); // المستحق القديم من الفواتير فقط
   } else {
     state.summaryRows.forEach(r => {
       if(!r.balance) return;
       const c = get(r.name, '');
       c.total += r.balance; c.count += 1;
-      c.due = Math.max(0, c.total);
     });
   }
-  // الرصيد النهائي يُقرأ من شيت AR عند وجود العميل فيه؛
-  // والمستحق القديم يبقى من الفواتير كما هو دون تغيير تعريفه.
+  // الرصيد النهائي يُقرأ من شيت AR عند وجود العميل فيه (شامل الإشعارات
+  // والسندات والقيود اليدوية)؛ وبلا AR يبقى مجموع الفواتير المعلقة.
   if(state.mode === 'invoices' && Object.keys(state.arByNorm).length){
     map.forEach((c, k) => {
       const ck = String(c.code || '').trim().toUpperCase();
@@ -927,8 +925,11 @@ function buildBase(){
         get(nm, '').total = state.arByNorm[k];
       }
     });
-    map.forEach(c => { c.due = Math.max(0, c.invTotal - c.recent); });
   }
+  // المستحق القديم (v6.7): ما تبقّى من الرصيد النهائي بعد فواتير آخر
+  // الشهور، لا من الفواتير التاريخية وحدها — وإلا تجاوز المديونية نفسها
+  // عند وجود إشعارات/سندات/قيود خفّضت الرصيد. سالب أو recent أكبر => صفر.
+  map.forEach(c => { c.due = Math.round(Math.max(0, c.total - c.recent) * 100) / 100; });
   const out = Array.from(map.values()).filter(c => c.total !== 0);
   out.forEach(c => { c._k = normName(c.name); });
   return out;
@@ -2282,13 +2283,20 @@ $('#btnPrint').addEventListener('click', printVisible);
 /* ===== v6.5: تصدير Excel للبيانات الظاهرة بأعمدة منفصلة =====
    قيمة «المنطقة / المندوب» في السجل نص واحد؛ نفصلها على أول فاصل شائع
    (- – — / |) بصيغة «المنطقة - المندوب». بلا فاصل: المنطقة = القيمة،
-   والمندوب = اسم المستخدم الحالي إن لم يكن مديرًا (وإلا فارغ). */
+   والمندوب = اسم المستخدم الحالي إن لم يكن مديرًا (وإلا فارغ).
+   إن تساوت المنطقة المستخرجة مع اسم المندوب تصبح «غير محددة». */
 function splitRegionRep(value){
   const v = String(value || '').trim();
   const m = v.match(/^(.+?)\s*[-–—\/|]\s*(.+)$/);
-  if(m) return {region: m[1].trim(), rep: m[2].trim()};
-  const rep = (session && !isAdmin()) ? (session.name || session.user || '') : '';
-  return {region: v, rep: rep};
+  let region, rep;
+  if(m){ region = m[1].trim(); rep = m[2].trim(); }
+  else {
+    rep = (session && !isAdmin()) ? (session.name || session.user || '') : '';
+    region = v;
+  }
+  // قيمة السجل اسم المندوب فقط (مثل «زياد»): لا تكرره منطقةً ومندوبًا.
+  if(rep && normName(region) === normName(rep)) region = 'غير محددة';
+  return {region: region, rep: rep};
 }
 function exportRowsVisible(list){
   const head = ['كود العميل','اسم العميل','اسم المندوب','المنطقة','المديونية (الرصيد النهائي)',
