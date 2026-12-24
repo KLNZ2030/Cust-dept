@@ -477,6 +477,8 @@ table.dt tbody tr:hover td{background:var(--surface2)}
 :root{--cline:oklch(0.76 0.018 255)}
 .dark{--cline:oklch(1 0 0 / 34%)}
 .sortbar{display:none}
+.actionsbar{display:flex;justify-content:flex-end}
+.actionsbar .tgl{min-height:42px;padding:0 16px}
 .sortbar .sortlbl{font-size:12.5px;color:var(--muted);font-weight:700;flex:none}
 .sortbar select{flex:1 1 130px}
 table.dt td+td,table.dt th+th{border-inline-start:1px solid var(--line2)}
@@ -614,7 +616,10 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
       <option value="name">اسم العميل</option>
     </select>
     <button type="button" class="tgl" id="btnDir">▼ تنازلي</button>
-    <button type="button" class="tgl" id="btnPrint" style="margin-inline-start:auto">🖨 طباعة / PDF</button>
+  </div>
+  <div class="bar actionsbar">
+    <button type="button" class="tgl" id="btnPrint">🖨 طباعة / PDF</button>
+    <button type="button" class="tgl" id="btnExportXlsx">⬇ تصدير Excel</button>
   </div>
   <div class="summary-bar" id="summaryBar"></div>
   <div class="card">
@@ -2263,10 +2268,63 @@ function printVisible(){
     '<td class="am">' + fmt(st) + '</td><td class="am">' + fmt(sd) + '</td></tr></tfoot></table>';
   const oldTitle = document.title;
   document.title = 'كشف مديونية العملاء';
-  window.print();
-  setTimeout(() => { document.title = oldTitle; }, 500);
+  const restore = () => { document.title = oldTitle; };
+  window.addEventListener('afterprint', restore, {once:true});
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setTimeout(() => { window.print(); setTimeout(restore, 1000); }, 30);
+  }));
 }
 $('#btnPrint').addEventListener('click', printVisible);
+/* ===== v6.5: تصدير Excel للبيانات الظاهرة بأعمدة منفصلة =====
+   قيمة «المنطقة / المندوب» في السجل نص واحد؛ نفصلها على أول فاصل شائع
+   (- – — / |) بصيغة «المنطقة - المندوب». بلا فاصل: المنطقة = القيمة،
+   والمندوب = اسم المستخدم الحالي إن لم يكن مديرًا (وإلا فارغ). */
+function splitRegionRep(value){
+  const v = String(value || '').trim();
+  const m = v.match(/^(.+?)\s*[-–—\/|]\s*(.+)$/);
+  if(m) return {region: m[1].trim(), rep: m[2].trim()};
+  const rep = (session && !isAdmin()) ? (session.name || session.user || '') : '';
+  return {region: v, rep: rep};
+}
+function exportRowsVisible(list){
+  const head = ['كود العميل','اسم العميل','اسم المندوب','المنطقة','المديونية (الرصيد النهائي)',
+    'فواتير ' + monthsLblMain(), 'المستحق'];
+  const rows = [head];
+  let tt = 0, tr = 0, td = 0;
+  list.forEach(c => {
+    const rr = splitRegionRep(c.region);
+    const total = +c.total || 0, recent = +c.recent || 0, due = +c.due || 0;
+    tt += total; tr += recent; td += due;
+    rows.push([c.code || '', c.name || '', rr.rep, rr.region, total, recent, due]);
+  });
+  rows.push(['','الإجمالي · ' + list.length + ' عميل','','', tt, tr, td]);
+  return rows;
+}
+async function exportVisibleXlsx(){
+  const {list} = computeCustomers();
+  if(!list.length){ toast('لا توجد بيانات ظاهرة للتصدير', 'err'); return; }
+  try{
+    await loadXLSX();
+    const rows = exportRowsVisible(list);
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:14},{wch:42},{wch:20},{wch:20},{wch:24},{wch:18},{wch:18}];
+    ws['!autofilter'] = {ref: 'A1:G' + (rows.length - 1)};
+    for(let r = 2; r <= rows.length; r++){
+      ['E','F','G'].forEach(col => {
+        const cell = ws[col + r];
+        if(cell && typeof cell.v === 'number') cell.z = '#,##0.00';
+      });
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'مديونية العملاء');
+    const d = new Date();
+    const stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    XLSX.writeFile(wb, 'مديونية-العملاء-' + stamp + '.xlsx');
+    toast('تم تصدير ' + list.length + ' عميل إلى Excel');
+  }catch(e){ toast('خطأ في التصدير: ' + e.message, 'err'); }
+}
+$('#btnExportXlsx').addEventListener('click', exportVisibleXlsx);
+
 $('#btnDir').addEventListener('click', () => {
   state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
   render(); persistUI();
