@@ -538,6 +538,19 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
 .up-prev th,.up-prev td{border:1px solid var(--line);padding:4px 7px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .up-warn{font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 12px;line-height:1.8;margin-bottom:12px}
 
+
+/* ===== الدفعة الثانية: عملاء/مناطق/حداثة ===== */
+.fresh-warn{color:var(--danger,#c0392b);font-weight:700}
+.clients-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.clients-tools input[type=search]{flex:1;min-width:160px}
+.clients-wrap{max-height:46dvh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.clients-wrap table{width:100%;border-collapse:collapse;font-size:13px}
+.clients-wrap th,.clients-wrap td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.clients-wrap input{width:130px;max-width:38vw}
+.inv-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.inv-table th,.inv-table td{padding:6px;border-bottom:1px solid var(--line);text-align:right}
+.inv-table .amt{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-wrap{overflow-x:auto}
 /* ===== الطباعة: جدول العملاء الظاهر فقط، 3 أعمدة، A4 ===== */
 #printArea{display:none}
 @page{size:A4 portrait;margin:12mm}
@@ -624,6 +637,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
       <button type="button" class="set-tab on" id="tabBtnUsers">المستخدمون</button>
       <button type="button" class="set-tab" id="tabBtnPerms">الصلاحيات</button>
       <button type="button" class="set-tab" id="tabBtnUpload">رفع الملفات</button>
+      <button type="button" class="set-tab" id="tabBtnClients">العملاء والمناطق</button>
       <button type="button" class="set-tab" id="tabBtnAudit">سجل التدقيق</button>
     </div>
     <section id="tabUsers">
@@ -708,6 +722,34 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
         <div class="modal-actions"><button type="button" class="btn primary up-go" disabled>تأكيد الرفع والاستبدال</button></div>
       </div>
     </section>
+    
+    <section id="tabClients" hidden>
+      <p class="c-sub">شيت «العملاء_المناطق» كاملًا بالأكواد والمناطق الفعلية. مزامنة قيود تملأ الأكواد وتضيف العملاء الجدد «غير مصنّف» دون تغيير مناطق الموجودين.</p>
+      <div class="clients-tools">
+        <input type="search" id="clientsSearch" placeholder="بحث بالاسم أو الكود أو المنطقة" aria-label="بحث في العملاء" />
+        <button type="button" class="btn" id="btnClientsRefresh">تحديث</button>
+        <button type="button" class="btn primary" id="btnExportClientsXlsx">تنزيل الشيت كاملًا Excel</button>
+        <button type="button" class="btn" id="btnExportClientsCsv">تنزيل CSV</button>
+      </div>
+      <div id="clientsSummary" class="up-status"></div>
+      <div class="clients-wrap" id="clientsList"><p class="users-empty">جارٍ التحميل…</p></div>
+      <form id="clientForm" class="user-form">
+        <h4>إضافة عميل</h4>
+        <div class="ctl"><label for="cfName">اسم العميل</label><input type="text" id="cfName" required /></div>
+        <div class="ctl"><label for="cfCode">كود العميل</label><input type="text" id="cfCode" /></div>
+        <div class="ctl"><label for="cfRegion">المنطقة / المندوب</label><input type="text" id="cfRegion" placeholder="غير مصنّف" /></div>
+        <div class="modal-actions"><button class="btn primary" type="submit">حفظ العميل</button></div>
+      </form>
+      <h4>فروق AR مقابل الفواتير</h4>
+      <div id="arVarianceBox" class="up-status">—</div>
+      <h4>استرجاع آخر نسخة احتياطية مؤرخة</h4>
+      <div class="clients-tools">
+        <button type="button" class="btn" data-restore="الفواتير">استرجاع الفواتير</button>
+        <button type="button" class="btn" data-restore="العملاء_المناطق">استرجاع العملاء_المناطق</button>
+        <button type="button" class="btn" data-restore="AR">استرجاع AR</button>
+      </div>
+      <div id="backupsBox" class="c-sub"></div>
+    </section>
     <section id="tabAudit" hidden>
       <p class="c-sub" style="margin:0 0 10px">آخر أحداث النظام: الدخول الناجح والفاشل، القفل والحظر، إدارة المستخدمين، الرفع، ومزامنة قيود. يراه المدير الرئيسي فقط، ولا تُسجَّل فيه كلمات مرور.</p>
       <div class="modal-actions" style="margin-bottom:10px"><button type="button" class="btn" id="btnAuditRefresh">تحديث السجل</button></div>
@@ -774,9 +816,13 @@ function download(name, content, type){
 const state = {
   regions: {},          // name -> region
   regionByNorm: {},     // normName -> region
+  regionByCode: {},     // code -> region
+  clientCodes: {},      // normName -> code
+  meta: {},
   invoices: [],         // [ref, code, name, status, issue, due, total, paid, outstanding, loc, desc]
   ar: {},               // name -> balance
   arByNorm: {},
+  arByCode: {},
   mode: 'invoices',     // 'invoices' | 'summary'
   summaryRows: [],      // [{name, balance}] when mode==='summary'
   view: 'all',          // 'all' | 'due'
@@ -808,12 +854,15 @@ function initEmptyData(){
 function buildRegionIndex(){
   state.regionByNorm = {};
   Object.keys(state.regions).forEach(k => { state.regionByNorm[normName(k)] = state.regions[k]; });
+  // regionByCode/clientCodes تُبنى في applyLiveData من ثلاثيات العملاء
 }
 function buildArIndex(){
   state.arByNorm = {};
   Object.keys(state.ar).forEach(k => { state.arByNorm[normName(k)] = state.ar[k]; });
 }
-function regionOf(name){
+function regionOf(name, code){
+  const ck = String(code || '').trim().toUpperCase();
+  if(ck && state.regionByCode[ck]) return state.regionByCode[ck];
   return state.regionByNorm[normName(name)] || 'غير مصنّف';
 }
 
@@ -830,22 +879,22 @@ function buildBase(){
   const map = new Map();
   const get = (name, code) => {
     const key = normName(name);
-    if(!map.has(key)) map.set(key, {name, code: code||'', region: regionOf(name), total:0, recent:0, due:0, count:0, dueCount:0, oldestDue:null, invoices:[]});
+    if(!map.has(key)) map.set(key, {name, code: code||state.clientCodes[key]||'', region: regionOf(name, code), total:0, recent:0, due:0, count:0, dueCount:0, oldestDue:null, invoices:[]});
     return map.get(key);
   };
   if(state.mode === 'invoices'){
     state.invoices.forEach(inv => {
       const out = +inv[8] || 0;
-      if(out === 0) return;                       // settled invoices carry no balance
       const st = inv[3];
-      if(st === 2) return;                          // paid
       if(st === 0 && !state.includeDrafts) return; // drafts excluded unless asked
       const c = get(inv[2], inv[1]);
+      if(!c.code && inv[1]) c.code = inv[1];
+      c.invoices.push(inv); // كل الفواتير لنافذة العميل، والإجماليات للمستحق فقط
+      if(out === 0 || st === 2) return;             // settled invoices carry no balance
       const issue = parseDate(inv[4]);
       const isRecent = issue ? issue > cutoff : false;
       c.total += out;
       c.count += 1;
-      c.invoices.push(inv);
       if(isRecent){ c.recent += out; }
       else { c.dueCount += 1; if(issue && (!c.oldestDue || issue < c.oldestDue)) c.oldestDue = issue; }
     });
@@ -860,7 +909,11 @@ function buildBase(){
   }
   // v5.8: إجمالي المديونية يُقرأ من شيت AR (العمود L) عند وجود العميل فيه
   if(state.mode === 'invoices' && Object.keys(state.arByNorm).length){
-    map.forEach((c, k) => { if(k in state.arByNorm){ c.total = state.arByNorm[k]; } });
+    map.forEach((c, k) => {
+      const ck = String(c.code || '').trim().toUpperCase();
+      if(ck && ck in state.arByCode) c.total = state.arByCode[ck];
+      else if(k in state.arByNorm) c.total = state.arByNorm[k];
+    });
     Object.keys(state.arByNorm).forEach(k => {
       if(!map.has(k) && state.arByNorm[k]){
         const nm = Object.keys(state.ar).find(n => normName(n) === k) || k;
@@ -983,6 +1036,24 @@ function renderRegionOptions(all){
 function monthsLblMain(){ return state.months + (state.months===1?' شهر':state.months===2?' شهرين':' شهور'); }
 
 function monthsHdr(){ return 'فواتير ' + monthsLblMain(); }
+function fmtWhen(isoStr){
+  const d = isoStr ? new Date(isoStr) : null;
+  return (d && !isNaN(d)) ? d.toLocaleDateString('ar-EG') + ' ' +
+    d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '';
+}
+function freshnessHtml(){
+  const m = state.meta || {};
+  let h = '';
+  if(m.lastQoyodSyncAt) h += '<span class="upd">آخر مزامنة قيود: ' + esc(fmtWhen(m.lastQoyodSyncAt)) + '</span>';
+  if(m.lastUploadAt) h += '<span class="upd">آخر رفع ملف: ' + esc(fmtWhen(m.lastUploadAt)) + '</span>';
+  if(!m.lastQoyodSyncAt && !m.lastUploadAt && state.updatedAt)
+    h += '<span class="upd">آخر تحديث للبيانات: ' + esc(fmtWhen(state.updatedAt)) + '</span>';
+  if(m.lastSyncError && m.lastSyncError.at)
+    h += '<span class="fresh-warn">⚠ فشلت آخر مزامنة قيود: ' + esc(fmtWhen(m.lastSyncError.at)) + '</span>';
+  else if(m.stale)
+    h += '<span class="fresh-warn">⚠ البيانات قديمة — لم تتم مزامنة أو رفع منذ أكثر من ' + (m.staleHours || 48) + ' ساعة</span>';
+  return h;
+}
 const CHUNK = 120;
 let _rowsToken = 0;
 function renderTable(list){
@@ -1004,8 +1075,7 @@ function renderTable(list){
     sb.innerHTML = '<span>المعروض <b>' + list.length + '</b> عميل</span>' +
       '<span>إجمالي المديونية <b class="num">' + fmt(st) + '</b></span>' +
       '<span>الصافي المستحق <b class="num">' + fmt(sd) + '</b></span>' +
-      (upd && !isNaN(upd) ? '<span class="upd">آخر تحديث للبيانات: ' +
-        upd.toLocaleDateString('ar-EG') + ' ' + upd.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) + '</span>' : '');
+      freshnessHtml();
   }
   const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td class="cn"><span class="crow"><span class="cname">' + esc(c.name) +
     '</span><span class="csub">' + esc(c.region || 'غير مصنّف') + '</span></span></td>' +
@@ -1062,7 +1132,8 @@ function openCustModal(key){
   if(!c) return;
   state.openCust = key;
   $('#modalTitle').innerHTML = '<span class="cname">' + esc(c.name) + '</span>';
-  $('#modalSub').textContent = 'إجمالي المديونية ' + fmt(c.total) + ' · الصافي المستحق ' + fmt(c.due);
+  $('#modalSub').textContent = (c.code ? 'الكود ' + c.code + ' · ' : '') + (c.region || 'غير مصنّف') +
+    ' · إجمالي المديونية ' + fmt(c.total) + ' · الصافي المستحق ' + fmt(c.due);
   $('#modalBody').innerHTML = invoiceTable(c);
   const m = $('#custModal');
   if(m.hidden){
@@ -1091,10 +1162,26 @@ window.addEventListener('popstate', () => {
 function invoiceTable(c){
   if(state.mode !== 'invoices' || !c.invoices.length)
     return '<p class="c-sub" style="margin:4px 0">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
-  const rows = c.invoices.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv =>
-    '<tr><td class="num">' + esc(inv[0] || '—') + '</td><td class="num">' + iso(parseDate(inv[4])) + '</td>' +
-    '<td class="amt num"><b>' + fmt(inv[6]) + '</b></td></tr>').join('');
-  return '<table class="inv-table"><thead><tr><th>رقم الفاتورة</th><th>تاريخ الإصدار</th><th class="amt">إجمالي الفاتورة</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  const statusTxt = st => STATUS_TXT[st] || 'موافق عليه';
+  let tSum = 0, pSum = 0, oSum = 0;
+  const rows = c.invoices.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv => {
+    tSum += +inv[6] || 0; pSum += +inv[7] || 0; oSum += +inv[8] || 0;
+    return '<tr><td class="num">' + esc(inv[0] || '—') + '</td>' +
+      '<td class="num">' + iso(parseDate(inv[4])) + '</td>' +
+      '<td class="num">' + (inv[5] ? iso(parseDate(inv[5])) : '—') + '</td>' +
+      '<td>' + esc(statusTxt(inv[3])) + '</td>' +
+      '<td class="amt num">' + fmt(inv[6]) + '</td>' +
+      '<td class="amt num">' + fmt(inv[7]) + '</td>' +
+      '<td class="amt num"><b>' + fmt(inv[8]) + '</b></td></tr>';
+  }).join('');
+  return '<div class="inv-wrap"><table class="inv-table"><thead><tr><th>رقم الفاتورة</th>' +
+    '<th>تاريخ الإصدار</th><th>تاريخ الاستحقاق</th><th>الحالة</th>' +
+    '<th class="amt">الإجمالي</th><th class="amt">المدفوع</th><th class="amt">المتبقي</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td colspan="4"><b>إجماليات الفواتير المعروضة (' + c.invoices.length + ')</b></td>' +
+    '<td class="amt num"><b>' + fmt(tSum) + '</b></td>' +
+    '<td class="amt num"><b>' + fmt(pSum) + '</b></td>' +
+    '<td class="amt num"><b>' + fmt(oSum) + '</b></td></tr></tfoot></table></div>';
 }
 </script>
 <script>
@@ -1106,8 +1193,18 @@ function applyLiveData(d){
   if(!d || typeof d !== 'object') throw new Error('بيانات غير صالحة');
   if(Array.isArray(d.clients)){
     const map = {};
+    state.regionByCode = {}; state.clientCodes = {};
     d.clients.forEach(pair => {
-      if(pair && pair[0]) map[String(pair[0]).trim()] = String(pair[1]||'').trim() || 'غير مصنّف';
+      if(pair && pair[0]){
+        const nm = String(pair[0]).trim();
+        const region = String(pair[1]||'').trim() || 'غير مصنّف';
+        const code = String(pair[2]||'').trim();
+        map[nm] = region;
+        if(code){
+          state.regionByCode[code.toUpperCase()] = region;
+          state.clientCodes[normName(nm)] = code;
+        }
+      }
     });
     if(Object.keys(map).length){
       state.regions = map; buildRegionIndex();
@@ -1131,11 +1228,14 @@ function applyLiveData(d){
   }
   if(Array.isArray(d.ar)){
     const ar = {};
+    state.arByCode = {};
     d.ar.forEach(pair => {
       if(pair && pair[0]){
-        const nm = String(pair[0]).replace(/\s*\(CUS\d+\)\s*/,'').trim();
+        const nm = String(pair[0]).replace(/\s*\([^)]+\)\s*/,'').trim();
         const val = parseFloat(pair[1]);
+        const code = String(pair[2]||'').trim();
         if(nm && !isNaN(val)) ar[nm] = val;
+        if(code && !isNaN(val)) state.arByCode[code.toUpperCase()] = val;
       }
     });
     state.ar = ar; buildArIndex();
@@ -1146,7 +1246,7 @@ function applyLiveData(d){
     const rd = parseDate(d.settings.reportDate);
     if(rd) state.refDate = rd;
   }
-  if(d.meta && d.meta.updatedAt) state.updatedAt = d.meta.updatedAt;
+  if(d.meta){ state.meta = d.meta; if(d.meta.updatedAt) state.updatedAt = d.meta.updatedAt; }
   state.openCust = null;
 }
 
@@ -1705,7 +1805,7 @@ $('#usersModal').addEventListener('click', e => { if(e.target === e.currentTarge
 
 /* ================= v6.2: إعدادات المدير — تبويبات/صلاحيات/رفع ملفات ================= */
 function showSettingsTab(name){
-  ['Users','Perms','Upload','Audit'].forEach(t => {
+  ['Users','Perms','Upload','Clients','Audit'].forEach(t => {
     const sec = $('#tab' + t), btn = $('#tabBtn' + t);
     if(sec) sec.hidden = (t !== name);
     if(btn) btn.classList.toggle('on', t === name);
@@ -1713,6 +1813,7 @@ function showSettingsTab(name){
   if(name === 'Perms') renderPerms();
   if(name === 'Upload') loadQoyodStatus();
   if(name === 'Audit') loadAudit();
+  if(name === 'Clients') loadClientsAdmin();
 }
 async function loadAudit(){
   const wrap = $('#auditList'); if(!wrap || !session) return;
@@ -1788,15 +1889,15 @@ function validateUploadHeaders(target, rows){
     const miss = ['الجهة','تاريخ الإصدار','الاجمالي'].filter(h => !has(h));
     if(miss.length) return 'عناوين ناقصة في ملف الفواتير: ' + miss.join('، ') + ' — تأكد أن هذا ملف كشف الفواتير من قيود.';
   } else if(target === 'clients'){
-    if(head.length < 2 || !/منطقة|مندوب/.test(head[1] || ''))
-      return 'ملف العملاء يجب أن يكون عمودين: اسم العميل | المنطقة / المندوب.';
+    if(head.length < 2 || !head.some(h => /منطقة|مندوب/.test(h)))
+      return 'ملف العملاء يجب أن يحتوي: اسم العميل | المنطقة / المندوب، وكود العميل اختياري.';
   } else if(target === 'ar'){
     if(!head.some(h => h.indexOf('صافي') >= 0) && head.length < 12)
       return 'ملف AR يجب أن يحتوي عمود «صافي المبلغ المستحق».';
   }
   return '';
 }
-function showUploadPreview(target){
+async function showUploadPreview(target){
   const p = pendingUpload[target];
   const head = p.rows[0] || [];
   const sample = p.rows.slice(0, 4);
@@ -1804,8 +1905,19 @@ function showUploadPreview(target){
     '<table><tbody>' + sample.map((r, i) => '<tr>' +
       head.map((_, j) => (i === 0 ? '<th>' : '<td>') + esc(String(r[j] == null ? '' : r[j]).slice(0, 40)) + (i === 0 ? '</th>' : '</td>')).join('') +
       '</tr>').join('') + '</tbody></table>';
+  let diffTxt = '';
+  try{
+    const pv = await apiPost({action:'importPreview', token: session.token, target, rows: p.rows});
+    if(pv && pv.ok){
+      const b = pv.before, a = pv.after;
+      diffTxt = ' قبل: ' + b.rows + ' صف، ' + b.customers + ' عميل، إجمالي ' + fmt(b.total) +
+        '، مستحق ' + fmt(b.outstanding) + ' | بعد: ' + a.rows + ' صف، ' + a.customers +
+        ' عميل، إجمالي ' + fmt(a.total) + '، مستحق ' + fmt(a.outstanding) +
+        ' | عملاء جدد: ' + pv.addedCustomers + '، عملاء سيختفون: ' + pv.removedCustomers + '.';
+    }
+  }catch(e){ /* المعاينة المحلية تكفي إن تعذرت معاينة الخادم */ }
   upStatus(target, 'الملف: ' + p.name + ' — ' + (p.rows.length - 1) + ' صف بيانات، ' + head.length +
-    ' عمود. راجع المعاينة ثم اضغط «تأكيد الرفع والاستبدال» لاستبدال ورقة «' + UP_SHEETS[target] + '» بالكامل.');
+    ' عمود.' + diffTxt + ' راجع المعاينة ثم اضغط «تأكيد الرفع والاستبدال» لاستبدال ورقة «' + UP_SHEETS[target] + '» بالكامل.');
   upCard(target).querySelector('.up-go').disabled = false;
 }
 let _xlsxLoading = null;
@@ -1861,7 +1973,9 @@ async function confirmUpload(target){
     pendingUpload[target] = null;
     upCard(target).querySelector('.up-prev').innerHTML = '';
     upStatus(target, '✓ تم الاستبدال: ' + d.rows + ' صف بيانات في ورقة «' + d.sheet + '»' +
-      (d.backup ? ' — والنسخة الاحتياطية في ورقة «' + d.backup + '»' : '') + '. جارٍ تحديث البيانات…', 'ok');
+      (d.backup ? ' — والنسخة الاحتياطية المؤرخة «' + d.backup + '»' : '') +
+      (d.arVariance ? ' — فروق AR مقابل الفواتير: ' + d.arVariance.count + ' عميل بإجمالي فرق ' + fmt(d.arVariance.totalAbsDiff) : '') +
+      '. جارٍ تحديث البيانات…', 'ok');
     toast('تم تحديث ورقة «' + d.sheet + '»');
     await fetchData(true);
     if(target === 'clients') loadUsers();
@@ -1870,7 +1984,7 @@ async function confirmUpload(target){
     btn.disabled = false;
   }
 }
-['Users','Perms','Upload','Audit'].forEach(t => {
+['Users','Perms','Upload','Clients','Audit'].forEach(t => {
   const b = $('#tabBtn' + t);
   if(b) b.addEventListener('click', () => showSettingsTab(t));
 });
@@ -1925,7 +2039,7 @@ async function qoyodCompare(){
       ' | الحالية في الشيت: ' + d.current.invoices + ' فاتورة، إجمالي ' + fmt(d.current.total) +
       '، مستحق فواتير ' + fmt(d.current.due) + '، إجمالي AR ' + fmt(d.current.arTotal) +
       (d.newCustomersCount ? ' | أسماء في قيود غير موجودة في شيت العملاء اليدوي: ' + d.newCustomersCount +
-        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — لن تُضاف تلقائيًا' : ' | كل أسماء قيود موجودة في شيت العملاء'), 'ok');
+        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — ستُضاف عند المزامنة «غير مصنّف» بكودها' : ' | كل أسماء قيود موجودة في شيت العملاء'), 'ok');
   }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
   finally{ btn.disabled = false; }
 }
@@ -1937,9 +2051,14 @@ async function qoyodSyncNow(){
   try{
     const d = await apiPost({action:'qoyodSync', token: session.token});
     if(!d || d.ok === false) throw new Error((d && d.error) || 'فشلت المزامنة');
+    const mg = d.clientsMerge || {};
     qoyodMsg('✓ تمت المزامنة: ' + d.invoices + ' فاتورة، ' + d.customers + ' عميل، إجمالي المستحق ' +
-      fmt(d.totalDue) + (d.notInClientsCount ? '، أسماء غير موجودة في شيت العملاء اليدوي: ' + d.notInClientsCount + ' (لم تُضف)' : '') +
-      '. جارٍ تحديث البيانات…', 'ok');
+      fmt(d.totalDue) + ' — شيت العملاء_المناطق: أُضيف ' + (mg.addedCount || 0) +
+      ' عميل جديد «غير مصنّف»، ومُلئت أكواد ' + (mg.codesFilled || 0) + ' عميل، والإجمالي ' +
+      (mg.totalClients || 0) + ' عميل' +
+      (mg.notInQoyodCount ? '، و' + mg.notInQoyodCount + ' عميل في الشيت غير موجود في قيود (بقي كما هو)' : '') +
+      (d.arVariance ? ' — فروق AR: ' + d.arVariance.count : '') +
+      '. نزّل الشيت كاملًا من تبويب «العملاء والمناطق». جارٍ تحديث البيانات…', 'ok');
     toast('تمت المزامنة من قيود');
     await fetchData(true);
     loadUsers();
@@ -1961,6 +2080,119 @@ async function qoyodSaveSchedule(){
 $('#btnQoyodCompare').addEventListener('click', qoyodCompare);
 $('#btnQoyodSync').addEventListener('click', qoyodSyncNow);
 $('#btnQoyodSchedule').addEventListener('click', qoyodSaveSchedule);
+
+
+/* ================= العملاء والمناطق (أدمن فقط) ================= */
+let clientsCache = [], clientsMeta = null;
+async function loadClientsAdmin(){
+  if(!isAdmin()) return;
+  const wrap = $('#clientsList');
+  wrap.innerHTML = '<p class="users-empty">جارٍ التحميل…</p>';
+  try{
+    const d = await apiPost({action:'clientsAdmin', token: session.token}, {retry:true});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'تعذّر جلب العملاء');
+    clientsCache = d.clients || []; clientsMeta = d;
+    renderClientsAdmin();
+  }catch(e){
+    wrap.innerHTML = '<p class="users-empty">تعذّر جلب شيت العملاء_المناطق — ' + esc(e.message) + '</p>';
+  }
+}
+function renderClientsAdmin(){
+  const q = normName(($('#clientsSearch') || {}).value || '');
+  const list = clientsCache.filter(c => !q ||
+    (normName(c.name) + ' ' + normName(c.code) + ' ' + normName(c.region)).includes(q));
+  const d = clientsMeta || {};
+  $('#clientsSummary').textContent = 'الإجمالي: ' + clientsCache.length + ' عميل — غير مصنّفين: ' +
+    ((d.unclassified || []).length) + ' — بلا كود: ' + ((d.noCode || []).length) +
+    (q ? ' — المعروض بالبحث: ' + list.length : '');
+  $('#clientsList').innerHTML = list.length
+    ? '<table><thead><tr><th>كود العميل</th><th>اسم العميل</th><th>المنطقة / المندوب</th><th></th></tr></thead><tbody>' +
+      list.map(c => {
+        const i = clientsCache.indexOf(c);
+        return '<tr><td class="num">' + esc(c.code || '—') + '</td><td>' + esc(c.name) + '</td>' +
+          '<td><input type="text" id="cr-' + i + '" value="' + esc(c.region) + '" aria-label="منطقة ' + esc(c.name) + '" /></td>' +
+          '<td><button type="button" class="btn tiny" data-save-client="' + i + '">حفظ المنطقة</button></td></tr>';
+      }).join('') + '</tbody></table>'
+    : '<p class="users-empty">لا عملاء مطابقين.</p>';
+  const v = d.arVariance;
+  $('#arVarianceBox').innerHTML = v
+    ? (v.count
+        ? '⚠ ' + v.count + ' عميل بفرق بين AR ومجموع مستحق فواتيره، إجمالي الفرق المطلق ' + fmt(v.totalAbsDiff) +
+          '<br>' + (v.items || []).slice(0, 10).map(x =>
+            esc(x.name) + ': AR ' + fmt(x.ar) + ' مقابل فواتير ' + fmt(x.invoicesOutstanding) +
+            ' (فرق ' + fmt(x.diff) + ')').join('<br>') +
+          '<br><small>' + esc(v.note || '') + '</small>'
+        : '✓ لا فروق بين AR ومجموع مستحق الفواتير.')
+    : '—';
+  const bk = d.backups || {};
+  const bkLine = (label, arr) => label + ': ' + ((arr && arr.length) ? arr[0] + ' (' + arr.length + ' نسخة)' : 'لا نسخ بعد');
+  $('#backupsBox').textContent = 'أحدث النسخ المؤرخة — ' +
+    bkLine('الفواتير', bk.invoices) + ' | ' + bkLine('العملاء_المناطق', bk.clients) + ' | ' + bkLine('AR', bk.ar);
+}
+async function saveClientRow(i){
+  const c = clientsCache[i]; if(!c || !isAdmin()) return;
+  const region = ($('#cr-' + i) || {}).value || 'غير مصنّف';
+  try{
+    const d = await apiPost({action:'saveClient', token: session.token,
+      client:{name:c.name, code:c.code, region: region.trim() || 'غير مصنّف'}});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل الحفظ');
+    toast('حُفظت منطقة «' + c.name + '»');
+    await loadClientsAdmin(); await fetchData(true); loadUsers();
+  }catch(e){ toast('خطأ: ' + e.message); }
+}
+async function exportClientsFile(kind){
+  if(!isAdmin()) return;
+  try{
+    const d = await apiPost({action:'exportClients', token: session.token});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل التنزيل');
+    const rows = d.rows || [];
+    if(kind === 'xlsx'){
+      await loadXLSX();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'العملاء_المناطق');
+      XLSX.writeFile(wb, 'العملاء_المناطق.xlsx');
+    } else {
+      const csv = '\uFEFF' + rows.map(r => r.map(c =>
+        '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+      download('العملاء_المناطق.csv', csv, 'text/csv;charset=utf-8');
+    }
+    toast('نُزّل شيت العملاء_المناطق كاملًا: ' + d.total + ' عميل، منهم ' + d.withCode + ' بكود');
+  }catch(e){ toast('خطأ: ' + e.message); }
+}
+async function restoreLatest(sheet){
+  if(!isAdmin()) return;
+  if(!confirm('استرجاع ورقة «' + sheet + '» من أحدث نسخة احتياطية مؤرخة؟\nستُحفظ نسخة أمان من الحالية أولًا.')) return;
+  try{
+    const d = await apiPost({action:'restoreBackup', token: session.token, sheet});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل الاسترجاع');
+    toast('استرُجعت «' + sheet + '» من ' + d.restoredFrom);
+    await loadClientsAdmin(); await fetchData(true);
+  }catch(e){ toast('خطأ: ' + e.message); }
+}
+$('#clientsSearch').addEventListener('input', renderClientsAdmin);
+$('#btnClientsRefresh').addEventListener('click', loadClientsAdmin);
+$('#btnExportClientsXlsx').addEventListener('click', () => exportClientsFile('xlsx'));
+$('#btnExportClientsCsv').addEventListener('click', () => exportClientsFile('csv'));
+$('#clientsList').addEventListener('click', e => {
+  const b = e.target.closest('[data-save-client]');
+  if(b) saveClientRow(parseInt(b.getAttribute('data-save-client'), 10));
+});
+document.querySelectorAll('[data-restore]').forEach(b =>
+  b.addEventListener('click', () => restoreLatest(b.getAttribute('data-restore'))));
+$('#clientForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!isAdmin()) return;
+  try{
+    const d = await apiPost({action:'saveClient', token: session.token, client:{
+      name: $('#cfName').value.trim(), code: $('#cfCode').value.trim(),
+      region: $('#cfRegion').value.trim() || 'غير مصنّف'}});
+    if(!d || d.ok === false) throw new Error((d && d.error) || 'فشل الحفظ');
+    toast(d.updated ? 'حُدّث العميل' : 'أُضيف العميل');
+    e.target.reset();
+    await loadClientsAdmin(); await fetchData(true);
+  }catch(err){ toast('خطأ: ' + err.message); }
+});
 
 /* ================= Events ================= */
 $('#btnDue').addEventListener('click', () => { state.view = state.view === 'due' ? 'all' : 'due'; syncDue(); render(); });
