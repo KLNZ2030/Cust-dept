@@ -608,9 +608,9 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
     <span class="sortlbl">الترتيب</span>
     <select id="selSort" aria-label="الترتيب حسب">
       <option value="auto">المبلغ المعروض</option>
-      <option value="total">إجمالي المديونية</option>
+      <option value="total">الرصيد النهائي</option>
       <option value="recent">فواتير الشهور</option>
-      <option value="due">الصافي المستحق</option>
+      <option value="due">المستحق القديم</option>
       <option value="name">اسم العميل</option>
     </select>
     <button type="button" class="tgl" id="btnDir">▼ تنازلي</button>
@@ -682,7 +682,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
 
       <div class="up-card" id="qoyodCard">
         <h4>مزامنة قيود عبر API <span class="tag">مباشرة من قيود</span></h4>
-        <p>تسحب الفواتير والمديونيات فقط من قيود وتستبدل ورقتي «الفواتير» و«AR» بعد نسخة احتياطية. شيت «العملاء_المناطق» يدوي بالكامل ولا تلمسه المزامنة — الواجهة تأخذ منه أسماء العملاء ومناطقهم. المفتاح يُضبط مرة واحدة من قائمة «نظام المديونية» في الشيت ← «ضبط مفتاح قيود API».</p>
+        <p>تسحب الفواتير وكل مستندات الرصيد من قيود (إشعارات دائنة/مدينة، سندات قبض، قيود يدوية/افتتاحية) وتحسب الرصيد النهائي لكل عميل شاملًا الدائن، وتستبدل ورقتي «الفواتير» و«AR» بعد نسخة احتياطية؛ فشل أي مستند يوقف المزامنة كلها دون استبدال جزئي. سجل «العملاء_المناطق» ثابت: المزامنة لا تضيف ولا تحذف ولا تغيّر اسمًا أو منطقة أو ترتيبًا (فقط ملء كود فارغ)، وغير المسجل يظهر في تبويب العملاء والمناطق لتضيفه فرديًا. المفتاح يُضبط مرة واحدة من قائمة «نظام المديونية» في الشيت ← «ضبط مفتاح قيود API».</p>
         <div class="up-status" id="qoyodStatus">جارٍ فحص حالة الربط…</div>
         <div class="modal-actions" style="flex-wrap:wrap;gap:8px">
           <button type="button" class="btn" id="btnQoyodCompare">فحص ومقارنة</button>
@@ -724,7 +724,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
     </section>
     
     <section id="tabClients" hidden>
-      <p class="c-sub">شيت «العملاء_المناطق» كاملًا بالأكواد والمناطق الفعلية. مزامنة قيود تملأ الأكواد وتضيف العملاء الجدد «غير مصنّف» دون تغيير مناطق الموجودين.</p>
+      <p class="c-sub">سجل «العملاء_المناطق» ثابت أمام المزامنة: لا إضافة ولا حذف ولا تغيير اسم/منطقة/ترتيب (فقط ملء كود فارغ). التغيير هنا فرديًا أو يدويًا في الشيت. عميل قيود غير المسجل لا يظهر للمناديب حتى تضيفه وتصنّفه.</p>
       <div class="clients-tools">
         <input type="search" id="clientsSearch" placeholder="بحث بالاسم أو الكود أو المنطقة" aria-label="بحث في العملاء" />
         <button type="button" class="btn" id="btnClientsRefresh">تحديث</button>
@@ -741,6 +741,7 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
         <div class="modal-actions"><button class="btn primary" type="submit">حفظ العميل</button></div>
       </form>
       <h4>فروق AR مقابل الفواتير</h4>
+      <div id="unregisteredBox" class="up-status">—</div>
       <div id="arVarianceBox" class="up-status">—</div>
       <h4>استرجاع آخر نسخة احتياطية مؤرخة</h4>
       <div class="clients-tools">
@@ -879,7 +880,7 @@ function buildBase(){
   const map = new Map();
   const get = (name, code) => {
     const key = normName(name);
-    if(!map.has(key)) map.set(key, {name, code: code||state.clientCodes[key]||'', region: regionOf(name, code), total:0, recent:0, due:0, count:0, dueCount:0, oldestDue:null, invoices:[]});
+    if(!map.has(key)) map.set(key, {name, code: code||state.clientCodes[key]||'', region: regionOf(name, code), total:0, invTotal:0, recent:0, due:0, count:0, dueCount:0, oldestDue:null, invoices:[]});
     return map.get(key);
   };
   if(state.mode === 'invoices'){
@@ -893,12 +894,12 @@ function buildBase(){
       if(out === 0 || st === 2) return;             // settled invoices carry no balance
       const issue = parseDate(inv[4]);
       const isRecent = issue ? issue > cutoff : false;
-      c.total += out;
+      c.total += out; c.invTotal += out;
       c.count += 1;
       if(isRecent){ c.recent += out; }
       else { c.dueCount += 1; if(issue && (!c.oldestDue || issue < c.oldestDue)) c.oldestDue = issue; }
     });
-    map.forEach(c => { c.due = Math.max(0, c.total - c.recent); }); // negative balances floored to zero
+    map.forEach(c => { c.due = Math.max(0, c.invTotal - c.recent); }); // المستحق القديم من الفواتير فقط
   } else {
     state.summaryRows.forEach(r => {
       if(!r.balance) return;
@@ -907,7 +908,8 @@ function buildBase(){
       c.due = Math.max(0, c.total);
     });
   }
-  // v5.8: إجمالي المديونية يُقرأ من شيت AR (العمود L) عند وجود العميل فيه
+  // الرصيد النهائي يُقرأ من شيت AR عند وجود العميل فيه؛
+  // والمستحق القديم يبقى من الفواتير كما هو دون تغيير تعريفه.
   if(state.mode === 'invoices' && Object.keys(state.arByNorm).length){
     map.forEach((c, k) => {
       const ck = String(c.code || '').trim().toUpperCase();
@@ -920,9 +922,9 @@ function buildBase(){
         get(nm, '').total = state.arByNorm[k];
       }
     });
-    map.forEach(c => { c.due = Math.max(0, c.total - c.recent); });
+    map.forEach(c => { c.due = Math.max(0, c.invTotal - c.recent); });
   }
-  const out = Array.from(map.values()).filter(c => c.total > 0);
+  const out = Array.from(map.values()).filter(c => c.total !== 0);
   out.forEach(c => { c._k = normName(c.name); });
   return out;
 }
@@ -1073,15 +1075,15 @@ function renderTable(list){
   if(sb){
     const upd = state.updatedAt ? new Date(state.updatedAt) : null;
     sb.innerHTML = '<span>المعروض <b>' + list.length + '</b> عميل</span>' +
-      '<span>إجمالي المديونية <b class="num">' + fmt(st) + '</b></span>' +
-      '<span>الصافي المستحق <b class="num">' + fmt(sd) + '</b></span>' +
+      '<span>الرصيد النهائي <b class="num">' + fmt(st) + '</b></span>' +
+      '<span>المستحق القديم <b class="num">' + fmt(sd) + '</b></span>' +
       freshnessHtml();
   }
   const rowHtml = c => '<tr data-cust="' + esc(c._k) + '"><td class="cn"><span class="crow"><span class="cname">' + esc(c.name) +
     '</span><span class="csub">' + esc(c.region || 'غير مصنّف') + '</span></span></td>' +
-    '<td class="am num" data-l="إجمالي المديونية">' + fmt(c.total) + '</td>' +
+    '<td class="am num" data-l="الرصيد النهائي">' + fmt(c.total) + '</td>' +
     '<td class="am num" data-l="' + esc(lblRecent) + '">' + fmt(c.recent) + '</td>' +
-    '<td class="am num ' + (c.due > 0 ? 'amt-due' : 'amt-zero') + '" data-l="الصافي المستحق">' + fmt(c.due) + '</td></tr>';
+    '<td class="am num ' + (c.due > 0 ? 'amt-due' : 'amt-zero') + '" data-l="المستحق القديم">' + fmt(c.due) + '</td></tr>';
   const sortKey = state.sortKey || 'auto';
   const shownKey = state.view === 'due' ? 'due' : 'total';
   const th = (key, label, cls) => {
@@ -1091,12 +1093,12 @@ function renderTable(list){
     return '<th class="sortable' + (cls ? ' ' + cls : '') + '" data-sort="' + key + '" aria-sort="' +
       (active ? dir : 'none') + '" title="اضغط للترتيب">' + label + '<span class="ar">' + ar + '</span></th>';
   };
-  wrap.innerHTML = '<table class="dt"><thead><tr>' + th('name','اسم العميل') + th('total','إجمالي المديونية','am') +
-    th('recent', monthsHdr(), 'am') + th('due','الصافي المستحق','am') + '</tr></thead><tbody></tbody>' +
+  wrap.innerHTML = '<table class="dt"><thead><tr>' + th('name','اسم العميل') + th('total','الرصيد النهائي','am') +
+    th('recent', monthsHdr(), 'am') + th('due','المستحق القديم','am') + '</tr></thead><tbody></tbody>' +
     '<tfoot><tr><td class="ft-l">الإجمالي · ' + list.length + ' عميل</td>' +
-    '<td class="am num" data-l="إجمالي المديونية">' + fmt(st) + '</td>' +
+    '<td class="am num" data-l="الرصيد النهائي">' + fmt(st) + '</td>' +
     '<td class="am num" data-l="' + esc(lblRecent) + '">' + fmt(sr) + '</td>' +
-    '<td class="am num" data-l="الصافي المستحق">' + fmt(sd) + '</td></tr></tfoot></table>';
+    '<td class="am num" data-l="المستحق القديم">' + fmt(sd) + '</td></tr></tfoot></table>';
   const tb = wrap.querySelector('tbody');
   const token = ++_rowsToken;
   let n = 0;
@@ -1133,7 +1135,7 @@ function openCustModal(key){
   state.openCust = key;
   $('#modalTitle').innerHTML = '<span class="cname">' + esc(c.name) + '</span>';
   $('#modalSub').textContent = (c.code ? 'الكود ' + c.code + ' · ' : '') + (c.region || 'غير مصنّف') +
-    ' · إجمالي المديونية ' + fmt(c.total) + ' · الصافي المستحق ' + fmt(c.due);
+    ' · الرصيد النهائي ' + fmt(c.total) + ' · المستحق القديم ' + fmt(c.due);
   $('#modalBody').innerHTML = invoiceTable(c);
   const m = $('#custModal');
   if(m.hidden){
@@ -2021,7 +2023,7 @@ async function loadQoyodStatus(){
       const at = new Date(d.lastSync.at);
       msg += ' آخر مزامنة: ' + at.toLocaleDateString('ar-EG') + ' ' +
         at.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) +
-        (d.lastSync.ok ? ' — ' + d.lastSync.invoices + ' فاتورة، مستحق ' + fmt(d.lastSync.totalDue)
+        (d.lastSync.ok ? ' — ' + d.lastSync.invoices + ' فاتورة، رصيد نهائي ' + fmt(d.lastSync.totalFinal != null ? d.lastSync.totalFinal : d.lastSync.totalDue)
                        : ' — فشلت: ' + (d.lastSync.error || ''));
     } else msg += ' لم تتم مزامنة بعد — ابدأ بـ«فحص ومقارنة».';
     qoyodMsg(msg, d.lastSync && d.lastSync.ok === false ? 'err' : 'ok');
@@ -2038,27 +2040,29 @@ async function qoyodCompare(){
       fmt(d.qoyod.total) + '، مستحق ' + fmt(d.qoyod.due) +
       ' | الحالية في الشيت: ' + d.current.invoices + ' فاتورة، إجمالي ' + fmt(d.current.total) +
       '، مستحق فواتير ' + fmt(d.current.due) + '، إجمالي AR ' + fmt(d.current.arTotal) +
-      (d.newCustomersCount ? ' | أسماء في قيود غير موجودة في شيت العملاء اليدوي: ' + d.newCustomersCount +
-        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — ستُضاف عند المزامنة «غير مصنّف» بكودها' : ' | كل أسماء قيود موجودة في شيت العملاء'), 'ok');
+      '، رصيد نهائي ' + fmt(d.qoyod.finalBalance || 0) +
+      (d.newCustomersCount ? ' | في قيود وليسوا في السجل الثابت: ' + d.newCustomersCount +
+        ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — لن يُضافوا تلقائيًا؛ أضفهم فرديًا من تبويب العملاء والمناطق' : ' | كل أسماء قيود مسجلة في السجل'), 'ok');
   }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
   finally{ btn.disabled = false; }
 }
 async function qoyodSyncNow(){
   if(!isAdmin()) return;
-  if(!confirm('مزامنة من قيود الآن؟\nسيتم استبدال ورقتي «الفواتير» و«AR» ببيانات قيود الحالية بعد أخذ نسخة احتياطية منهما.')) return;
+  if(!confirm('مزامنة من قيود الآن؟\nسيتم استبدال ورقتي «الفواتير» و«AR» (الرصيد النهائي) بعد نسخة احتياطية. سجل العملاء_المناطق ثابت ولن يتغير عدا ملء أكواد فارغة.')) return;
   const btn = $('#btnQoyodSync'); btn.disabled = true;
   qoyodMsg('جارٍ المزامنة من قيود…', 'busy');
   try{
     const d = await apiPost({action:'qoyodSync', token: session.token});
     if(!d || d.ok === false) throw new Error((d && d.error) || 'فشلت المزامنة');
     const mg = d.clientsMerge || {};
-    qoyodMsg('✓ تمت المزامنة: ' + d.invoices + ' فاتورة، ' + d.customers + ' عميل، إجمالي المستحق ' +
-      fmt(d.totalDue) + ' — شيت العملاء_المناطق: أُضيف ' + (mg.addedCount || 0) +
-      ' عميل جديد «غير مصنّف»، ومُلئت أكواد ' + (mg.codesFilled || 0) + ' عميل، والإجمالي ' +
-      (mg.totalClients || 0) + ' عميل' +
-      (mg.notInQoyodCount ? '، و' + mg.notInQoyodCount + ' عميل في الشيت غير موجود في قيود (بقي كما هو)' : '') +
-      (d.arVariance ? ' — فروق AR: ' + d.arVariance.count : '') +
-      '. نزّل الشيت كاملًا من تبويب «العملاء والمناطق». جارٍ تحديث البيانات…', 'ok');
+    qoyodMsg('✓ تمت المزامنة: ' + d.invoices + ' فاتورة، ' + d.customers + ' عميل، مستحق الفواتير ' +
+      fmt(d.totalDue) + '، الرصيد النهائي ' + fmt(d.totalFinal || 0) +
+      ' — سجل العملاء_المناطق ثابت (مُلئت أكواد فارغة: ' + (mg.codesFilled || 0) + ')' +
+      (d.notInClientsCount ? ' — في قيود وليسوا في السجل: ' + d.notInClientsCount +
+        ' (لا يظهرون للمناديب؛ أضفهم فرديًا من تبويب العملاء والمناطق)' : '') +
+      ((d.balanceDiffs || []).length ? ' — عملاء رصيدهم النهائي يختلف عن مستحق فواتيرهم: ' +
+        d.balanceDiffs.length + ' (التفاصيل في تبويب العملاء والمناطق)' : '') +
+      '. جارٍ تحديث البيانات…', 'ok');
     toast('تمت المزامنة من قيود');
     await fetchData(true);
     loadUsers();
@@ -2114,6 +2118,15 @@ function renderClientsAdmin(){
           '<td><button type="button" class="btn tiny" data-save-client="' + i + '">حفظ المنطقة</button></td></tr>';
       }).join('') + '</tbody></table>'
     : '<p class="users-empty">لا عملاء مطابقين.</p>';
+  const unreg = d.unregistered || [];
+  $('#unregisteredBox').innerHTML = unreg.length
+    ? '⚠ في قيود وليسوا في السجل الثابت: ' + unreg.length +
+      ' — لا يظهرون للمناديب حتى تضيفهم فرديًا وتصنّفهم:<br>' +
+      unreg.slice(0, 30).map((u, i) =>
+        esc(u.name || '—') + (u.code ? ' (' + esc(u.code) + ')' : '') +
+        (u.finalBalance != null ? ' — رصيد نهائي ' + fmt(u.finalBalance) : '') +
+        ' <button type="button" class="btn tiny" data-add-unreg="' + i + '">إضافة للسجل</button>').join('<br>')
+    : '✓ كل عملاء قيود في آخر مزامنة مسجلون في السجل الثابت.';
   const v = d.arVariance;
   $('#arVarianceBox').innerHTML = v
     ? (v.count
@@ -2178,6 +2191,17 @@ $('#clientsList').addEventListener('click', e => {
   const b = e.target.closest('[data-save-client]');
   if(b) saveClientRow(parseInt(b.getAttribute('data-save-client'), 10));
 });
+$('#unregisteredBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-add-unreg]');
+  if(!b || !clientsMeta) return;
+  const u = (clientsMeta.unregistered || [])[parseInt(b.getAttribute('data-add-unreg'), 10)];
+  if(!u) return;
+  $('#cfName').value = u.name || '';
+  $('#cfCode').value = u.code || '';
+  $('#cfRegion').value = '';
+  $('#cfRegion').focus();
+  toast('اكتب منطقة «' + (u.name || '') + '» ثم احفظ لإضافته فرديًا للسجل');
+});
 document.querySelectorAll('[data-restore]').forEach(b =>
   b.addEventListener('click', () => restoreLatest(b.getAttribute('data-restore'))));
 $('#clientForm').addEventListener('submit', async e => {
@@ -2233,7 +2257,7 @@ function printVisible(){
     '<h1>كشف مديونية العملاء</h1>' +
     '<div class="p-sub">' + esc(ctx.join(' · ')) + '</div>' +
     '<table><thead><tr><th>اسم العميل</th>' +
-    '<th class="am">إجمالي المديونية</th><th class="am">الصافي المستحق</th></tr></thead>' +
+    '<th class="am">الرصيد النهائي</th><th class="am">المستحق القديم</th></tr></thead>' +
     '<tbody>' + rows + '</tbody>' +
     '<tfoot><tr><td>الإجمالي · ' + list.length + ' عميل</td>' +
     '<td class="am">' + fmt(st) + '</td><td class="am">' + fmt(sd) + '</td></tr></tfoot></table>';
