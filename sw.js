@@ -15,7 +15,7 @@
 // v17 = دفعة التأمين الأولى: كل الإجراءات POST + حساب مدير قابل للتغيير + سجل تدقيق.
 // v25 = واجهة 6.11 (وصف فارغ بلا شرطة + تصميم هاتف متجاوب ديناميكي لكل النوافذ).
 // v26 = واجهة 6.12 (إخفاء المرتجع الكامل وعلامة وصافي المرتجع الجزئي).
-const CACHE = 'ar-cache-v26';
+const CACHE = 'ar-cache-v27';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

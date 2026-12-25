@@ -2241,7 +2241,10 @@ async function qoyodCompare(){
       ' وصافي القيود اليدوية ' + fmt(d.qoyod.journalNetTotal || 0) +
       (d.qoyod.returns ? '، مرتجع كامل يُخفى ' + (d.qoyod.returns.fullReturned || 0) +
         ' وجزئي بصافيه ' + (d.qoyod.returns.partialReturned || 0) +
-        ' وإجمالي المرتجع المخصص ' + fmt(d.qoyod.returns.allocatedTotal || 0) : '') +
+        ' وإجمالي المرتجع المخصص ' + fmt(d.qoyod.returns.allocatedTotal || 0) +
+        ' (ربط بالتخصيص ' + (d.qoyod.returns.linkedByAllocation || 0) +
+        '، بالمرجع ' + (d.qoyod.returns.linkedByReference || 0) +
+        '، بالمبلغ ' + (d.qoyod.returns.linkedByAmount || 0) + ')' : '') +
       (d.newCustomersCount ? ' | في قيود وليسوا في السجل الثابت: ' + d.newCustomersCount +
         ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — لن يُضافوا تلقائيًا؛ أضفهم فرديًا من تبويب العملاء والمناطق' : ' | كل أسماء قيود مسجلة في السجل'), 'ok');
   }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
@@ -2262,7 +2265,10 @@ async function qoyodSyncNow(){
       ' وصافي القيود اليدوية ' + fmt(d.journalNetTotal || 0) +
       (d.returns ? ' — مرتجع كامل يُخفى ' + (d.returns.fullReturned || 0) +
         ' وجزئي بصافيه ' + (d.returns.partialReturned || 0) +
-        ' وإجمالي المرتجع المخصص ' + fmt(d.returns.allocatedTotal || 0) : '') +
+        ' وإجمالي المرتجع المخصص ' + fmt(d.returns.allocatedTotal || 0) +
+        ' (ربط بالتخصيص ' + (d.returns.linkedByAllocation || 0) +
+        '، بالمرجع ' + (d.returns.linkedByReference || 0) +
+        '، بالمبلغ ' + (d.returns.linkedByAmount || 0) + ')' : '') +
       ' — عملاء بلا كود مرجعي: ' + (d.noReferenceCodeCustomers || 0) +
       ' — سجل العملاء_المناطق ثابت (مُلئت أكواد فارغة: ' + (mg.codesFilled || 0) +
       '، رُحّلت أكواد داخلية لمرجعية: ' + (mg.codesMigrated || 0) + ')' +
