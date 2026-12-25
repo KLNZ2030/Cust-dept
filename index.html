@@ -571,6 +571,148 @@ table.perm td:first-child,table.perm th:first-child{text-align:right}
   #printArea tr{page-break-inside:avoid}
   #printArea thead{display:table-header-group}
 }
+
+/* ===== v6.11: تصميم متجاوب ديناميكي — الهاتف أولًا، بلا كسر سطح المكتب/الطباعة ===== */
+@media screen{
+  html,body{max-width:100%;overflow-x:clip}
+  body{min-height:100svh;min-height:100dvh}
+  img{max-width:100%}
+  .wrap{width:100%}
+  .modal-overlay{height:100svh;height:100dvh}
+  .modal{max-height:calc(100dvh - 40px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .modal-head h3{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+  .login-screen{height:100svh;height:100dvh;overscroll-behavior:contain}
+  .login-card{width:min(400px,100%)}
+  .login-logo img{max-width:100%;object-fit:contain}
+  .toast{max-width:calc(100vw - 24px);bottom:calc(18px + env(safe-area-inset-bottom))}
+  /* جدول فواتير العميل: 4 أعمدة موزعة على العرض، بلا تمرير أفقي */
+  .inv-wrap{overflow-x:visible;padding-inline:0}
+  .inv-table{table-layout:fixed;width:100%}
+  .inv-table th.inv-ref,.inv-table td.inv-ref{width:18%}
+  .inv-table th.inv-date,.inv-table td.inv-date{width:16%}
+  .inv-table th.inv-desc,.inv-table td.inv-desc{width:46%}
+  .inv-table th.amt,.inv-table td.amt{width:20%}
+  .inv-table th{white-space:normal;line-height:1.4;vertical-align:bottom}
+  .inv-table td{vertical-align:top}
+  .inv-table td.inv-ref,.inv-table td.inv-date,.inv-table td.amt{white-space:nowrap}
+  .inv-table td.inv-desc{white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.65}
+  .inv-table tfoot td:first-child{overflow-wrap:anywhere}
+  .set-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .set-tabs::-webkit-scrollbar{display:none}
+  .set-tab{flex:1 0 auto}
+  .perm-wrap{max-width:100%;overscroll-behavior-x:contain}
+  .clients-wrap{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .clients-wrap table{table-layout:fixed}
+  .clients-wrap td{overflow-wrap:anywhere}
+  .clients-wrap input{width:100%;max-width:none}
+}
+@media screen and (max-width:720px){
+  .wrap{padding:12px max(10px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .top{gap:6px}
+  .top .brand{flex:1 1 auto}
+  .top .brand img{height:32px;flex:none}
+  .icons{gap:4px}
+  .ibtn{width:44px;height:44px;min-height:44px}
+  /* أشرطة البحث والفلاتر: تتوزع على عرض الشاشة */
+  .bar{gap:8px}
+  .bar #selRegion{flex:1 1 38%;min-width:0}
+  .bar .search-wrap{flex:1 1 56%;min-width:0}
+  .search-wrap input{padding-inline-end:48px}
+  .search-clear{width:44px;height:44px;inset-inline-end:2px}
+  .bar .tgl{flex:1 1 auto;justify-content:center;min-height:46px}
+  .bar2 .amt-in{flex:1 1 0;min-width:0}
+  .bar2 .sep{flex:0 0 auto}
+  .sortbar select{flex:1 1 auto;min-width:0}
+  .actionsbar .tgl{flex:1 1 0}
+  .summary-bar{gap:6px 14px;padding:10px 12px}
+  table.dt tbody td.am,table.dt tfoot td.am{font-size:clamp(11.5px,3.6vw,13.5px);letter-spacing:-.03em;padding-inline:4px}
+  .summary-bar .upd{margin-inline-start:0;flex-basis:100%}
+  /* منع تكبير iOS التلقائي عند تركيز أي حقل */
+  input,select,textarea{font-size:16px!important}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select{min-height:46px}
+  .btn,.btn.tiny,.user-row .btn,.btn.linklike{min-height:44px}
+  .btn.tiny{padding:8px 12px;font-size:13px}
+  .region-opt{min-height:46px}
+  .region-opt input[type="checkbox"]{width:22px;height:22px;min-width:22px;flex-basis:22px}
+  .checkline{min-height:44px}
+  details.rec-details summary{min-height:44px;display:flex;align-items:center}
+  /* النوافذ المنبثقة: ورقة سفلية بعرض الشاشة وارتفاع ديناميكي */
+  .modal-overlay{align-items:flex-end;padding:0}
+  .modal{width:100%;max-width:none;max-height:calc(100dvh - env(safe-area-inset-top) - 10px);
+    border-radius:18px 18px 0 0;padding:14px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
+  .modal.sm{max-width:none}
+  .modal-head{top:-14px;margin:-14px calc(-1 * max(14px,env(safe-area-inset-right))) 6px calc(-1 * max(14px,env(safe-area-inset-left)));
+    padding:12px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+  .modal-head h3{font-size:16.5px;padding-top:4px}
+  .modal-close{width:44px;height:44px;min-height:44px;flex:none}
+  .modal-sub{font-size:13px}
+  .modal-foot{bottom:-14px;margin:14px calc(-1 * max(14px,env(safe-area-inset-right))) -14px calc(-1 * max(14px,env(safe-area-inset-left)));
+    padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .modal-actions .btn{width:100%;justify-content:center}
+  .set-tabs{margin-inline:calc(-1 * max(14px,env(safe-area-inset-right))) calc(-1 * max(14px,env(safe-area-inset-left)));
+    padding-inline:max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-left));padding-bottom:2px}
+  .set-tab{min-height:46px;padding:9px 14px;font-size:13.5px}
+  /* جدول الفواتير على الهاتف: أرقام لا تنكسر ووصف يلتف */
+  .inv-table{font-size:clamp(11px,3.2vw,12.5px)}
+  .inv-table th,.inv-table td{padding:8px 4px}
+  .inv-table th.inv-ref,.inv-table td.inv-ref{width:20%}
+  .inv-table th.inv-date,.inv-table td.inv-date{width:23%}
+  .inv-table th.inv-desc,.inv-table td.inv-desc{width:28%}
+  .inv-table th.amt,.inv-table td.amt{width:29%;letter-spacing:-.03em}
+  .inv-table td.inv-ref,.inv-table td.inv-date{letter-spacing:-.02em}
+  /* الإعدادات: مستخدمون/عملاء/صلاحيات/تدقيق */
+  .user-row{padding:12px}
+  .user-row .u-main{flex-basis:100%}
+  .user-row .u-acts{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .user-row .u-acts .btn{flex:1 1 auto;justify-content:center}
+  .regions-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .regions-add{flex-wrap:wrap}
+  .regions-add input{flex:1 1 100%;min-height:46px}
+  .regions-add .btn{flex:1 1 auto;justify-content:center}
+  .clients-tools input[type=search]{flex:1 1 100%;min-width:0}
+  .clients-tools .btn{flex:1 1 auto;justify-content:center}
+  .clients-wrap{max-height:52dvh}
+  .clients-wrap th,.clients-wrap td{padding:8px 5px;font-size:12.5px}
+  .clients-wrap th:nth-child(1),.clients-wrap td:nth-child(1){width:17%}
+  .clients-wrap th:nth-child(2),.clients-wrap td:nth-child(2){width:29%}
+  .clients-wrap th:nth-child(3),.clients-wrap td:nth-child(3){width:32%}
+  .clients-wrap th:nth-child(4),.clients-wrap td:nth-child(4){width:22%}
+  .clients-wrap .btn.tiny{width:100%;padding:6px 4px;line-height:1.35;white-space:normal}
+  table.perm{min-width:520px}
+  .perm-wrap table.perm th:first-child,.perm-wrap table.perm td:first-child{
+    position:sticky;inset-inline-start:0;background:var(--surface);z-index:1}
+  #auditList table.perm{min-width:0;table-layout:fixed}
+  #auditList table.perm th:nth-child(1),#auditList table.perm td:nth-child(1){width:24%}
+  #auditList table.perm th:nth-child(2),#auditList table.perm td:nth-child(2){width:22%}
+  #auditList table.perm th:nth-child(3),#auditList table.perm td:nth-child(3){width:20%}
+  #auditList table.perm th:nth-child(4),#auditList table.perm td:nth-child(4){width:34%}
+  #auditList table.perm td{white-space:normal;overflow-wrap:anywhere;text-align:right}
+  #auditList table.perm th{white-space:normal}
+  .up-card{padding:14px 12px}
+  .up-card input[type=file]{min-height:44px;padding:8px 0}
+  .up-prev{max-width:100%}
+  /* شاشة الدخول */
+  .login-screen{padding:calc(16px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .login-card{padding:22px 18px}
+  .login-logo img{height:auto;max-height:24dvh}
+  .login-card .ctl input{min-height:50px;padding:11px 12px}
+  .login-card .btn{min-height:50px;font-size:15.5px}
+}
+@media screen and (max-width:380px){
+  .inv-table th,.inv-table td{padding:7px 3px}
+  .regions-grid{grid-template-columns:1fr 1fr}
+  .top .brand b{font-size:14px}
+}
+@media screen and (max-height:500px) and (orientation:landscape){
+  .login-screen{align-items:flex-start}
+  .login-logo{margin-bottom:10px}
+  .login-logo img{max-height:18dvh}
+  .login-card{padding:16px 18px}
+  .modal{max-height:calc(100dvh - 6px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .toast,.chev{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1167,20 +1309,46 @@ window.addEventListener('popstate', () => {
   if(!$('#custModal').hidden) closeCustModal(true);
 });
 
+/* تنظيف وصف مخزن كـHTML (منسوخ من Word مثل MsoNormal) إلى نص عادي —
+   نفس منطق cleanDesc_ في Code.gs، حتى لا تظهر أوصاف قديمة ككود قبل المزامنة */
+function cleanDescText(s){
+  let t = String(s == null ? '' : s);
+  if(!t) return '';
+  t = t.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+       .replace(/<!--[\s\S]*?-->/g, ' ')
+       .replace(/<\s*br\b[^>]*>/gi, ' ')
+       .replace(/<\/\s*(p|div|h[1-6]|li|tr|table)\s*>/gi, ' ')
+       .replace(/<\/?[a-zA-Z][^>]*>/g, ' ')
+       .replace(/<![^>]*>/g, ' ')
+       .replace(/<\/?[a-zA-Z][^>]*$/, ' ');
+  const named = {nbsp:' ', amp:'&', lt:'<', gt:'>', quot:'"', apos:"'"};
+  t = t.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (m, body) => {
+    if(body.charAt(0) === '#'){
+      const code = (body.charAt(1) === 'x' || body.charAt(1) === 'X')
+        ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      return (code > 0 && code < 0x110000) ? String.fromCharCode(code) : ' ';
+    }
+    const v = named[body.toLowerCase()];
+    return v != null ? v : m;
+  });
+  return t.replace(/[\u00a0\u200b-\u200f\ufeff]/g, ' ')
+          .replace(/\s+/g, ' ').trim();
+}
+
 function invoiceTable(c){
   if(state.mode !== 'invoices' || !c.invoices.length)
     return '<p class="c-sub" style="margin:4px 0">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
   let tSum = 0;
   const rows = c.invoices.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv => {
     tSum += +inv[6] || 0;
-    const desc = String(inv[10] || '').trim();
-    return '<tr><td class="num">' + esc(inv[0] || '—') + '</td>' +
-      '<td class="num">' + iso(parseDate(inv[4])) + '</td>' +
-      '<td>' + esc(desc || '—') + '</td>' +
+    const desc = cleanDescText(inv[10]);
+    return '<tr><td class="num inv-ref">' + esc(inv[0] || '—') + '</td>' +
+      '<td class="num inv-date">' + iso(parseDate(inv[4])) + '</td>' +
+      '<td class="inv-desc">' + esc(desc) + '</td>' +
       '<td class="amt num"><b>' + fmt(inv[6]) + '</b></td></tr>';
   }).join('');
-  return '<div class="inv-wrap"><table class="inv-table"><thead><tr><th>رقم الفاتورة</th>' +
-    '<th>تاريخ الإصدار</th><th>الوصف</th>' +
+  return '<div class="inv-wrap"><table class="inv-table"><thead><tr><th class="inv-ref">رقم الفاتورة</th>' +
+    '<th class="inv-date">تاريخ الإصدار</th><th class="inv-desc">الوصف</th>' +
     '<th class="amt">الإجمالي النهائي</th></tr></thead>' +
     '<tbody>' + rows + '</tbody>' +
     '<tfoot><tr><td colspan="3"><b>إجمالي الفواتير المعروضة (' + c.invoices.length + ')</b></td>' +
@@ -1227,7 +1395,7 @@ function applyLiveData(d){
       const st = typeof v.s === 'number' ? v.s
         : (statusMap[String(v.s||'').trim()] != null ? statusMap[String(v.s||'').trim()] : 1);
       return [String(v.r||''), code, nm, st, String(v.d||''), String(v.dd||''),
-        +v.t||0, +v.p||0, +v.o||0, String(v.branch||''), String(v.desc||'').slice(0,60)];
+        +v.t||0, +v.p||0, +v.o||0, String(v.branch||''), cleanDescText(v.desc).slice(0,120)];
     });
     state.mode = 'invoices'; state.summaryRows = [];
     state.stmtFileName = 'Google Sheets — الفواتير';
