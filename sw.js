@@ -13,7 +13,7 @@
 // v20 = واجهة 6.6 (عرض سطور القيود اليدوية وصافيها في تقرير المزامنة).
 // v21 = واجهة 6.7 (المستحق القديم من الرصيد النهائي لا الفواتير التاريخية).
 // v17 = دفعة التأمين الأولى: كل الإجراءات POST + حساب مدير قابل للتغيير + سجل تدقيق.
-const CACHE = 'ar-cache-v21';
+const CACHE = 'ar-cache-v23';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

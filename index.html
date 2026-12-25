@@ -1170,26 +1170,21 @@ window.addEventListener('popstate', () => {
 function invoiceTable(c){
   if(state.mode !== 'invoices' || !c.invoices.length)
     return '<p class="c-sub" style="margin:4px 0">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
-  const statusTxt = st => STATUS_TXT[st] || 'موافق عليه';
-  let tSum = 0, pSum = 0, oSum = 0;
+  let tSum = 0;
   const rows = c.invoices.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv => {
-    tSum += +inv[6] || 0; pSum += +inv[7] || 0; oSum += +inv[8] || 0;
+    tSum += +inv[6] || 0;
+    const desc = String(inv[10] || '').trim();
     return '<tr><td class="num">' + esc(inv[0] || '—') + '</td>' +
       '<td class="num">' + iso(parseDate(inv[4])) + '</td>' +
-      '<td class="num">' + (inv[5] ? iso(parseDate(inv[5])) : '—') + '</td>' +
-      '<td>' + esc(statusTxt(inv[3])) + '</td>' +
-      '<td class="amt num">' + fmt(inv[6]) + '</td>' +
-      '<td class="amt num">' + fmt(inv[7]) + '</td>' +
-      '<td class="amt num"><b>' + fmt(inv[8]) + '</b></td></tr>';
+      '<td>' + esc(desc || '—') + '</td>' +
+      '<td class="amt num"><b>' + fmt(inv[6]) + '</b></td></tr>';
   }).join('');
   return '<div class="inv-wrap"><table class="inv-table"><thead><tr><th>رقم الفاتورة</th>' +
-    '<th>تاريخ الإصدار</th><th>تاريخ الاستحقاق</th><th>الحالة</th>' +
-    '<th class="amt">الإجمالي</th><th class="amt">المدفوع</th><th class="amt">المتبقي</th></tr></thead>' +
+    '<th>تاريخ الإصدار</th><th>الوصف</th>' +
+    '<th class="amt">الإجمالي النهائي</th></tr></thead>' +
     '<tbody>' + rows + '</tbody>' +
-    '<tfoot><tr><td colspan="4"><b>إجماليات الفواتير المعروضة (' + c.invoices.length + ')</b></td>' +
-    '<td class="amt num"><b>' + fmt(tSum) + '</b></td>' +
-    '<td class="amt num"><b>' + fmt(pSum) + '</b></td>' +
-    '<td class="amt num"><b>' + fmt(oSum) + '</b></td></tr></tfoot></table></div>';
+    '<tfoot><tr><td colspan="3"><b>إجمالي الفواتير المعروضة (' + c.invoices.length + ')</b></td>' +
+    '<td class="amt num"><b>' + fmt(tSum) + '</b></td></tr></tfoot></table></div>';
 }
 </script>
 <script>
@@ -1197,6 +1192,8 @@ function invoiceTable(c){
    JSON contract: {settings:{reportDate,months}, clients:[[name,region]],
    invoices:[{r,code,name,s,d,dd,t,p,o,branch,desc}], ar:[[name,amount]]}
    d = تاريخ الإصدار · t = الاجمالي · o = المستحق (الاجمالي − المدفوع) */
+function displayCode(v){ const t=String(v||'').trim();
+  return (t && !/^\d+$/.test(t) && /[A-Za-z\u0600-\u06FF-]/.test(t)) ? t : ''; }
 function applyLiveData(d){
   if(!d || typeof d !== 'object') throw new Error('بيانات غير صالحة');
   if(Array.isArray(d.clients)){
@@ -1210,7 +1207,8 @@ function applyLiveData(d){
         map[nm] = region;
         if(code){
           state.regionByCode[code.toUpperCase()] = region;
-          state.clientCodes[normName(nm)] = code;
+          const dc = displayCode(code);
+          if(dc) state.clientCodes[normName(nm)] = dc;
         }
       }
     });
@@ -1223,7 +1221,7 @@ function applyLiveData(d){
     const statusMap = {'مسودة':0,'موافق عليه':1,'دفعت':2,'دفعت جزئيا':3,'دفعت جزئياً':3};
     state.invoices = d.invoices.map(v => {
       let nm = String(v.name||'').trim();
-      let code = v.code ? String(v.code) : '';
+      let code = displayCode(v.code);
       const m = nm.match(/\((CUS\d+)\)/);
       if(m){ if(!code) code = m[1]; nm = nm.replace(/\s*\(CUS\d+\)\s*/,'').trim(); }
       const st = typeof v.s === 'number' ? v.s
@@ -1241,7 +1239,7 @@ function applyLiveData(d){
       if(pair && pair[0]){
         const nm = String(pair[0]).replace(/\s*\([^)]+\)\s*/,'').trim();
         const val = parseFloat(pair[1]);
-        const code = String(pair[2]||'').trim();
+        const code = displayCode(pair[2]);
         if(nm && !isNaN(val)) ar[nm] = val;
         if(code && !isNaN(val)) state.arByCode[code.toUpperCase()] = val;
       }
@@ -2067,7 +2065,9 @@ async function qoyodSyncNow(){
       fmt(d.totalDue) + '، الرصيد النهائي ' + fmt(d.totalFinal || 0) +
       '، سطور قيود العملاء ' + (d.journalCustomerLines || 0) +
       ' وصافي القيود اليدوية ' + fmt(d.journalNetTotal || 0) +
-      ' — سجل العملاء_المناطق ثابت (مُلئت أكواد فارغة: ' + (mg.codesFilled || 0) + ')' +
+      ' — عملاء بلا كود مرجعي: ' + (d.noReferenceCodeCustomers || 0) +
+      ' — سجل العملاء_المناطق ثابت (مُلئت أكواد فارغة: ' + (mg.codesFilled || 0) +
+      '، رُحّلت أكواد داخلية لمرجعية: ' + (mg.codesMigrated || 0) + ')' +
       (d.notInClientsCount ? ' — في قيود وليسوا في السجل: ' + d.notInClientsCount +
         ' (لا يظهرون للمناديب؛ أضفهم فرديًا من تبويب العملاء والمناطق)' : '') +
       ((d.balanceDiffs || []).length ? ' — عملاء رصيدهم النهائي يختلف عن مستحق فواتيرهم: ' +
@@ -2307,7 +2307,7 @@ function exportRowsVisible(list){
     const rr = splitRegionRep(c.region);
     const total = +c.total || 0, recent = +c.recent || 0, due = +c.due || 0;
     tt += total; tr += recent; td += due;
-    rows.push([c.code || '', c.name || '', rr.rep, rr.region, total, recent, due]);
+    rows.push([displayCode(c.code), c.name || '', rr.rep, rr.region, total, recent, due]);
   });
   rows.push(['','الإجمالي · ' + list.length + ' عميل','','', tt, tr, td]);
   return rows;
