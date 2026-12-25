@@ -241,6 +241,8 @@ tr.open .chev{transform:rotate(90deg)}
 .chip.due{background:var(--due-soft);color:var(--due)}
 .chip.recent{background:var(--ok-soft);color:var(--ok)}
 .chip.part{background:var(--amber-soft);color:var(--amber)}
+.inv-table .ret-chip{font-size:10px;padding:1px 7px;margin-top:3px}
+.inv-table .ret-hint{display:block;font-size:10.5px;font-weight:400;color:var(--muted);white-space:nowrap}
 .chip.draft{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
 tr.detail-row td{background:var(--surface2);padding:0}
 .inv-wrap{padding:10px 14px 14px}
@@ -967,7 +969,7 @@ const state = {
   regionByCode: {},     // code -> region
   clientCodes: {},      // normName -> code
   meta: {},
-  invoices: [],         // [ref, code, name, status, issue, due, total, paid, outstanding, loc, desc]
+  invoices: [],         // [ref, code, name, status, issue, due, total, paid, outstanding, loc, desc, returned]
   ar: {},               // name -> balance
   arByNorm: {},
   arByCode: {},
@@ -1038,11 +1040,17 @@ function buildBase(){
       const c = get(inv[2], inv[1]);
       if(!c.code && inv[1]) c.code = inv[1];
       c.invoices.push(inv); // كل الفواتير لنافذة العميل، والإجماليات للمستحق فقط
+      // مرتجع كامل بإشعار دائن (الصافي صفر بهامش هللة): تُخفى من
+      // قائمة العميل ولا تدخل العدد ولا فواتير الشهور ولا أي إجمالي.
+      const ret = +inv[11] || 0;
+      if(ret > 0.005 && (+inv[6] || 0) - ret <= 0.005) return;
       if(out === 0 || st === 2) return;             // settled invoices carry no balance
       const issue = parseDate(inv[4]);
       const isRecent = issue ? issue > cutoff : false;
       c.total += out; c.invTotal += out;
       c.count += 1;
+      // فواتير الشهور من المستحق (due_amount) وهو صافٍ أصلًا من
+      // المرتجع المخصص والمدفوع، فلا يتضخم بالجزء المرتجع.
       if(isRecent){ c.recent += out; }
       else { c.dueCount += 1; if(issue && (!c.oldestDue || issue < c.oldestDue)) c.oldestDue = issue; }
     });
@@ -1338,27 +1346,42 @@ function cleanDescText(s){
 function invoiceTable(c){
   if(state.mode !== 'invoices' || !c.invoices.length)
     return '<p class="c-sub" style="margin:4px 0">وضع الملخص: لا توجد فواتير تفصيلية لهذا العميل — الرصيد مأخوذ من كشف AR مباشرة.</p>';
+  // مرتجع كامل (الصافي صفر بهامش هللة) يُخفى من القائمة ومن
+  // إجمالي أسفل الجدول؛ الجزئي يظهر بعلامة وقيمته الصافية.
+  const visible = c.invoices.filter(inv => {
+    const ret = +inv[11] || 0;
+    return !(ret > 0.005 && (+inv[6] || 0) - ret <= 0.005);
+  });
+  if(!visible.length)
+    return '<p class="c-sub" style="margin:4px 0">كل فواتير هذا العميل مرتجعة بالكامل بإشعارات دائنة.</p>';
   let tSum = 0;
-  const rows = c.invoices.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv => {
-    tSum += +inv[6] || 0;
+  const rows = visible.slice().sort((a,b)=> String(b[4]).localeCompare(String(a[4]))).map(inv => {
+    const total = +inv[6] || 0, ret = +inv[11] || 0;
+    const partial = ret > 0.005;
+    const net = partial ? Math.max(0, Math.round((total - ret) * 100) / 100) : total;
+    tSum += net;
     const desc = cleanDescText(inv[10]);
-    return '<tr><td class="num inv-ref">' + esc(inv[0] || '—') + '</td>' +
+    return '<tr><td class="num inv-ref">' + esc(inv[0] || '—') +
+      (partial ? '<br><span class="chip part ret-chip">مرتجع جزئي</span>' : '') + '</td>' +
       '<td class="num inv-date">' + iso(parseDate(inv[4])) + '</td>' +
       '<td class="inv-desc">' + esc(desc) + '</td>' +
-      '<td class="amt num"><b>' + fmt(inv[6]) + '</b></td></tr>';
+      '<td class="amt num"><b>' + fmt(net) + '</b>' +
+      (partial ? '<span class="ret-hint">بعد مرتجع ' + fmt(ret) + '</span>' : '') +
+      '</td></tr>';
   }).join('');
   return '<div class="inv-wrap"><table class="inv-table"><thead><tr><th class="inv-ref">رقم الفاتورة</th>' +
     '<th class="inv-date">تاريخ الإصدار</th><th class="inv-desc">الوصف</th>' +
     '<th class="amt">الإجمالي النهائي</th></tr></thead>' +
     '<tbody>' + rows + '</tbody>' +
-    '<tfoot><tr><td colspan="3"><b>إجمالي الفواتير المعروضة (' + c.invoices.length + ')</b></td>' +
+    '<tfoot><tr><td colspan="3"><b>إجمالي الفواتير المعروضة (' + visible.length + ')</b></td>' +
     '<td class="amt num"><b>' + fmt(tSum) + '</b></td></tr></tfoot></table></div>';
 }
 </script>
 <script>
 /* ================= Live data source (Google Apps Script /exec) =================
    JSON contract: {settings:{reportDate,months}, clients:[[name,region]],
-   invoices:[{r,code,name,s,d,dd,t,p,o,branch,desc}], ar:[[name,amount]]}
+   invoices:[{r,code,name,s,d,dd,t,p,o,branch,desc,ret}], ar:[[name,amount]]}
+   ret = مرتجع الفاتورة المخصص من إشعارات دائنة (v6.12، غيابه صفر)
    d = تاريخ الإصدار · t = الاجمالي · o = المستحق (الاجمالي − المدفوع) */
 function displayCode(v){ const t=String(v||'').trim();
   return (t && !/^\d+$/.test(t) && /[A-Za-z\u0600-\u06FF-]/.test(t)) ? t : ''; }
@@ -1395,7 +1418,8 @@ function applyLiveData(d){
       const st = typeof v.s === 'number' ? v.s
         : (statusMap[String(v.s||'').trim()] != null ? statusMap[String(v.s||'').trim()] : 1);
       return [String(v.r||''), code, nm, st, String(v.d||''), String(v.dd||''),
-        +v.t||0, +v.p||0, +v.o||0, String(v.branch||''), cleanDescText(v.desc).slice(0,120)];
+        +v.t||0, +v.p||0, +v.o||0, String(v.branch||''), cleanDescText(v.desc).slice(0,120),
+        Math.max(0, +v.ret || 0)];
     });
     state.mode = 'invoices'; state.summaryRows = [];
     state.stmtFileName = 'Google Sheets — الفواتير';
@@ -2215,6 +2239,9 @@ async function qoyodCompare(){
       '، رصيد نهائي ' + fmt(d.qoyod.finalBalance || 0) +
       '، سطور قيود العملاء ' + (d.qoyod.journalCustomerLines || 0) +
       ' وصافي القيود اليدوية ' + fmt(d.qoyod.journalNetTotal || 0) +
+      (d.qoyod.returns ? '، مرتجع كامل يُخفى ' + (d.qoyod.returns.fullReturned || 0) +
+        ' وجزئي بصافيه ' + (d.qoyod.returns.partialReturned || 0) +
+        ' وإجمالي المرتجع المخصص ' + fmt(d.qoyod.returns.allocatedTotal || 0) : '') +
       (d.newCustomersCount ? ' | في قيود وليسوا في السجل الثابت: ' + d.newCustomersCount +
         ' (' + d.newCustomers.slice(0,5).join('، ') + (d.newCustomersCount > 5 ? '…' : '') + ') — لن يُضافوا تلقائيًا؛ أضفهم فرديًا من تبويب العملاء والمناطق' : ' | كل أسماء قيود مسجلة في السجل'), 'ok');
   }catch(e){ qoyodMsg('⚠ ' + e.message, 'err'); }
@@ -2233,6 +2260,9 @@ async function qoyodSyncNow(){
       fmt(d.totalDue) + '، الرصيد النهائي ' + fmt(d.totalFinal || 0) +
       '، سطور قيود العملاء ' + (d.journalCustomerLines || 0) +
       ' وصافي القيود اليدوية ' + fmt(d.journalNetTotal || 0) +
+      (d.returns ? ' — مرتجع كامل يُخفى ' + (d.returns.fullReturned || 0) +
+        ' وجزئي بصافيه ' + (d.returns.partialReturned || 0) +
+        ' وإجمالي المرتجع المخصص ' + fmt(d.returns.allocatedTotal || 0) : '') +
       ' — عملاء بلا كود مرجعي: ' + (d.noReferenceCodeCustomers || 0) +
       ' — سجل العملاء_المناطق ثابت (مُلئت أكواد فارغة: ' + (mg.codesFilled || 0) +
       '، رُحّلت أكواد داخلية لمرجعية: ' + (mg.codesMigrated || 0) + ')' +
